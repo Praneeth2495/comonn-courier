@@ -701,7 +701,7 @@ function AddressFields({ section, value, onChange, instructionsLabel, autoFillNo
         {value.countryCode !== 'IE' && (
           <div className="field" style={{ maxWidth: 220, position: 'relative' }}>
             <label>{value.countryCode === 'DE' ? 'PLZ' : 'Pin code'} <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
-            <input className="input" required disabled={isLocked('postcode')} value={value.postcode} onChange={(e) => handlePostcodeChange(e.target.value)} />
+            <input id={fid('postcode')} name={fid('postcode')} autoComplete={ac('postal-code')} className="input" required disabled={isLocked('postcode')} value={value.postcode} onChange={(e) => handlePostcodeChange(e.target.value)} />
             {pinSuggestions.length > 0 && (
               <div className="card" style={{ position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 4, padding: 6, maxHeight: 220, overflowY: 'auto', zIndex: 20 }}>
                 {pinSuggestions.map((s, i) => (
