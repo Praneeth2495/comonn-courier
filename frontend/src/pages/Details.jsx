@@ -651,11 +651,11 @@ function AddressFields({ section, value, onChange, instructionsLabel, autoFillNo
               that same street, so this is the one field a repeat sender
               must still be able to correct. */}
           <label>Address Line 1 <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
-          <input className="input" placeholder="House / street" required value={value.line1} onChange={(e) => onChange('line1', e.target.value)} />
+          <input id={fid('line1')} name={fid('line1')} autoComplete={ac('address-line1')} className="input" placeholder="House / street" required value={value.line1} onChange={(e) => onChange('line1', e.target.value)} />
         </div>
         <div className="field">
           <label>Address Line 2</label>
-          <input className="input" placeholder="Apartment, suite (optional)" disabled={isLocked('line2')} value={value.line2} onChange={(e) => onChange('line2', e.target.value)} />
+          <input id={fid('line2')} name={fid('line2')} autoComplete={ac('address-line2')} className="input" placeholder="Apartment, suite (optional)" disabled={isLocked('line2')} value={value.line2} onChange={(e) => onChange('line2', e.target.value)} />
         </div>
       </div>
       <div className="grid-2" style={{ marginTop: 14 }}>
