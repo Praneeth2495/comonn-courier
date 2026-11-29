@@ -662,6 +662,9 @@ function AddressFields({ section, value, onChange, instructionsLabel, autoFillNo
         <div className="field" style={{ gridColumn: regionConfig.hidden ? '1 / -1' : undefined }}>
           <label>City / Town <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
           <input
+            id={fid('city')}
+            name={fid('city')}
+            autoComplete={ac('address-level2')}
             className="input"
             placeholder={hideCityStatePlaceholder ? '' : 'Hyderabad'}
             required
