@@ -677,12 +677,15 @@ function AddressFields({ section, value, onChange, instructionsLabel, autoFillNo
           <div className="field">
             <label>{regionConfig.label}{regionConfig.required && <span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span>}</label>
             {regionConfig.options ? (
-              <select className="input" required={regionConfig.required} disabled={isLocked('state')} value={value.state} onChange={(e) => onChange('state', e.target.value)}>
+              <select id={fid('state')} name={fid('state')} autoComplete={ac('address-level1')} className="input" required={regionConfig.required} disabled={isLocked('state')} value={value.state} onChange={(e) => onChange('state', e.target.value)}>
                 <option value="">Select {regionConfig.label.toLowerCase()}</option>
                 {Object.values(regionConfig.options).map((name) => <option key={name} value={name}>{name}</option>)}
               </select>
             ) : (
               <input
+                id={fid('state')}
+                name={fid('state')}
+                autoComplete={ac('address-level1')}
                 className="input"
                 placeholder={hideCityStatePlaceholder ? '' : regionConfig.label === 'County' ? 'Surrey' : regionConfig.label === 'Suburb' ? 'Sandton' : 'Telangana'}
                 required={regionConfig.required}
