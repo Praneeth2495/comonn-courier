@@ -748,9 +748,9 @@ function AddressFields({ section, value, onChange, instructionsLabel, autoFillNo
         <div className="field" style={{ maxWidth: 220 }}>
           <label>Country</label>
           {isLocked('countryCode') ? (
-            <input className="input" disabled value={getCountryName(value.countryCode)} />
+            <input id={fid('countryCode')} className="input" disabled value={getCountryName(value.countryCode)} />
           ) : (
-            <select className="input" required value={value.countryCode} onChange={(e) => onChange('countryCode', e.target.value)}>
+            <select id={fid('countryCode')} name={fid('countryCode')} autoComplete={ac('country')} className="input" required value={value.countryCode} onChange={(e) => onChange('countryCode', e.target.value)}>
               <option value="" disabled>Select country</option>
               {Object.entries(COUNTRY_NAMES).map(([code, name]) => (
                 <option key={code} value={code}>{name}</option>
