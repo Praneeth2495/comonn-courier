@@ -636,11 +636,11 @@ function AddressFields({ section, value, onChange, instructionsLabel, autoFillNo
         </div>
         <div className="field">
           <label>Email <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
-          <input className="input" type="email" placeholder="example@gmail.com" required disabled={isLocked('email')} value={value.email} onChange={(e) => onChange('email', e.target.value)} />
+          <input id={fid('email')} name={fid('email')} autoComplete={ac('email')} className="input" type="email" placeholder="example@gmail.com" required disabled={isLocked('email')} value={value.email} onChange={(e) => onChange('email', e.target.value)} />
         </div>
         <div className="field">
           <label>{instructionsLabel}</label>
-          <input className="input" placeholder="Optional" disabled={isLocked('instructions')} value={value.instructions} onChange={(e) => onChange('instructions', e.target.value)} />
+          <input id={fid('instructions')} name={fid('instructions')} autoComplete="off" className="input" placeholder="Optional" disabled={isLocked('instructions')} value={value.instructions} onChange={(e) => onChange('instructions', e.target.value)} />
         </div>
       </div>
       <div className="grid-2" style={{ marginTop: 14 }}>
