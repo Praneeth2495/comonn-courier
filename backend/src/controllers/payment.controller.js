@@ -4,7 +4,6 @@ const {
   verifyPaymentSignature,
   verifyWebhookSignature,
 } = require('../services/paymentService');
-const { sendReceiverBookingNotification } = require('./label.controller');
 const { PAYABLE_STATUSES } = require('./order.controller');
 const { round2, totalPaidForOrder } = require('../services/pricingEngine');
 const { notifyOrderStatusChange } = require('../services/orderNotifications');
