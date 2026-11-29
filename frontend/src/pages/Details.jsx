@@ -552,12 +552,19 @@ function DetailsForm() {
   );
 }
 
-function AddressFields({ value, onChange, instructionsLabel, autoFillNote, savedAddresses = [], onSelectSaved, lockedFields = [], hideCityStatePlaceholder = false }) {
+function AddressFields({ section, value, onChange, instructionsLabel, autoFillNote, savedAddresses = [], onSelectSaved, lockedFields = [], hideCityStatePlaceholder = false }) {
   const [pinSuggestions, setPinSuggestions] = useState([]);
   const debounceRef = useRef(null);
   const phoneMeta = getPhoneMeta(value.dialCode);
   const regionConfig = getRegionFieldConfig(value.countryCode);
   const isLocked = (field) => lockedFields.includes(field) && !(field === 'state' && regionConfig.alwaysEditable);
+  // Sender and receiver render the exact same labels/placeholders side by
+  // side, and none of these inputs had a name/id before — mobile browsers
+  // then fall back to matching autofill suggestions by label/placeholder
+  // text alone, which is identical for both sections, so picking an
+  // autofill suggestion in one address filled both. Scoping id/name by
+  // `section` gives each its own independent autofill group.
+  const fid = (field) => `${section}-${field}`;
 
   function handlePostcodeChange(raw) {
     const v = sanitizePostcode(raw, value.countryCode);
