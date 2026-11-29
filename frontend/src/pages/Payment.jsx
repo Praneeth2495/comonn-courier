@@ -1044,22 +1044,40 @@ export default function Payment() {
                         : `You'll enter your ${payMethodTab === 'card' ? 'card' : 'UPI'} details securely in Razorpay's checkout window — Comonn never stores your payment details.`}
                     </p>
                     {payMethodTab === 'split' && (
-                      <div className="field" style={{ marginTop: 12, maxWidth: 240 }}>
-                        <label>Pay now (₹)</label>
-                        <input
-                          className="input"
-                          type="number"
-                          min="1"
-                          max={payableTotal}
-                          step="1"
-                          placeholder={`e.g. ${Math.floor(payableTotal / 2)}`}
-                          value={splitAmount}
-                          onChange={(e) => setSplitAmount(e.target.value)}
-                        />
-                        <p className="hint">
+                      <div style={{ display: 'flex', gap: 14, marginTop: 12, flexWrap: 'wrap' }}>
+                        <div className="field" style={{ maxWidth: 200 }}>
+                          <label>Cash (₹)</label>
+                          <input
+                            className="input"
+                            type="number"
+                            min="0"
+                            max={payableTotal}
+                            step="1"
+                            placeholder="0"
+                            value={splitAmount === '' ? '' : Math.max(0, payableTotal - Number(splitAmount)).toFixed(2)}
+                            onChange={(e) => {
+                              const cash = e.target.value;
+                              setSplitAmount(cash === '' ? '' : String(Math.max(0, payableTotal - Number(cash))));
+                            }}
+                          />
+                        </div>
+                        <div className="field" style={{ maxWidth: 200 }}>
+                          <label>Card / UPI (₹)</label>
+                          <input
+                            className="input"
+                            type="number"
+                            min="1"
+                            max={payableTotal}
+                            step="1"
+                            placeholder={`e.g. ${Math.floor(payableTotal / 2)}`}
+                            value={splitAmount}
+                            onChange={(e) => setSplitAmount(e.target.value)}
+                          />
+                        </div>
+                        <p className="hint" style={{ width: '100%', margin: 0 }}>
                           {splitValid
-                            ? `₹${(payableTotal - Number(splitAmount)).toFixed(2)} due in cash at pickup.`
-                            : `Enter an amount between ₹1 and ₹${payableTotal.toFixed(2)}.`}
+                            ? `₹${Number(splitAmount).toFixed(2)} charged now via Razorpay, ₹${(payableTotal - Number(splitAmount)).toFixed(2)} due in cash at pickup.`
+                            : `Enter a Card/UPI amount between ₹1 and ₹${payableTotal.toFixed(2)} — Cash fills in the rest automatically.`}
                         </p>
                       </div>
                     )}
