@@ -32,9 +32,13 @@ const UPDATE_TEMPLATES = {
 };
 
 // CANCELLED is sender-facing only (nothing to tell the receiver about a
-// shipment that isn't happening), unlike every other UPDATE_TEMPLATES
-// status below, which notifies both sender and receiver.
+// shipment that isn't happening).
 const SENDER_ONLY_STATUSES = new Set(['CANCELLED']);
+
+// These mid-transit milestones matter most to whoever's waiting for the
+// parcel to arrive, not whoever shipped it — receiver-only, unlike
+// PICKED_UP/DELIVERED below, which still go to both.
+const RECEIVER_ONLY_STATUSES = new Set(['OUT_FOR_DELIVERY', 'ORIGIN_CUSTOMS_CLEARED', 'IN_TRANSIT', 'CLEARED_DESTINATION_CUSTOMS']);
 
 // "Gudur, IN" / "Melbourne, AU" — city plus ISO 3166-1 alpha-2 country code,
 // for the admin_order_alert From/To params. Falls back gracefully if either
