@@ -690,36 +690,40 @@ export default function Quote() {
                           </p>
                         );
                       })()}
-                      <p style={{ fontSize: 12.5, color: 'var(--slate)', marginTop: 8 }}>
-                        (<a href="#" style={{ color: 'var(--cobalt)', fontWeight: 700 }} onClick={(e) => {
-                          e.preventDefault();
-                          // Collapses the box only — doesn't clear
-                          // lengthCm/widthCm/heightCm. Those values still
-                          // get sent for pricing/booking either way (see
-                          // buildItemsPayload, which doesn't check
-                          // showDims), so wiping them here used to change
-                          // pricingSignature and silently invalidate an
-                          // already-fetched quote even though nothing
-                          // pricing-relevant actually changed.
-                          updateItem(idx, 'showDims', false);
-                        }}>Hide dimensions</a>)
-                      </p>
+                      <div className="ib-add-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 8 }}>
+                        <p style={{ fontSize: 12.5, color: 'var(--slate)' }}>
+                          (<a href="#" style={{ color: 'var(--cobalt)', fontWeight: 700 }} onClick={(e) => {
+                            e.preventDefault();
+                            // Collapses the box only — doesn't clear
+                            // lengthCm/widthCm/heightCm. Those values still
+                            // get sent for pricing/booking either way (see
+                            // buildItemsPayload, which doesn't check
+                            // showDims), so wiping them here used to change
+                            // pricingSignature and silently invalidate an
+                            // already-fetched quote even though nothing
+                            // pricing-relevant actually changed.
+                            updateItem(idx, 'showDims', false);
+                          }}>Hide dimensions</a>)
+                        </p>
+                        {idx === items.length - 1 && (
+                          <a href="#" style={{ fontSize: 13, fontWeight: 700, color: 'var(--cobalt)', whiteSpace: 'nowrap' }} onClick={(e) => { e.preventDefault(); addItem(); }}>+ Add Item</a>
+                        )}
+                      </div>
                     </>
                   ) : (
-                    <p style={{ fontSize: 12.5, color: 'var(--slate)', marginTop: 4 }}>
-                      (<a href="#" style={{ color: 'var(--cobalt)', fontWeight: 700 }} onClick={(e) => { e.preventDefault(); updateItem(idx, 'showDims', true); }}>Click here</a>, if dimensions are known)
-                    </p>
+                    <div className="ib-add-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 4 }}>
+                      <p style={{ fontSize: 12.5, color: 'var(--slate)' }}>
+                        (<a href="#" style={{ color: 'var(--cobalt)', fontWeight: 700 }} onClick={(e) => { e.preventDefault(); updateItem(idx, 'showDims', true); }}>Click here</a>, if dimensions are known)
+                      </p>
+                      {idx === items.length - 1 && (
+                        <a href="#" style={{ fontSize: 13, fontWeight: 700, color: 'var(--cobalt)', whiteSpace: 'nowrap' }} onClick={(e) => { e.preventDefault(); addItem(); }}>+ Add Item</a>
+                      )}
+                    </div>
                   )}
                 </>
               )}
             </div>
           ))}
-
-          {!isPickupOnly && (
-            <div className="ib-add-row" style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 18 }}>
-              <a href="#" style={{ fontSize: 13, fontWeight: 700, color: 'var(--cobalt)' }} onClick={(e) => { e.preventDefault(); addItem(); }}>+ Add Item</a>
-            </div>
-          )}
 
           {error && <div className="error-text" style={{ marginTop: 14 }}>{error}</div>}
 
