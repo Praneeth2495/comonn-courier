@@ -80,6 +80,15 @@ export default function Payment() {
   const [warrantyTiers, setWarrantyTiers] = useState([]);
   const [pickupDate, setPickupDate] = useState(pickupDates[0]);
 
+  // Showing combinedResults swaps this whole page's content in place — no
+  // route change, so App.jsx's global ScrollToTop (which only fires on
+  // pathname change) never runs here. Without this, picking Cash while
+  // scrolled down near the submit button left the confirmation screen
+  // rendered starting mid-page instead of from its own top.
+  useEffect(() => {
+    if (combinedResults) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [combinedResults]);
+
   useEffect(() => {
     client.get('/quote/addon-pricing').then(({ data }) => {
       const map = {};
