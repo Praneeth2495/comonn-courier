@@ -619,6 +619,9 @@ function AddressFields({ section, value, onChange, instructionsLabel, autoFillNo
           <div className="input-group">
             <PhoneDialSelect value={value.dialCode} options={PHONE_OPTIONS} disabled={isLocked('phoneNumber')} onChange={(code) => onChange('dialCode', code)} />
             <input
+              id={fid('phoneNumber')}
+              name={fid('phoneNumber')}
+              autoComplete={ac('tel-national')}
               placeholder={`${phoneMeta.digits} digit number`}
               required
               disabled={isLocked('phoneNumber')}
