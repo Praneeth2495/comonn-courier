@@ -23,7 +23,17 @@ const ADMIN_ALERT_TEMPLATE = 'admin_order_alert';
 const UPDATE_TEMPLATES = {
   PICKED_UP: 'order_picked_up',
   OUT_FOR_DELIVERY: 'order_out_for_delivery',
+  ORIGIN_CUSTOMS_CLEARED: 'order_origin_customs_cleared',
+  IN_TRANSIT: 'order_in_transit',
+  CLEARED_DESTINATION_CUSTOMS: 'order_destination_customs_cleared',
+  DELIVERED: 'order_delivered',
+  CANCELLED: 'order_cancelled',
 };
+
+// CANCELLED is sender-facing only (nothing to tell the receiver about a
+// shipment that isn't happening), unlike every other UPDATE_TEMPLATES
+// status below, which notifies both sender and receiver.
+const SENDER_ONLY_STATUSES = new Set(['CANCELLED']);
 
 // "Gudur, IN" / "Melbourne, AU" — city plus ISO 3166-1 alpha-2 country code,
 // for the admin_order_alert From/To params. Falls back gracefully if either
