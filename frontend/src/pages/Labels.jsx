@@ -108,11 +108,11 @@ export default function Labels() {
         {labels && (
           <>
             <div className="table-wrap" style={{ marginTop: 30 }}>
-              <div className="label-row" style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--slate-light)', fontWeight: 700 }}>
-                <div>Order ID</div><div>Origin</div><div>Destination</div><div>Label</div>
+              <div className={`label-row${invoice ? ' has-invoice' : ''}`} style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--slate-light)', fontWeight: 700 }}>
+                <div>Order ID</div><div>Origin</div><div>Destination</div><div>Label</div>{invoice && <div>Invoice</div>}
               </div>
               {labels.map((l) => (
-                <div className="label-row" key={l.id}>
+                <div className={`label-row${invoice ? ' has-invoice' : ''}`} key={l.id}>
                   <div className="oid"><span className="oid-mobile-label">Order ID: </span>{order.orderNumber}{labels.length > 1 ? ` (${l.packageIndex}/${labels.length})` : ''}</div>
                   <div className="addr"><b>Pickup</b>{order.senderAddress?.city}, {getCountryName(order.senderAddress?.countryCode)}</div>
                   <div className="addr"><b>Delivery</b>{order.receiverAddress?.city}, {getCountryName(order.receiverAddress?.countryCode)}</div>
@@ -126,22 +126,26 @@ export default function Labels() {
                       ⬇ Download label
                     </a>
                   </div>
+                  {/* One invoice per order, not per package — repeated on
+                      every row for multi-package orders rather than
+                      singled out on just the first, so the grid's column
+                      count (and the mobile stacked layout) stays identical
+                      across every row. */}
+                  {invoice && (
+                    <div>
+                      <a
+                        className="btn btn-outline btn-sm"
+                        href={`${import.meta.env.VITE_API_BASE_URL || '/api'}${invoice.downloadUrl}`}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        ⬇ Download invoice
+                      </a>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
-
-            {invoice && (
-              <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
-                <a
-                  className="btn btn-outline btn-sm"
-                  href={`${import.meta.env.VITE_API_BASE_URL || '/api'}${invoice.downloadUrl}`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  ⬇ Download invoice
-                </a>
-              </div>
-            )}
 
             {emailedTo && (
               <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', background: 'var(--success-bg)', borderRadius: 12, padding: '16px 18px', marginTop: 22 }}>
