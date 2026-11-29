@@ -565,6 +565,11 @@ function AddressFields({ section, value, onChange, instructionsLabel, autoFillNo
   // autofill suggestion in one address filled both. Scoping id/name by
   // `section` gives each its own independent autofill group.
   const fid = (field) => `${section}-${field}`;
+  // "section-<name> <token>" is the standard HTML way to scope an
+  // autocomplete group (https://html.spec.whatwg.org/...#autofill-field-name) —
+  // without the section- prefix, browsers still treat same-token fields
+  // (e.g. two "address-line1" inputs) as one shared group.
+  const ac = (token) => `section-${section} ${token}`;
 
   function handlePostcodeChange(raw) {
     const v = sanitizePostcode(raw, value.countryCode);
