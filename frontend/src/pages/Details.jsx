@@ -471,6 +471,7 @@ function DetailsForm() {
 
             <div className="form-section-title inline"><div className="badge">1</div><h4>Receiver details</h4></div>
             <AddressFields
+              section="receiver"
               value={receiver}
               onChange={updateReceiver}
               instructionsLabel="Delivery instructions"
