@@ -612,7 +612,7 @@ function AddressFields({ section, value, onChange, instructionsLabel, autoFillNo
       <div className="grid-2">
         <div className="field">
           <label>Name <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
-          <input id={fid('contactName')} name={fid('contactName')} autoComplete={`${section} name`} className="input" placeholder="Enter full name" required disabled={isLocked('contactName')} value={value.contactName} onChange={(e) => onChange('contactName', e.target.value)} />
+          <input id={fid('contactName')} name={fid('contactName')} autoComplete={ac('name')} className="input" placeholder="Enter full name" required disabled={isLocked('contactName')} value={value.contactName} onChange={(e) => onChange('contactName', e.target.value)} />
         </div>
         <div className="field">
           <label>Phone <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
