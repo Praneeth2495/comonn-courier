@@ -60,6 +60,18 @@ function formatCityCountry(city, countryCode) {
 //    suffix as a 3rd, trailing param). No name placeholder — we don't yet
 //    track a real delivery ETA, so {2} gets a generic string rather than a
 //    fabricated date.
+//  - order_cancelled / order_origin_customs_cleared / order_in_transit /
+//    order_destination_customs_cleared / order_delivered: each just "...
+//    order ID {{1}} ..." — a single trackingNumber placeholder, no name and
+//    no button, unlike every template above.
+const SINGLE_PLACEHOLDER_TEMPLATES = new Set([
+  UPDATE_TEMPLATES.CANCELLED,
+  UPDATE_TEMPLATES.ORIGIN_CUSTOMS_CLEARED,
+  UPDATE_TEMPLATES.IN_TRANSIT,
+  UPDATE_TEMPLATES.CLEARED_DESTINATION_CUSTOMS,
+  UPDATE_TEMPLATES.DELIVERED,
+]);
+
 function buildParams(templateName, { contactName, trackingNumber }) {
   const name = contactName || 'there';
   switch (templateName) {
@@ -70,6 +82,7 @@ function buildParams(templateName, { contactName, trackingNumber }) {
     case UPDATE_TEMPLATES.PICKED_UP:
       return [name, trackingNumber, trackingNumber];
     default:
+      if (SINGLE_PLACEHOLDER_TEMPLATES.has(templateName)) return [trackingNumber];
       return [name, trackingNumber];
   }
 }
