@@ -146,9 +146,6 @@ async function createOrder(req, res, next) {
       if (count > 0) {
         const paidOrder = await prisma.order.findUnique({ where: { id: order.id }, include: { senderAddress: true, receiverAddress: true } });
         await prisma.trackingEvent.create({ data: { orderId: order.id, status: 'PAID', note: 'Paid in full using wallet balance' } });
-        if (order.pricingPending) {
-          await sendReceiverBookingNotification({ ...paidOrder, trackingNumber: order.orderNumber });
-        }
         notifyOrderStatusChange(order.id, 'PAID');
         await awardReferralRewardIfEligible(paidOrder);
       }
