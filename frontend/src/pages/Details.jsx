@@ -729,6 +729,9 @@ function AddressFields({ section, value, onChange, instructionsLabel, autoFillNo
           <div className="field" style={{ maxWidth: 220 }}>
             <label>Eircode <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
             <input
+              id={fid('eircode')}
+              name={fid('eircode')}
+              autoComplete={ac('postal-code')}
               className="input"
               required
               disabled={isLocked('eircode')}
