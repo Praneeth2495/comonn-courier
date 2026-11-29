@@ -705,7 +705,7 @@ export default function Quote() {
                             updateItem(idx, 'showDims', false);
                           }}>Hide dimensions</a>)
                         </p>
-                        {idx === items.length - 1 && (
+                        {idx === items.length - 1 && !isPickupOnly && (
                           <a href="#" style={{ fontSize: 13, fontWeight: 700, color: 'var(--cobalt)', whiteSpace: 'nowrap' }} onClick={(e) => { e.preventDefault(); addItem(); }}>+ Add Item</a>
                         )}
                       </div>
@@ -715,7 +715,7 @@ export default function Quote() {
                       <p style={{ fontSize: 12.5, color: 'var(--slate)' }}>
                         (<a href="#" style={{ color: 'var(--cobalt)', fontWeight: 700 }} onClick={(e) => { e.preventDefault(); updateItem(idx, 'showDims', true); }}>Click here</a>, if dimensions are known)
                       </p>
-                      {idx === items.length - 1 && (
+                      {idx === items.length - 1 && !isPickupOnly && (
                         <a href="#" style={{ fontSize: 13, fontWeight: 700, color: 'var(--cobalt)', whiteSpace: 'nowrap' }} onClick={(e) => { e.preventDefault(); addItem(); }}>+ Add Item</a>
                       )}
                     </div>
