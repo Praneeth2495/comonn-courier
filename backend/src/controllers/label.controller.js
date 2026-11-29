@@ -351,7 +351,16 @@ async function generateLabel(req, res, next) {
     // Printing a label for a shipment nobody's paid for yet defeats the
     // point of offering cash as an option.
     if (order.payment?.method === 'cash' && order.status !== 'PAID') {
-      return res.json({ cashPending: true, hasPassword: false });
+      // Was hardcoded to false — but a cash booking sits in this branch
+      // from the moment it's confirmed (status is PICKUP_CONFIRMED, not
+      // PAID, until staff later marks the cash as actually collected),
+      // which is most of a cash order's life. A guest re-booking under an
+      // email that already has a real account was always shown "Set up my
+      // password" instead of "Login" because of that, same idempotent
+      // lookup as the branches below.
+      const accountInfo = await ensureCustomerAccount(order);
+      const accountUser = accountInfo?.user || order.user;
+      return res.json({ cashPending: true, hasPassword: Boolean(accountUser?.passwordSetAt) });
     }
 
     if (order.labels.length > 0) {
