@@ -145,6 +145,23 @@ async function notifyRecipient(orderId, templateName, contactName, phone, tracki
  */
 async function notifyOrderStatusChange(orderId, status) {
   try {
+    // Every order's receiver gets the "a parcel is on its way to you" email
+    // once it's actually picked up — not at booking/payment time (used to
+    // fire there, but only for pricingPending orders, which also meant cash
+    // bookings never got it at all since they never passed through that
+    // payment-confirm code path). sendReceiverBookingNotification already
+    // catches and logs its own failures (see label.controller.js), so a
+    // bad address/email here can't block the WhatsApp send below.
+    if (status === 'PICKED_UP') {
+      const fullOrder = await prisma.order.findUnique({
+        where: { id: orderId },
+        include: { senderAddress: true, receiverAddress: true, items: true },
+      });
+      if (fullOrder) {
+        await sendReceiverBookingNotification({ ...fullOrder, trackingNumber: fullOrder.trackingNumber || fullOrder.orderNumber });
+      }
+    }
+
     const isConfirmation = CONFIRMATION_STATUSES.has(status);
     const updateTemplate = UPDATE_TEMPLATES[status];
     if (!isConfirmation && !updateTemplate) return;
