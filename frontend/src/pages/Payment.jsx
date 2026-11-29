@@ -1031,8 +1031,8 @@ export default function Payment() {
                       <div className={`pay-method ${payMethodTab === 'card' ? 'active' : ''}`} onClick={() => setPayMethodTab('card')}>💳 Credit Card</div>
                       <div className={`pay-method ${payMethodTab === 'upi' ? 'active' : ''}`} onClick={() => setPayMethodTab('upi')}>📱 UPI</div>
                       <div className={`pay-method ${payMethodTab === 'cash' ? 'active' : ''}`} onClick={() => setPayMethodTab('cash')}>💵 Cash</div>
-                      {/* Split only makes sense against one order's own total — not offered on the combined (multiple saved bookings) screen. */}
-                      {payableSavedBookings.length === 0 && (
+                      {/* Split only makes sense against one order's own total — not offered on the combined (multiple saved bookings) screen. Staff-only: a customer self-checking-out has no reason to part-pay online and leave a cash balance for the courier to collect — that's an internal ops call, not a customer-facing payment option. */}
+                      {payableSavedBookings.length === 0 && ['ADMIN', 'STAFF', 'ACCOUNTS'].includes(user?.role) && (
                         <div className={`pay-method ${payMethodTab === 'split' ? 'active' : ''}`} onClick={() => setPayMethodTab('split')}>➗ Split</div>
                       )}
                     </div>
