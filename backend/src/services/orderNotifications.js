@@ -205,7 +205,10 @@ async function notifyOrderStatusChange(orderId, status) {
 
     const trackingNumber = order.trackingNumber || order.orderNumber;
 
-    const recipients = [notifyRecipient(orderId, templateName, order.senderAddress?.contactName, order.senderAddress?.phone, trackingNumber)];
+    const recipients = [];
+    if (!RECEIVER_ONLY_STATUSES.has(status)) {
+      recipients.push(notifyRecipient(orderId, templateName, order.senderAddress?.contactName, order.senderAddress?.phone, trackingNumber));
+    }
     if (!isConfirmation && !SENDER_ONLY_STATUSES.has(status)) {
       recipients.push(notifyRecipient(orderId, templateName, order.receiverAddress?.contactName, order.receiverAddress?.phone, trackingNumber));
     }
