@@ -486,9 +486,12 @@ export default function Home() {
                 </div>
 
                 {weightPreset === 'Not sure' ? (
-                  <p style={{ fontSize: 12.5, color: 'var(--slate)', marginTop: 8 }}>
-                    We'll weigh and measure this at pickup, then collect payment.
-                  </p>
+                  <div className="ib-add-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 8 }}>
+                    <p style={{ fontSize: 12.5, color: 'var(--slate)' }}>
+                      We'll weigh and measure this at pickup, then collect payment.
+                    </p>
+                    <a href="#" style={{ fontSize: 13, fontWeight: 700, color: 'var(--cobalt)', whiteSpace: 'nowrap' }} onClick={goToBook}>+ Add Item</a>
+                  </div>
                 ) : (
                   <>
                     {!showDims && maxDimsHint(weightPreset) && (
@@ -521,28 +524,30 @@ export default function Home() {
                             </p>
                           );
                         })()}
-                        <p style={{ fontSize: 12.5, color: 'var(--slate)', marginTop: 8 }}>
-                          (<a href="#" style={{ color: 'var(--cobalt)', fontWeight: 700 }} onClick={(e) => {
-                            e.preventDefault();
-                            // Collapses the box only — keeps the already-
-                            // entered values so they're still carried into
-                            // the quote request on submit (same reasoning
-                            // as Quote.jsx's own "Hide dimensions" handler).
-                            setShowDims(false);
-                          }}>Hide dimensions</a>)
-                        </p>
+                        <div className="ib-add-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 8 }}>
+                          <p style={{ fontSize: 12.5, color: 'var(--slate)' }}>
+                            (<a href="#" style={{ color: 'var(--cobalt)', fontWeight: 700 }} onClick={(e) => {
+                              e.preventDefault();
+                              // Collapses the box only — keeps the already-
+                              // entered values so they're still carried into
+                              // the quote request on submit (same reasoning
+                              // as Quote.jsx's own "Hide dimensions" handler).
+                              setShowDims(false);
+                            }}>Hide dimensions</a>)
+                          </p>
+                          <a href="#" style={{ fontSize: 13, fontWeight: 700, color: 'var(--cobalt)', whiteSpace: 'nowrap' }} onClick={goToBook}>+ Add Item</a>
+                        </div>
                       </>
                     ) : (
-                      <p style={{ fontSize: 12.5, color: 'var(--slate)', marginTop: 4 }}>
-                        (<a href="#" style={{ color: 'var(--cobalt)', fontWeight: 700 }} onClick={(e) => { e.preventDefault(); setShowDims(true); }}>Click here</a>, if dimensions are known)
-                      </p>
+                      <div className="ib-add-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 4 }}>
+                        <p style={{ fontSize: 12.5, color: 'var(--slate)' }}>
+                          (<a href="#" style={{ color: 'var(--cobalt)', fontWeight: 700 }} onClick={(e) => { e.preventDefault(); setShowDims(true); }}>Click here</a>, if dimensions are known)
+                        </p>
+                        <a href="#" style={{ fontSize: 13, fontWeight: 700, color: 'var(--cobalt)', whiteSpace: 'nowrap' }} onClick={goToBook}>+ Add Item</a>
+                      </div>
                     )}
                   </>
                 )}
-              </div>
-
-              <div className="ib-add-row" style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', marginTop: 16 }}>
-                <a href="#" style={{ fontSize: 13, fontWeight: 700, color: 'var(--cobalt)' }} onClick={goToBook}>+ Add Item</a>
               </div>
 
               {error && <div className="error-text" style={{ marginTop: 14 }}>{error}</div>}
