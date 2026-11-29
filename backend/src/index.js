@@ -84,6 +84,10 @@ app.use(express.json({ limit: '2mb' }));
 // payloads here, so this is mounted after express.json() like any normal
 // route instead of needing the raw body.
 app.post('/api/whatsapp/gupshup-webhook', handleGupshupWebhook);
+// Gupshup's "Add Webhook" dashboard form appears to probe the URL with a
+// plain GET before accepting it — this route previously only handled POST,
+// so that probe 404'd and the dashboard rejected the URL as "invalid".
+app.get('/api/whatsapp/gupshup-webhook', (req, res) => res.sendStatus(200));
 
 // Basic rate limiting on the public quote endpoint to prevent scraping/abuse.
 // Max is env-overridable (defaults to 60, unchanged from before) so a
