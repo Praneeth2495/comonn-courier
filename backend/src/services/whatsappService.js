@@ -20,6 +20,16 @@ const TEMPLATE_IDS = {
   // in with a real template id. The email half of that reminder works today
   // regardless, no approval needed for that.
   pending_order_reminder: '',
+  // Submitted via Gupshup's console 2026-11-29 — order_cancelled and
+  // order_origin_customs_cleared came back APPROVED already; the other
+  // three were still PENDING Meta review at submission time. Sends using a
+  // still-pending id just fail with a template-not-approved error until
+  // Gupshup's console shows APPROVED — check there if one starts failing.
+  order_cancelled: 'ae226ed0-413e-4514-b3a7-eccdb38dfc0e',
+  order_origin_customs_cleared: '21ff2e0a-4836-4ad2-8acb-da0faa23b2a1',
+  order_in_transit: 'd33958db-a833-4fa2-a99c-7e3277420841',
+  order_destination_customs_cleared: 'f478ec08-f51e-4ea1-8ac2-975c9fc82b49',
+  order_delivered: '6460e7ab-a712-44fe-a643-94579a22ad4e',
 };
 
 // params must already be in the template's flat left-to-right order — body
