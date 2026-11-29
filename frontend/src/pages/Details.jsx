@@ -486,6 +486,7 @@ function DetailsForm() {
           <div className="form-section-title"><div className="badge">2</div><h4>Sender details</h4></div>
           <div className="card" style={{ padding: 26 }}>
             <AddressFields
+              section="sender"
               value={sender}
               onChange={updateSender}
               instructionsLabel="Pickup Instructions"
