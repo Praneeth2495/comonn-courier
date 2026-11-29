@@ -72,11 +72,6 @@ async function markOrdersPaidForProviderOrder(providerOrderId, extra = {}) {
           note: isFullyPaid ? 'Payment confirmed' : `Partial payment confirmed — ₹${due.toFixed(2)} to be collected in cash at pickup`,
         },
       });
-      // Pickup-booking orders ("Not sure, book pickup") never got a receiver
-      // alert at booking time — only once payment is actually confirmed.
-      if (order.pricingPending) {
-        await sendReceiverBookingNotification({ ...order, trackingNumber: order.orderNumber });
-      }
       notifyOrderStatusChange(order.id, newStatus);
       if (isFullyPaid) await awardReferralRewardIfEligible(order);
     }
