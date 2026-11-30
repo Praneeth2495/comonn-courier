@@ -2787,10 +2787,12 @@ function RatesPanel() {
             </div>
           ))
       )}
+        </>
+      )}
 
-      <ZonesCard />
-      <AirportsCard />
-      <PostcodeSuggestionsCard />
+      {subTab === 'zones' && <ZonesCard />}
+      {subTab === 'airports' && <AirportsCard />}
+      {subTab === 'postcodes' && <PostcodeSuggestionsCard />}
     </div>
   );
 }
