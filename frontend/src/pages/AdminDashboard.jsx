@@ -2777,6 +2777,395 @@ function RatesPanel() {
             </div>
           ))
       )}
+
+      <ZonesCard />
+      <AirportsCard />
+      <PostcodeSuggestionsCard />
+    </div>
+  );
+}
+
+const EMPTY_ZONE_FORM = { code: '', name: '', kind: 'destination' };
+
+// Pricing zones (both "destination" — customer-facing shipping zones used
+// by rate cards above — and "origin" — domestic pickup-postcode
+// classification). Kind is set once at creation and isn't editable after
+// (see admin.controller.js's updateZone), since reclassifying an
+// already-mapped zone would silently break whatever rate cards/postcode
+// mappings already point at it.
+function ZonesCard() {
+  const [zones, setZones] = useState(null);
+  const [form, setForm] = useState(EMPTY_ZONE_FORM);
+  const [editingId, setEditingId] = useState(null);
+  const [editForm, setEditForm] = useState({ code: '', name: '' });
+  const [error, setError] = useState('');
+
+  function load() {
+    Promise.all([
+      client.get('/admin/zones', { params: { kind: 'destination' } }),
+      client.get('/admin/zones', { params: { kind: 'origin' } }),
+    ]).then(([dest, orig]) => {
+      setZones([...dest.data.zones.map((z) => ({ ...z, kind: 'destination' })), ...orig.data.zones.map((z) => ({ ...z, kind: 'origin' }))]);
+    });
+  }
+  useEffect(load, []);
+
+  async function create(e) {
+    e.preventDefault();
+    setError('');
+    if (!form.code.trim() || !form.name.trim()) { setError('Code and name are required.'); return; }
+    try {
+      await client.post('/admin/zones', form);
+      setForm(EMPTY_ZONE_FORM);
+      load();
+    } catch (err) {
+      setError(err.response?.data?.error || 'Failed to create zone.');
+    }
+  }
+
+  function startEdit(z) {
+    setEditingId(z.id);
+    setEditForm({ code: z.code, name: z.name });
+    setError('');
+  }
+
+  async function save(id) {
+    try {
+      await client.patch(`/admin/zones/${id}`, editForm);
+      setEditingId(null);
+      load();
+    } catch (err) {
+      setError(err.response?.data?.error || 'Failed to save.');
+    }
+  }
+
+  async function remove(id) {
+    if (!confirm('Delete this zone?')) return;
+    try {
+      await client.delete(`/admin/zones/${id}`);
+      load();
+    } catch (err) {
+      setError(err.response?.data?.error || 'Failed to delete.');
+    }
+  }
+
+  return (
+    <div className="card" style={{ padding: 20, marginTop: 24 }}>
+      <h3 style={{ fontSize: 15, marginBottom: 4 }}>Zones</h3>
+      <p style={{ fontSize: 12, color: 'var(--slate-light)', marginBottom: 14 }}>
+        Destination zones (customer-facing shipping zones, used by rate brackets above) and origin zones (domestic pickup-postcode classification).
+      </p>
+      <form onSubmit={create} style={{ display: 'flex', gap: 10, alignItems: 'end', marginBottom: 14, flexWrap: 'wrap' }}>
+        <div className="field" style={{ maxWidth: 140 }}>
+          <label>Code</label>
+          <input className="input" placeholder="ZONE_A" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} />
+        </div>
+        <div className="field" style={{ flex: 1, minWidth: 180 }}>
+          <label>Name</label>
+          <input className="input" placeholder="Zone A — Asia Pacific" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+        </div>
+        <div className="field" style={{ maxWidth: 160 }}>
+          <label>Kind</label>
+          <select className="select" value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}>
+            <option value="destination">Destination</option>
+            <option value="origin">Origin</option>
+          </select>
+        </div>
+        <button className="btn btn-primary btn-sm">Add zone</button>
+      </form>
+      {!zones ? <LoadingLogo /> : (
+        <div className="table-wrap">
+          <table className="data-table">
+            <thead><tr><th>Code</th><th>Name</th><th>Kind</th><th></th></tr></thead>
+            <tbody>
+              {zones.map((z) => (
+                <tr key={z.id}>
+                  {editingId === z.id ? (
+                    <>
+                      <td><input className="input" style={{ padding: '4px 8px' }} value={editForm.code} onChange={(e) => setEditForm({ ...editForm, code: e.target.value })} /></td>
+                      <td><input className="input" style={{ padding: '4px 8px' }} value={editForm.name} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} /></td>
+                      <td>{z.kind}</td>
+                      <td style={{ display: 'flex', gap: 6 }}>
+                        <button className="btn btn-primary btn-sm" onClick={() => save(z.id)}>Save</button>
+                        <button className="btn btn-outline btn-sm" onClick={() => setEditingId(null)}>Cancel</button>
+                      </td>
+                    </>
+                  ) : (
+                    <>
+                      <td>{z.code}</td>
+                      <td>{z.name}</td>
+                      <td>{z.kind}</td>
+                      <td style={{ display: 'flex', gap: 6 }}>
+                        <button className="btn btn-outline btn-sm" onClick={() => startEdit(z)}>Edit</button>
+                        <button className="btn btn-outline btn-sm" onClick={() => remove(z.id)}>Delete</button>
+                      </td>
+                    </>
+                  )}
+                </tr>
+              ))}
+              {zones.length === 0 && <tr><td colSpan={4} style={{ textAlign: 'center', color: 'var(--slate-light)', padding: '16px 0' }}>No zones yet.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {error && <div className="error-text" style={{ marginTop: 10 }}>{error}</div>}
+    </div>
+  );
+}
+
+const EMPTY_AIRPORT_FORM = { code: '', name: '', countryCode: '', airportAddress: '' };
+
+// Destination airport gateways (ManifestRegion) — the same records the
+// Manifest tab auto-creates on first use; managed here so an admin can
+// pre-provision one (or fix its cargo address) before any order reaches it.
+function AirportsCard() {
+  const [airports, setAirports] = useState(null);
+  const [form, setForm] = useState(EMPTY_AIRPORT_FORM);
+  const [editingId, setEditingId] = useState(null);
+  const [editForm, setEditForm] = useState({ name: '', countryCode: '', airportAddress: '', isActive: true });
+  const [error, setError] = useState('');
+
+  function load() {
+    client.get('/admin/manifest-regions').then(({ data }) => setAirports(data.regions));
+  }
+  useEffect(load, []);
+
+  async function create(e) {
+    e.preventDefault();
+    setError('');
+    try {
+      await client.post('/admin/manifest-regions', form);
+      setForm(EMPTY_AIRPORT_FORM);
+      load();
+    } catch (err) {
+      setError(err.response?.data?.error || 'Failed to create airport.');
+    }
+  }
+
+  function startEdit(a) {
+    setEditingId(a.id);
+    setEditForm({ name: a.name, countryCode: a.countryCode, airportAddress: a.airportAddress, isActive: a.isActive });
+    setError('');
+  }
+
+  async function save(id) {
+    try {
+      await client.patch(`/admin/manifest-regions/${id}`, editForm);
+      setEditingId(null);
+      load();
+    } catch (err) {
+      setError(err.response?.data?.error || 'Failed to save.');
+    }
+  }
+
+  async function remove(id) {
+    if (!confirm('Delete this airport?')) return;
+    try {
+      await client.delete(`/admin/manifest-regions/${id}`);
+      load();
+    } catch (err) {
+      setError(err.response?.data?.error || 'Failed to delete.');
+    }
+  }
+
+  return (
+    <div className="card" style={{ padding: 20, marginTop: 24 }}>
+      <h3 style={{ fontSize: 15, marginBottom: 4 }}>Airports</h3>
+      <p style={{ fontSize: 12, color: 'var(--slate-light)', marginBottom: 14 }}>
+        Destination airport gateways used for manifest grouping and routing — matches Order.airportCode, resolved per-order from the receiver's postcode.
+      </p>
+      <form onSubmit={create} style={{ display: 'flex', gap: 10, alignItems: 'end', marginBottom: 14, flexWrap: 'wrap' }}>
+        <div className="field" style={{ maxWidth: 100 }}><label>Code</label><input className="input" placeholder="MEL" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} /></div>
+        <div className="field" style={{ flex: 1, minWidth: 160 }}><label>Name</label><input className="input" placeholder="Melbourne Airport" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+        <div className="field" style={{ maxWidth: 100 }}><label>Country</label><input className="input" placeholder="AU" value={form.countryCode} onChange={(e) => setForm({ ...form, countryCode: e.target.value })} /></div>
+        <div className="field" style={{ flex: 1, minWidth: 200 }}><label>Cargo address</label><input className="input" value={form.airportAddress} onChange={(e) => setForm({ ...form, airportAddress: e.target.value })} /></div>
+        <button className="btn btn-primary btn-sm">Add airport</button>
+      </form>
+      {!airports ? <LoadingLogo /> : (
+        <div className="table-wrap">
+          <table className="data-table">
+            <thead><tr><th>Code</th><th>Name</th><th>Country</th><th>Cargo address</th><th>Active</th><th></th></tr></thead>
+            <tbody>
+              {airports.map((a) => (
+                <tr key={a.id}>
+                  {editingId === a.id ? (
+                    <>
+                      <td>{a.code}</td>
+                      <td><input className="input" style={{ padding: '4px 8px' }} value={editForm.name} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} /></td>
+                      <td><input className="input" style={{ padding: '4px 8px', width: 70 }} value={editForm.countryCode} onChange={(e) => setEditForm({ ...editForm, countryCode: e.target.value })} /></td>
+                      <td><input className="input" style={{ padding: '4px 8px' }} value={editForm.airportAddress} onChange={(e) => setEditForm({ ...editForm, airportAddress: e.target.value })} /></td>
+                      <td><input type="checkbox" checked={editForm.isActive} onChange={(e) => setEditForm({ ...editForm, isActive: e.target.checked })} /></td>
+                      <td style={{ display: 'flex', gap: 6 }}>
+                        <button className="btn btn-primary btn-sm" onClick={() => save(a.id)}>Save</button>
+                        <button className="btn btn-outline btn-sm" onClick={() => setEditingId(null)}>Cancel</button>
+                      </td>
+                    </>
+                  ) : (
+                    <>
+                      <td>{a.code}</td>
+                      <td>{a.name}</td>
+                      <td>{a.countryCode}</td>
+                      <td>{a.airportAddress}</td>
+                      <td>{a.isActive ? 'Yes' : 'No'}</td>
+                      <td style={{ display: 'flex', gap: 6 }}>
+                        <button className="btn btn-outline btn-sm" onClick={() => startEdit(a)}>Edit</button>
+                        <button className="btn btn-outline btn-sm" onClick={() => remove(a.id)}>Delete</button>
+                      </td>
+                    </>
+                  )}
+                </tr>
+              ))}
+              {airports.length === 0 && <tr><td colSpan={6} style={{ textAlign: 'center', color: 'var(--slate-light)', padding: '16px 0' }}>No airports yet.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {error && <div className="error-text" style={{ marginTop: 10 }}>{error}</div>}
+    </div>
+  );
+}
+
+const EMPTY_POSTCODE_FORM = { countryCode: '', postcode: '', suburb: '', state: '', region: '', airport: '' };
+
+// Postcode -> suburb/state/region/airport autocomplete data backing the
+// sender/receiver address forms' postcode suggestions — known-incomplete
+// for some countries (e.g. NZ), manual entry here is the stopgap fix until
+// a better bulk data source is sourced. Paginated server-side since this
+// table runs into the thousands of rows per country.
+function PostcodeSuggestionsCard() {
+  const [rows, setRows] = useState(null);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [countryCode, setCountryCode] = useState('');
+  const [q, setQ] = useState('');
+  const [form, setForm] = useState(EMPTY_POSTCODE_FORM);
+  const [editingId, setEditingId] = useState(null);
+  const [editForm, setEditForm] = useState({});
+  const [error, setError] = useState('');
+
+  function load() {
+    client.get('/admin/postcode-suggestions', { params: { countryCode: countryCode || undefined, q: q || undefined, page } })
+      .then(({ data }) => { setRows(data.suggestions); setTotal(data.total); });
+  }
+  useEffect(load, [page, countryCode]);
+
+  function search(e) {
+    e.preventDefault();
+    setPage(1);
+    load();
+  }
+
+  async function create(e) {
+    e.preventDefault();
+    setError('');
+    try {
+      await client.post('/admin/postcode-suggestions', form);
+      setForm(EMPTY_POSTCODE_FORM);
+      load();
+    } catch (err) {
+      setError(err.response?.data?.error || 'Failed to create entry.');
+    }
+  }
+
+  function startEdit(r) {
+    setEditingId(r.id);
+    setEditForm({ postcode: r.postcode, suburb: r.suburb, state: r.state || '', region: r.region || '', airport: r.airport || '' });
+    setError('');
+  }
+
+  async function save(id) {
+    try {
+      await client.patch(`/admin/postcode-suggestions/${id}`, editForm);
+      setEditingId(null);
+      load();
+    } catch (err) {
+      setError(err.response?.data?.error || 'Failed to save.');
+    }
+  }
+
+  async function remove(id) {
+    if (!confirm('Delete this postcode entry?')) return;
+    try {
+      await client.delete(`/admin/postcode-suggestions/${id}`);
+      load();
+    } catch (err) {
+      setError(err.response?.data?.error || 'Failed to delete.');
+    }
+  }
+
+  const totalPages = Math.max(1, Math.ceil(total / 50));
+
+  return (
+    <div className="card" style={{ padding: 20, marginTop: 24 }}>
+      <h3 style={{ fontSize: 15, marginBottom: 4 }}>Postcode data</h3>
+      <p style={{ fontSize: 12, color: 'var(--slate-light)', marginBottom: 14 }}>
+        Postcode → suburb/state/region/airport autocomplete entries used on the address forms. {total} total.
+      </p>
+      <form onSubmit={search} style={{ display: 'flex', gap: 10, marginBottom: 14, flexWrap: 'wrap' }}>
+        <input className="input" style={{ maxWidth: 100 }} placeholder="Country (IN)" value={countryCode} onChange={(e) => setCountryCode(e.target.value)} />
+        <input className="input" style={{ maxWidth: 220 }} placeholder="Search postcode or suburb…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <button className="btn btn-outline btn-sm">Search</button>
+      </form>
+
+      <form onSubmit={create} style={{ display: 'flex', gap: 8, alignItems: 'end', marginBottom: 14, flexWrap: 'wrap' }}>
+        <div className="field" style={{ maxWidth: 90 }}><label>Country</label><input className="input" placeholder="IN" value={form.countryCode} onChange={(e) => setForm({ ...form, countryCode: e.target.value })} /></div>
+        <div className="field" style={{ maxWidth: 110 }}><label>Postcode</label><input className="input" value={form.postcode} onChange={(e) => setForm({ ...form, postcode: e.target.value })} /></div>
+        <div className="field" style={{ minWidth: 140 }}><label>Suburb</label><input className="input" value={form.suburb} onChange={(e) => setForm({ ...form, suburb: e.target.value })} /></div>
+        <div className="field" style={{ maxWidth: 120 }}><label>State</label><input className="input" value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} /></div>
+        <div className="field" style={{ maxWidth: 120 }}><label>Region</label><input className="input" value={form.region} onChange={(e) => setForm({ ...form, region: e.target.value })} /></div>
+        <div className="field" style={{ maxWidth: 90 }}><label>Airport</label><input className="input" placeholder="MEL" value={form.airport} onChange={(e) => setForm({ ...form, airport: e.target.value })} /></div>
+        <button className="btn btn-primary btn-sm">Add</button>
+      </form>
+
+      {!rows ? <LoadingLogo /> : (
+        <>
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead><tr><th>Country</th><th>Postcode</th><th>Suburb</th><th>State</th><th>Region</th><th>Airport</th><th></th></tr></thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.id}>
+                    {editingId === r.id ? (
+                      <>
+                        <td>{r.countryCode}</td>
+                        <td><input className="input" style={{ padding: '4px 8px', width: 90 }} value={editForm.postcode} onChange={(e) => setEditForm({ ...editForm, postcode: e.target.value })} /></td>
+                        <td><input className="input" style={{ padding: '4px 8px' }} value={editForm.suburb} onChange={(e) => setEditForm({ ...editForm, suburb: e.target.value })} /></td>
+                        <td><input className="input" style={{ padding: '4px 8px', width: 90 }} value={editForm.state} onChange={(e) => setEditForm({ ...editForm, state: e.target.value })} /></td>
+                        <td><input className="input" style={{ padding: '4px 8px', width: 90 }} value={editForm.region} onChange={(e) => setEditForm({ ...editForm, region: e.target.value })} /></td>
+                        <td><input className="input" style={{ padding: '4px 8px', width: 70 }} value={editForm.airport} onChange={(e) => setEditForm({ ...editForm, airport: e.target.value })} /></td>
+                        <td style={{ display: 'flex', gap: 6 }}>
+                          <button className="btn btn-primary btn-sm" onClick={() => save(r.id)}>Save</button>
+                          <button className="btn btn-outline btn-sm" onClick={() => setEditingId(null)}>Cancel</button>
+                        </td>
+                      </>
+                    ) : (
+                      <>
+                        <td>{r.countryCode}</td>
+                        <td>{r.postcode}</td>
+                        <td>{r.suburb}</td>
+                        <td>{r.state || '—'}</td>
+                        <td>{r.region || '—'}</td>
+                        <td>{r.airport || '—'}</td>
+                        <td style={{ display: 'flex', gap: 6 }}>
+                          <button className="btn btn-outline btn-sm" onClick={() => startEdit(r)}>Edit</button>
+                          <button className="btn btn-outline btn-sm" onClick={() => remove(r.id)}>Delete</button>
+                        </td>
+                      </>
+                    )}
+                  </tr>
+                ))}
+                {rows.length === 0 && <tr><td colSpan={7} style={{ textAlign: 'center', color: 'var(--slate-light)', padding: '16px 0' }}>No entries found.</td></tr>}
+              </tbody>
+            </table>
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12, marginTop: 12 }}>
+            <button className="btn btn-outline btn-sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Previous</button>
+            <span style={{ fontSize: 12.5, color: 'var(--slate)' }}>Page {page} of {totalPages}</span>
+            <button className="btn btn-outline btn-sm" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>Next</button>
+          </div>
+        </>
+      )}
+      {error && <div className="error-text" style={{ marginTop: 10 }}>{error}</div>}
     </div>
   );
 }
