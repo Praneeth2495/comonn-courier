@@ -269,6 +269,27 @@ async function postcodeSuggestions(req, res, next) {
     }
 
     if (postcode.length < 3) return res.json({ suggestions: [] });
+
+    // Once the customer has typed a complete postcode for one of these
+    // fixed-length countries, match it exactly instead of as a capped
+    // prefix — one code can legitimately span dozens of suburbs (e.g. AU
+    // 6330 covers 50 real suburbs around Albany), and the old `take: 20`
+    // silently dropped anything past the first 20 with no indication more
+    // existed. Left out of this map: GB/CA (and PT's "NNNN-NNN") store a
+    // full per-address postcode, not one shared across an area — those are
+    // meant to be typed progressively, so a short prefix there can
+    // legitimately match thousands of rows and still needs the cap below.
+    const FIXED_LENGTH_COUNTRIES = { AU: 4, NZ: 4, ZA: 4, NL: 4, DE: 5, IT: 5, SE: 5, MY: 5, US: 5, FR: 5, ES: 5, SG: 6 };
+    const fixedLen = FIXED_LENGTH_COUNTRIES[countryCode];
+    if (fixedLen && postcode.length === fixedLen) {
+      const suggestions = await prisma.postcodeSuggestion.findMany({
+        where: { countryCode, postcode: postcode.toUpperCase() },
+        select: { postcode: true, suburb: true, state: true },
+        orderBy: { suburb: 'asc' },
+      });
+      return res.json({ suggestions });
+    }
+
     const suggestions = await prisma.postcodeSuggestion.findMany({
       where: { countryCode, postcode: { startsWith: postcode.toUpperCase() } },
       select: { postcode: true, suburb: true, state: true },
