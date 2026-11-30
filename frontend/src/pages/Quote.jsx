@@ -591,7 +591,19 @@ export default function Quote() {
                   value={destinationFocused || !destinationPicked ? destinationPostcode : formatPostcodeSuggestion(destinationPostcode, destinationPicked.suburb, destinationPicked.state, destinationCountryCode)}
                   onChange={(e) => handleDestinationPostcodeChange(e.target.value)}
                   onFocus={() => setDestinationFocused(true)}
-                  onBlur={() => setDestinationFocused(false)}
+                  onBlur={() => {
+                    setDestinationFocused(false);
+                    // Same reasoning as Home.jsx's identical field: a click
+                    // on a suggestion also blurs this input first, but
+                    // pickDestinationSuggestion re-sets the postcode right
+                    // after — this only has a lasting effect when the
+                    // customer clicks away without picking one.
+                    if (!destinationPicked && destinationSuggestions.length > 0) {
+                      setDestinationPostcode('');
+                      setDestinationSuggestions([]);
+                      setDestinationPostcodeNotFound(false);
+                    }
+                  }}
                 />
                 {destinationSuggestLoading && (
                   <div style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)' }}>
