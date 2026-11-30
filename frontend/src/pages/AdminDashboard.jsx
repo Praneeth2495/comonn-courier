@@ -2698,6 +2698,15 @@ function RatesPanel() {
     <div>
       <h1 className="h-lg" style={{ marginBottom: 16 }}>Pricing</h1>
 
+      <div className="dash-tabs" style={{ marginBottom: 16 }}>
+        <button className={`dash-tab ${subTab === 'rates' ? 'active' : ''}`} onClick={() => setSubTab('rates')}>Pricing</button>
+        <button className={`dash-tab ${subTab === 'zones' ? 'active' : ''}`} onClick={() => setSubTab('zones')}>Zones</button>
+        <button className={`dash-tab ${subTab === 'airports' ? 'active' : ''}`} onClick={() => setSubTab('airports')}>Airports</button>
+        <button className={`dash-tab ${subTab === 'postcodes' ? 'active' : ''}`} onClick={() => setSubTab('postcodes')}>Postcodes</button>
+      </div>
+
+      {subTab === 'rates' && (
+        <>
       <div className="card" style={{ padding: 20, marginBottom: 24 }}>
         <h4 style={{ marginBottom: 12, color: 'var(--navy)' }}>{form.id ? 'Edit rate bracket' : 'Add a rate bracket'}</h4>
         <form onSubmit={submit} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px,1fr))', gap: 10, alignItems: 'end' }}>
