@@ -1515,6 +1515,8 @@ module.exports = {
   listPickupOrigins,
   listZones,
   createZone,
+  updateZone,
+  deleteZone,
   listStaffZoneAssignments,
   setStaffZoneAssignments,
   listStaffRegionAssignments,
