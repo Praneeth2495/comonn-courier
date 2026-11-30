@@ -209,6 +209,16 @@ export default function Payment() {
   // parcel as dropped off in-store instead of picking a future pickup date.
   const isStaffUser = ['ADMIN', 'STAFF', 'ACCOUNTS'].includes(user?.role);
 
+  // When paying for several saved bookings together (payableSavedBookings
+  // below), warranty/add-on selection used to only ever PATCH the primary
+  // `order` — the other bookings in the batch silently kept zero addons,
+  // so e.g. picking ₹1,50,000 insurance or wrapping only charged it once
+  // for the whole group instead of once per order. Broadcasting the same
+  // selection to every order id in the batch fixes that; each order still
+  // computes its own per-box quantity server-side (updateAddons reads that
+  // order's own `items`), so cardboard/wrapping still scale correctly per
+  // order, not just duplicated flatly. For a single (non-combined) booking
+  // this is unchanged — targetIds is just [order.id].
   async function syncAddons(overrides) {
     const payload = {
       warrantyCoverage,
@@ -218,9 +228,15 @@ export default function Payment() {
       ...overrides,
     };
     const seq = ++addonsSeqRef.current;
-    const { data } = await client.patch(`/orders/${order.id}/addons`, payload);
+    const targetIds = [order.id, ...(savedBookings || []).filter((b) => !b.pricingPending).map((b) => b.id)];
+    const responses = await Promise.all(targetIds.map((id) => client.patch(`/orders/${id}/addons`, payload)));
     // Ignore out-of-order responses — only the latest fired request may update state.
-    if (seq === addonsSeqRef.current) setOrder(data.order);
+    if (seq !== addonsSeqRef.current) return;
+    const [primary, ...siblings] = responses.map((r) => r.data.order);
+    setOrder(primary);
+    if (siblings.length) {
+      setBooking({ savedBookings: (savedBookings || []).map((b) => siblings.find((s) => s.id === b.id) || b) });
+    }
   }
 
   function changeWarranty(coverage) {
