@@ -48,6 +48,7 @@ const onboardingInviteRoutes = require('./routes/onboardingInvite.routes');
 const walletRoutes = require('./routes/wallet.routes');
 const whatsappRoutes = require('./routes/whatsapp.routes');
 const postcodeSuggestionRoutes = require('./routes/postcodeSuggestion.routes');
+const postcodeZoneRoutes = require('./routes/postcodeZone.routes');
 const { startDriverAutoUnassignJob } = require('./services/driverAutoUnassign');
 const { startAccountSetupFollowupJob } = require('./services/accountSetupFollowup');
 const { startMerchantInvoiceGenerationJob } = require('./services/merchantInvoiceGenerator');
