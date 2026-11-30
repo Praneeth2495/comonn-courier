@@ -2633,6 +2633,7 @@ function zoneCountryName(zoneCode) {
 const RATE_BRACKET_EXCLUDED_SERVICE_CODES = ['DOCUMENTS', 'PICKUP'];
 
 function RatesPanel() {
+  const [subTab, setSubTab] = useState('rates');
   const [zones, setZones] = useState([]);
   const [originZones, setOriginZones] = useState([]);
   const [services, setServices] = useState([]);
