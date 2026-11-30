@@ -137,7 +137,7 @@ export default function App() {
               path="/dashboard"
               element={
                 <ProtectedRoute roles={['CUSTOMER']}>
-                  {withLayout(<UserDashboard />)}
+                  {withLayoutLazy(<UserDashboard />)}
                 </ProtectedRoute>
               }
             />
@@ -145,7 +145,7 @@ export default function App() {
               path="/wallet"
               element={
                 <ProtectedRoute roles={['CUSTOMER']}>
-                  {withLayout(<Wallet />)}
+                  {withLayoutLazy(<Wallet />)}
                 </ProtectedRoute>
               }
             />
@@ -153,7 +153,7 @@ export default function App() {
               path="/my-box"
               element={
                 <ProtectedRoute roles={['CUSTOMER']}>
-                  {withLayout(<MyBox />)}
+                  {withLayoutLazy(<MyBox />)}
                 </ProtectedRoute>
               }
             />
