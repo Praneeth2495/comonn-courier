@@ -27,6 +27,8 @@ router.get('/pickup-origins', requirePage('orders'), admin.listPickupOrigins);
 
 router.get('/zones', requirePage('rates'), admin.listZones);
 router.post('/zones', requireRole('ADMIN'), admin.createZone);
+router.patch('/zones/:id', requireRole('ADMIN'), admin.updateZone);
+router.delete('/zones/:id', requireRole('ADMIN'), admin.deleteZone);
 router.post('/zones/countries', requireRole('ADMIN'), admin.upsertCountryMapping);
 
 router.get('/staff-zones', requireRole('ADMIN'), admin.listStaffZoneAssignments);
