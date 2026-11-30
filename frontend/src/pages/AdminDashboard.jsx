@@ -2930,6 +2930,158 @@ function ZonesCard() {
   );
 }
 
+const EMPTY_POSTCODE_ZONE_FORM = { countryCode: '', postcode: '', zoneId: '' };
+
+// Postcode → pricing Zone mapping (PostcodeZone) — a separate table from
+// the Postcode data (PostcodeSuggestion) card on the Postcodes tab, which
+// only carries suburb/state/region/airport, not a zone. This is what
+// resolveZoneForDestination/resolveFromZoneForPostcode (pricingEngine.js)
+// actually read at booking time. Postcode here is stored at whatever
+// granularity the zone source data uses per country (full postcode for
+// AU/NZ, a shorter prefix for CA/GB/US — see extractZoneMatchKey), not
+// necessarily the full postcode a customer types.
+function PostcodeZoneCard() {
+  const [allZones, setAllZones] = useState([]);
+  const [rows, setRows] = useState(null);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [countryCode, setCountryCode] = useState('');
+  const [q, setQ] = useState('');
+  const [form, setForm] = useState(EMPTY_POSTCODE_ZONE_FORM);
+  const [editingId, setEditingId] = useState(null);
+  const [editZoneId, setEditZoneId] = useState('');
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    client.get('/admin/zones', { params: { kind: 'destination' } }).then(({ data }) => setAllZones(data.zones));
+  }, []);
+
+  function load() {
+    client.get('/admin/postcode-zones', { params: { countryCode: countryCode || undefined, q: q || undefined, page } })
+      .then(({ data }) => { setRows(data.entries); setTotal(data.total); });
+  }
+  useEffect(load, [page, countryCode]);
+
+  function search(e) {
+    e.preventDefault();
+    setPage(1);
+    load();
+  }
+
+  async function create(e) {
+    e.preventDefault();
+    setError('');
+    try {
+      await client.post('/admin/postcode-zones', form);
+      setForm(EMPTY_POSTCODE_ZONE_FORM);
+      load();
+    } catch (err) {
+      setError(err.response?.data?.error || 'Failed to create entry.');
+    }
+  }
+
+  function startEdit(r) {
+    setEditingId(r.id);
+    setEditZoneId(r.zoneId);
+    setError('');
+  }
+
+  async function save(id) {
+    try {
+      await client.patch(`/admin/postcode-zones/${id}`, { zoneId: editZoneId });
+      setEditingId(null);
+      load();
+    } catch (err) {
+      setError(err.response?.data?.error || 'Failed to save.');
+    }
+  }
+
+  async function remove(id) {
+    if (!confirm('Delete this postcode→zone mapping?')) return;
+    try {
+      await client.delete(`/admin/postcode-zones/${id}`);
+      load();
+    } catch (err) {
+      setError(err.response?.data?.error || 'Failed to delete.');
+    }
+  }
+
+  const totalPages = Math.max(1, Math.ceil(total / 50));
+
+  return (
+    <div className="card" style={{ padding: 20, marginTop: 24 }}>
+      <h3 style={{ fontSize: 15, marginBottom: 4 }}>Postcode → zone mapping</h3>
+      <p style={{ fontSize: 12, color: 'var(--slate-light)', marginBottom: 14 }}>
+        Which destination zone a postcode prices at — what booking actually uses, separate from the Postcode data autocomplete entries. {total} total.
+      </p>
+      <form onSubmit={search} style={{ display: 'flex', gap: 10, marginBottom: 14, flexWrap: 'wrap' }}>
+        <input className="input" style={{ maxWidth: 100 }} placeholder="Country (AU)" value={countryCode} onChange={(e) => setCountryCode(e.target.value)} />
+        <input className="input" style={{ maxWidth: 220 }} placeholder="Search postcode…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <button className="btn btn-outline btn-sm">Search</button>
+      </form>
+
+      <form onSubmit={create} style={{ display: 'flex', gap: 8, alignItems: 'end', marginBottom: 14, flexWrap: 'wrap' }}>
+        <div className="field" style={{ maxWidth: 90 }}><label>Country</label><input className="input" placeholder="AU" value={form.countryCode} onChange={(e) => setForm({ ...form, countryCode: e.target.value })} /></div>
+        <div className="field" style={{ maxWidth: 110 }}><label>Postcode</label><input className="input" value={form.postcode} onChange={(e) => setForm({ ...form, postcode: e.target.value })} /></div>
+        <div className="field" style={{ minWidth: 180 }}>
+          <label>Zone</label>
+          <select className="select" value={form.zoneId} onChange={(e) => setForm({ ...form, zoneId: e.target.value })}>
+            <option value="">—</option>
+            {allZones.map((z) => <option key={z.id} value={z.id}>{z.code}</option>)}
+          </select>
+        </div>
+        <button className="btn btn-primary btn-sm">Add</button>
+      </form>
+
+      {!rows ? <LoadingLogo /> : (
+        <>
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead><tr><th>Country</th><th>Postcode</th><th>Zone</th><th></th></tr></thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.id}>
+                    <td>{r.countryCode}</td>
+                    <td>{r.postcode}</td>
+                    {editingId === r.id ? (
+                      <>
+                        <td>
+                          <select className="select" style={{ padding: '4px 8px' }} value={editZoneId} onChange={(e) => setEditZoneId(e.target.value)}>
+                            {allZones.map((z) => <option key={z.id} value={z.id}>{z.code}</option>)}
+                          </select>
+                        </td>
+                        <td style={{ display: 'flex', gap: 6 }}>
+                          <button className="btn btn-primary btn-sm" onClick={() => save(r.id)}>Save</button>
+                          <button className="btn btn-outline btn-sm" onClick={() => setEditingId(null)}>Cancel</button>
+                        </td>
+                      </>
+                    ) : (
+                      <>
+                        <td>{r.zone.code}</td>
+                        <td style={{ display: 'flex', gap: 6 }}>
+                          <button className="btn btn-outline btn-sm" onClick={() => startEdit(r)}>Edit</button>
+                          <button className="btn btn-outline btn-sm" onClick={() => remove(r.id)}>Delete</button>
+                        </td>
+                      </>
+                    )}
+                  </tr>
+                ))}
+                {rows.length === 0 && <tr><td colSpan={4} style={{ textAlign: 'center', color: 'var(--slate-light)', padding: '16px 0' }}>No entries found.</td></tr>}
+              </tbody>
+            </table>
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12, marginTop: 12 }}>
+            <button className="btn btn-outline btn-sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Previous</button>
+            <span style={{ fontSize: 12.5, color: 'var(--slate)' }}>Page {page} of {totalPages}</span>
+            <button className="btn btn-outline btn-sm" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>Next</button>
+          </div>
+        </>
+      )}
+      {error && <div className="error-text" style={{ marginTop: 10 }}>{error}</div>}
+    </div>
+  );
+}
+
 const EMPTY_AIRPORT_FORM = { code: '', name: '', countryCode: '', airportAddress: '' };
 
 // Destination airport gateways (ManifestRegion) — the same records the
