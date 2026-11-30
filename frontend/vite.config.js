@@ -62,4 +62,20 @@ export default defineConfig({
       },
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // Splits third-party deps into their own chunk, separate from app
+        // code — this repo auto-deploys on every single Edit/Write save
+        // (see CLAUDE.md), so without this, a visitor's browser re-downloads
+        // react/react-dom/react-router-dom/axios/@sentry from scratch after
+        // every deploy just because the app-code chunk's hash changed too.
+        // With vendor split out, only the (much smaller) app chunk needs
+        // re-fetching on most deploys, and the vendor chunk stays cached.
+        manualChunks: {
+          vendor: ['react', 'react-dom', 'react-router-dom', 'axios', '@sentry/react'],
+        },
+      },
+    },
+  },
 });
