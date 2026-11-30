@@ -1126,6 +1126,22 @@ export default function Payment() {
                 {payableSavedBookings.map((b) => (
                   <div className="sum-line" key={b.id}><span>Order {b.orderNumber}</span><span className="v">₹{Number(b.grandTotal).toFixed(2)}</span></div>
                 ))}
+                {/* Warranty/add-on selection applies to every order in the
+                    batch (see syncAddons) — shown here as one combined line
+                    per add-on so it's visible that it's N orders × the
+                    per-order price, not a single flat charge. */}
+                {combinedAddonAmount('WARRANTY') > 0 && (
+                  <div className="sum-line"><span>Warranty ({payableSavedBookings.length + 1} orders)</span><span className="v">₹{combinedAddonAmount('WARRANTY').toFixed(2)}</span></div>
+                )}
+                {combinedAddonAmount('CARDBOARD') > 0 && (
+                  <div className="sum-line"><span>Cardboard ({payableSavedBookings.length + 1} orders)</span><span className="v">₹{combinedAddonAmount('CARDBOARD').toFixed(2)}</span></div>
+                )}
+                {combinedAddonAmount('PACKING') > 0 && (
+                  <div className="sum-line"><span>Packing ({payableSavedBookings.length + 1} orders)</span><span className="v">₹{combinedAddonAmount('PACKING').toFixed(2)}</span></div>
+                )}
+                {combinedAddonAmount('WRAPPING') > 0 && (
+                  <div className="sum-line"><span>Wrapping ({payableSavedBookings.length + 1} orders)</span><span className="v">₹{combinedAddonAmount('WRAPPING').toFixed(2)}</span></div>
+                )}
                 <div className="sum-line total" style={{ marginTop: 8 }}>
                   <span>Combined total</span>
                   <span className="v">₹{combinedTotal.toFixed(2)}</span>
