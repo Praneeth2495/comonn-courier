@@ -191,14 +191,20 @@ async function notifyOrderStatusChange(orderId, status) {
       broadcastBookingConfirmed({ city: order.receiverAddress?.city, countryCode: order.receiverAddress?.countryCode });
       const originLabel = formatCityCountry(order.senderAddress?.city, order.senderAddress?.countryCode);
       const destinationLabel = formatCityCountry(order.receiverAddress?.city, order.receiverAddress?.countryCode);
-      notifyRecipient(
-        orderId,
-        ADMIN_ALERT_TEMPLATE,
-        'Admin',
-        ADMIN_WHATSAPP_NUMBER,
-        order.orderNumber,
-        [order.orderNumber, Number(order.grandTotal).toFixed(2), originLabel, destinationLabel]
-      );
+      const alertParams = [order.orderNumber, Number(order.grandTotal).toFixed(2), originLabel, destinationLabel];
+      notifyRecipient(orderId, ADMIN_ALERT_TEMPLATE, 'Admin', ADMIN_WHATSAPP_NUMBER, order.orderNumber, alertParams);
+
+      // Also ping the hub this order's pickup resolves to, if that hub has
+      // its own notifyPhone configured (Service Fees page) — in addition
+      // to, not instead of, the global ADMIN_WHATSAPP_NUMBER alert above.
+      const regionMap = await loadRegionPostcodeMap();
+      const hubName = branchOfAddress(order.senderAddress, regionMap);
+      if (hubName) {
+        const hub = await prisma.hub.findFirst({ where: { name: hubName }, select: { notifyPhone: true } });
+        if (hub?.notifyPhone) {
+          notifyRecipient(orderId, ADMIN_ALERT_TEMPLATE, 'Admin', hub.notifyPhone, order.orderNumber, alertParams);
+        }
+      }
     }
 
     const templateName = isConfirmation ? CONFIRMATION_TEMPLATE : (order.whatsappOptIn ? updateTemplate : null);
