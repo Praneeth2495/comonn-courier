@@ -966,10 +966,39 @@ async function listZones(req, res, next) {
 
 async function createZone(req, res, next) {
   try {
-    const { code, name } = req.body;
-    const zone = await prisma.zone.create({ data: { code, name } });
+    const { code, name, kind } = req.body;
+    const zone = await prisma.zone.create({ data: { code, name, kind: kind === 'origin' ? 'origin' : 'destination' } });
     res.status(201).json({ zone });
   } catch (err) {
+    next(err);
+  }
+}
+
+/** PATCH /api/admin/zones/:id */
+async function updateZone(req, res, next) {
+  try {
+    const { code, name } = req.body;
+    const data = {};
+    if (code !== undefined) data.code = code.trim();
+    if (name !== undefined) data.name = name.trim();
+    const zone = await prisma.zone.update({ where: { id: req.params.id }, data });
+    res.json({ zone });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/** DELETE /api/admin/zones/:id */
+async function deleteZone(req, res, next) {
+  try {
+    await prisma.zone.delete({ where: { id: req.params.id } });
+    res.json({ ok: true });
+  } catch (err) {
+    if (err.code === 'P2025') return res.status(404).json({ error: 'Zone not found' });
+    // Rate cards, country mappings, postcode-zone mappings and staff
+    // assignments all FK onto Zone without cascade — same "already in use"
+    // 409 pattern as deleteManifestRegion above, rather than a raw 500.
+    if (err.code === 'P2003') return res.status(409).json({ error: 'This zone is still in use (rate cards, country mappings, or postcode mappings) and cannot be deleted.' });
     next(err);
   }
 }
