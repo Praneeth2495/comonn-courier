@@ -423,6 +423,100 @@ function WarrantyTiersCard() {
   );
 }
 
+// Same price-only-editable pattern as AddonFeesCard/WarrantyTiersCard above,
+// just editing each Hub's notifyPhone instead of a price — see hub.controller.js.
+// Lets each hub's own allocated staff get a copy of the "new order placed"
+// WhatsApp alert (orderNotifications.js), on top of the single global
+// ADMIN_WHATSAPP_NUMBER alert that already fires for every order regardless.
+function HubNotificationsCard() {
+  const [hubs, setHubs] = useState(null);
+  const [editingId, setEditingId] = useState(null);
+  const [editPhone, setEditPhone] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    client.get('/admin/hubs').then(({ data }) => setHubs(data.hubs));
+  }, []);
+
+  function startEdit(hub) {
+    setEditingId(hub.id);
+    setEditPhone(hub.notifyPhone || '');
+    setError('');
+  }
+
+  async function save(id) {
+    setSaving(true);
+    try {
+      const { data } = await client.patch(`/admin/hubs/${id}`, { notifyPhone: editPhone.trim() });
+      setHubs((prev) => prev.map((h) => (h.id === id ? data.hub : h)));
+      setEditingId(null);
+    } catch (err) {
+      setError(err.response?.data?.error || 'Failed to save.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="card" style={{ padding: 20 }}>
+      <h3 style={{ fontSize: 15, marginBottom: 4 }}>Hub notifications</h3>
+      <p style={{ fontSize: 12, color: 'var(--slate-light)', marginBottom: 14 }}>
+        WhatsApp number for each hub's own staff — gets a copy of the "new order placed" alert for orders picked up from that hub, in addition to the main admin number.
+      </p>
+      {!hubs ? <LoadingLogo /> : (
+        <div className="table-wrap">
+          <table className="data-table" style={{ tableLayout: 'fixed', width: '100%' }}>
+            <colgroup>
+              <col style={{ width: '40%' }} />
+              <col style={{ width: '45%' }} />
+              <col style={{ width: '15%' }} />
+            </colgroup>
+            <thead><tr><th>Hub</th><th>Notify number</th><th></th></tr></thead>
+            <tbody>
+              {hubs.map((h) => (
+                <tr key={h.id}>
+                  <td>{h.name}</td>
+                  <td>
+                    {editingId === h.id ? (
+                      <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+                        <input
+                          className="input"
+                          type="tel"
+                          placeholder="e.g. 919108038783"
+                          style={{ width: 160, padding: '6px 8px' }}
+                          value={editPhone}
+                          onChange={(e) => setEditPhone(e.target.value)}
+                          autoFocus
+                        />
+                        <button className="btn btn-primary btn-sm" disabled={saving} onClick={() => save(h.id)}>{saving ? 'Saving…' : 'Save'}</button>
+                        <button className="btn btn-outline btn-sm" onClick={() => { setEditingId(null); setError(''); }}>Cancel</button>
+                      </div>
+                    ) : (
+                      <span style={{ color: h.notifyPhone ? 'var(--ink)' : 'var(--slate-light)' }}>
+                        {h.notifyPhone || 'Not set'}
+                      </span>
+                    )}
+                  </td>
+                  <td>
+                    {editingId !== h.id && (
+                      <button className="btn btn-outline btn-sm" onClick={() => startEdit(h)}>Edit</button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+              {hubs.length === 0 && (
+                <tr><td colSpan={3} style={{ textAlign: 'center', color: 'var(--slate-light)', padding: '16px 0' }}>No hubs yet.</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {error && <div className="error-text" style={{ marginTop: 10 }}>{error}</div>}
+    </div>
+  );
+}
+
 function ServiceFeesPanel() {
   return (
     <div>
@@ -430,6 +524,7 @@ function ServiceFeesPanel() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
         <AddonFeesCard />
         <WarrantyTiersCard />
+        <HubNotificationsCard />
       </div>
     </div>
   );
