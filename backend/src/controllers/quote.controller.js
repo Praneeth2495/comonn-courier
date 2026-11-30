@@ -120,7 +120,7 @@ function renderQuoteEmailHtml(quotes, { originText, resumeUrl }) {
  */
 async function getInstantQuote(req, res, next) {
   try {
-    const { serviceCode, destinationCountryCode, destinationPostcode, items, declaredValue, originPostcode } = req.body;
+    const { serviceCode, destinationCountryCode, destinationPostcode, items, declaredValue, originPostcode, originState } = req.body;
 
     if (!destinationCountryCode || !Array.isArray(items) || items.length === 0) {
       return res.status(400).json({
