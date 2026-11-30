@@ -49,4 +49,20 @@ async function updateManifestRegion(req, res, next) {
   }
 }
 
-module.exports = { listManifestRegions, createManifestRegion, updateManifestRegion };
+/** DELETE /api/admin/manifest-regions/:id */
+async function deleteManifestRegion(req, res, next) {
+  try {
+    await prisma.manifestRegion.delete({ where: { id: req.params.id } });
+    res.json({ ok: true });
+  } catch (err) {
+    if (err.code === 'P2025') return res.status(404).json({ error: 'Airport not found' });
+    // Manifests already built against this airport (fromAirportCode is a
+    // free string, not a FK, but `regionId` on Manifest IS a real FK) would
+    // block the delete with P2003 — surface that as a normal error instead
+    // of a 500, same as every other delete-with-dependents in this codebase.
+    if (err.code === 'P2003') return res.status(409).json({ error: 'This airport is still linked to existing manifests and cannot be deleted.' });
+    next(err);
+  }
+}
+
+module.exports = { listManifestRegions, createManifestRegion, updateManifestRegion, deleteManifestRegion };
