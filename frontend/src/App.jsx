@@ -21,9 +21,6 @@ import OnboardingDetails from './pages/OnboardingDetails';
 import Services from './pages/Services';
 import About from './pages/About';
 import Track from './pages/Track';
-import UserDashboard from './pages/UserDashboard';
-import Wallet from './pages/Wallet';
-import MyBox from './pages/MyBox';
 
 // Lazy-loaded: these two pull in every admin/driver sub-panel (10+
 // components for AdminDashboard alone) and were previously bundled into
