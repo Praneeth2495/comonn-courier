@@ -1186,6 +1186,11 @@ model Hub {
   name             String
   address          String
   isActive         Boolean           @default(true)
+  // WhatsApp number for the staff allocated to this hub — gets a copy of
+  // the admin_order_alert "new order placed" ping (see orderNotifications.js)
+  // whenever a new order resolves to this hub, alongside (not instead of)
+  // the single global ADMIN_WHATSAPP_NUMBER alert.
+  notifyPhone      String?
   createdAt        DateTime          @default(now())
   manifests        Manifest[]
   partyInvoices    PartyInvoice[]
