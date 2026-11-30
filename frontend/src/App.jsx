@@ -44,6 +44,13 @@ const Labels = lazy(() => import('./pages/Labels'));
 // from an eagerly-loaded module.
 const PaymentByLink = lazy(() => import('./pages/PaymentByLink'));
 
+// Lazy-loaded: always behind ProtectedRoute (CUSTOMER-only), so an anonymous
+// visitor — including every first-time visitor to the public homepage —
+// never needs these bundled into the main chunk.
+const UserDashboard = lazy(() => import('./pages/UserDashboard'));
+const Wallet = lazy(() => import('./pages/Wallet'));
+const MyBox = lazy(() => import('./pages/MyBox'));
+
 function PageLoadingFallback() {
   return <div className="wrap section-narrow" style={{ textAlign: 'center', paddingTop: 60 }}><LoadingLogo /></div>;
 }
