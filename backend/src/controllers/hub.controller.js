@@ -27,11 +27,12 @@ async function createHub(req, res, next) {
 /** PATCH /api/admin/hubs/:id */
 async function updateHub(req, res, next) {
   try {
-    const { name, address, isActive } = req.body;
+    const { name, address, isActive, notifyPhone } = req.body;
     const data = {};
     if (name !== undefined) data.name = name.trim();
     if (address !== undefined) data.address = address.trim();
     if (isActive !== undefined) data.isActive = Boolean(isActive);
+    if (notifyPhone !== undefined) data.notifyPhone = notifyPhone.trim() || null;
     const hub = await prisma.hub.update({ where: { id: req.params.id }, data });
     res.json({ hub });
   } catch (err) {
