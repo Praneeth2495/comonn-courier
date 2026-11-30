@@ -178,7 +178,7 @@ async function notifyOrderStatusChange(orderId, status) {
         trackingNumber: true,
         whatsappOptIn: true,
         grandTotal: true,
-        senderAddress: { select: { contactName: true, phone: true, city: true, countryCode: true } },
+        senderAddress: { select: { contactName: true, phone: true, city: true, countryCode: true, postcode: true } },
         receiverAddress: { select: { contactName: true, phone: true, city: true, countryCode: true } },
       },
     });
