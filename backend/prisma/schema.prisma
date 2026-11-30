@@ -916,6 +916,25 @@ model PostcodeSuggestion {
   @@index([countryCode, region])
 }
 
+// Gates whether a quote's ORIGIN (pickup) state is actually serviceable yet
+// — added alongside expanding India's postcode-suggestion coverage to
+// every state, since new autocomplete coverage doesn't mean pickup
+// operations exist there yet. `state` is the 2-letter code (same raw
+// format as PostcodeSuggestion.state / constants/regions.js's
+// IN_STATE_NAMES keys), not the expanded full name. Checked in
+// getInstantQuote (quote.controller.js): quotes still compute and return
+// normally for an inactive state (so the price can be shown dimmed with a
+// "Coming Soon" banner, per the Home/Book page UI), but the response flags
+// `originServiceable: false` so the frontend blocks actually proceeding to
+// book from there. No row for a state = treated as active (opt-out, not
+// opt-in) — existing states keep working unchanged until an admin
+// explicitly flips one off from the Service Fees page.
+model ServiceableState {
+  id       String  @id @default(uuid())
+  state    String  @unique
+  isActive Boolean @default(true)
+}
+
 // A Service is a product line: Express, Economy, Freight, Documents...
 model Service {
   id                String     @id @default(uuid())
