@@ -870,6 +870,14 @@ export default function Payment() {
 
   const totalBoxQty = order.items?.reduce((sum, it) => sum + it.quantity, 0) || 1;
   const addonAmount = (code) => order.addons?.find((a) => a.code === code)?.amount;
+  // Same addon amount, summed across every order in a combined payment —
+  // syncAddons above now applies each selection to the whole batch, so the
+  // summary must add up the same way instead of only showing the primary
+  // order's own share.
+  const combinedAddonAmount = (code) => {
+    const siblings = (savedBookings || []).filter((b) => !b.pricingPending);
+    return siblings.reduce((sum, b) => sum + Number(b.addons?.find((a) => a.code === code)?.amount || 0), Number(addonAmount(code) || 0));
+  };
   const selectedWarrantyPrice = warrantyTiers.find((t) => t.coverage === warrantyCoverage)?.price || 0;
   const canPay = dgAcknowledged && otpVerified;
   const pricingPending = Boolean(order.pricingPending);
