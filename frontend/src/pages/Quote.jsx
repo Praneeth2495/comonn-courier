@@ -200,9 +200,11 @@ export default function Quote() {
         destinationPostcode: quoteInput.destinationPostcode,
         items: quoteInput.items,
         originPostcode: quoteInput.originPostcode,
+        originState: quoteInput.originState,
       })
       .then(({ data }) => {
         setQuotes(data.quotes);
+        setOriginServiceable(data.originServiceable !== false);
         const match = data.quotes.find((q) => q.service.code === selectedQuote.service.code);
         setSelected(match || selectedQuote);
       })
