@@ -151,6 +151,7 @@ export default function AdminDashboard() {
           {tab === 'riders' && hasPage('orders') && <RidersPanel />}
           {tab === 'customers' && hasPage('customers') && <CustomersPanel />}
           {tab === 'whatsapp' && hasPage('whatsapp') && <WhatsappInboxPanel />}
+          {tab === 'calls' && hasPage('calls') && <SupportCallsPanel />}
           {tab === 'staff' && <StaffPanel canViewDirectory={hasPage('staff')} canViewOnboarding={hasPage('onboarding')} isAdmin={isAdmin} />}
         </Suspense>
       </main>
