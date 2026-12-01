@@ -819,11 +819,12 @@ export default function Quote() {
                   <button type="button" className="btn btn-outline" onClick={openEmailModal}>
                     ✉️ Email quote
                   </button>
-                  <button type="button" className="btn btn-primary" style={{ padding: '14px 32px' }} onClick={continueToDetails} disabled={!selected}>
+                  <button type="button" className="btn btn-primary" style={{ padding: '14px 32px' }} onClick={continueToDetails} disabled={!selected || !originServiceable}>
                     {selected ? 'Continue to details →' : 'Select to continue'}
                   </button>
                 </div>
               </div>
+            </div>
             </div>
           </div>
         )}
