@@ -470,7 +470,21 @@ export default function Home() {
                 {destinationSuggestions.length > 0 && (
                   <div className="card" style={{ position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 4, padding: 6, maxHeight: 220, overflowY: 'auto', zIndex: 20 }}>
                     {destinationSuggestions.map((s, i) => (
-                      <button type="button" key={i} className="acct-menu-item" onClick={() => pickDestinationSuggestion(s)}>
+                      <button
+                        type="button"
+                        key={i}
+                        className="acct-menu-item"
+                        // Without this, clicking a suggestion blurs the
+                        // input first (focus moves to this button before
+                        // the click fires) — the blur handler's "clear if
+                        // nothing was picked yet" cleanup then unmounts
+                        // this whole list before the click ever lands,
+                        // leaving the field blank instead of filled in.
+                        // preventDefault on mousedown keeps focus on the
+                        // input, so blur never fires for this click at all.
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => pickDestinationSuggestion(s)}
+                      >
                         {formatPostcodeSuggestion(s.postcode, s.suburb, s.state, destinationCountryCode)}
                       </button>
                     ))}
