@@ -137,6 +137,10 @@ export default function Quote() {
   const [items, setItems] = useState(() => hydrateItems(quoteInput, isCorrectingExistingOrder));
   const [quotes, setQuotes] = useState(selectedQuote ? [selectedQuote] : null);
   const [selected, setSelected] = useState(selectedQuote || null);
+  // False only once the backend has actually said this origin state isn't
+  // serviceable yet (see getInstantQuote) — real prices still render, just
+  // dimmed under a "Coming Soon" banner, and booking is blocked from here.
+  const [originServiceable, setOriginServiceable] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const resultsRef = useRef(null);
