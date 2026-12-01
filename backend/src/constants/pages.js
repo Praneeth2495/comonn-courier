@@ -28,6 +28,7 @@ const PAGE_KEYS = [
   'storage',
   'customers',
   'whatsapp',
+  'calls',
   'onboarding',
 ];
 
