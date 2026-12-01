@@ -133,6 +133,7 @@ app.use('/api/admin/manifest-regions', manifestRegionRoutes);
 app.use('/api/admin/postcode-suggestions', postcodeSuggestionRoutes);
 app.use('/api/admin/postcode-zones', postcodeZoneRoutes);
 app.use('/api/admin/serviceable-states', serviceableStateRoutes);
+app.use('/api/admin/support-calls', supportCallRoutes);
 app.use('/api/admin/manifests', manifestRoutes);
 app.use('/api/admin/loadsheets', loadSheetRoutes);
 app.use('/api/admin/whatsapp', whatsappRoutes);
