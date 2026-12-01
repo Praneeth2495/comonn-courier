@@ -54,6 +54,11 @@ const PAGE_LABELS = {
   // conversations is a distinct, more sensitive capability than order
   // dispatch/status management.
   whatsapp: 'WhatsApp',
+  // The AI voice agent's call log (SupportCall) — transcripts and
+  // escalations from phone support, same sensitivity reasoning as
+  // 'whatsapp' above (reading customer conversations is its own
+  // permission, separate from day-to-day order dispatch).
+  calls: 'Calls',
 };
 
 // Sub-tabs inside the (always-visible) Orders page — separate from
