@@ -754,13 +754,24 @@ export default function Quote() {
         </form>
 
         {quotes && originPostcode && destinationCountryCode && (
-          <div ref={resultsRef} className="quote-results">
+          <div ref={resultsRef} className="quote-results" style={{ position: 'relative' }}>
             {/* Rendered inside this block (not unconditionally at the top of
                 the page) so resultsRef.current is already set by the time
                 BackToTop's own mount effect runs — a ref that's still null
                 on first mount never gets picked up later, since the effect
                 has nothing in its dependency array to re-run on. */}
             <BackToTop targetRef={resultsRef} />
+            {!originServiceable && (
+              <div style={{ position: 'absolute', inset: 0, zIndex: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+                <div className="card" style={{ padding: '20px 28px', textAlign: 'center', boxShadow: '0 8px 24px rgba(0,0,0,.12)' }}>
+                  <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--navy)', marginBottom: 6 }}>🚧 Coming soon</div>
+                  <p style={{ fontSize: 13.5, color: 'var(--slate)', maxWidth: 320 }}>
+                    We're not picking up from this state just yet — these are the real rates, but booking isn't open here yet.
+                  </p>
+                </div>
+              </div>
+            )}
+            <div style={!originServiceable ? { opacity: 0.35, pointerEvents: 'none', userSelect: 'none' } : undefined}>
             <h3 className="h-md" style={{ marginBottom: 16 }}>Choose a service</h3>
             {quotes.map((q) => {
               const isSelected = selected?.service.code === q.service.code;
