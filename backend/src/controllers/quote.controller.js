@@ -156,7 +156,19 @@ async function getInstantQuote(req, res, next) {
       return res.status(422).json({ error: 'No service available for this destination/weight' });
     }
 
-    res.json({ quotes });
+    // Quotes still compute and return normally even for a not-yet-serviced
+    // origin state — the frontend shows the real numbers dimmed under a
+    // "Coming Soon" banner rather than hiding them outright, but uses this
+    // flag to block actually proceeding to book. No row for the state at
+    // all means active (opt-out, not opt-in) — see ServiceableState in
+    // schema.prisma.
+    let originServiceable = true;
+    if (originState) {
+      const row = await prisma.serviceableState.findUnique({ where: { state: originState } });
+      if (row && !row.isActive) originServiceable = false;
+    }
+
+    res.json({ quotes, originServiceable });
   } catch (err) {
     next(err);
   }
