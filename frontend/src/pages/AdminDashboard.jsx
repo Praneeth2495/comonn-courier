@@ -525,7 +525,66 @@ function ServiceFeesPanel() {
         <AddonFeesCard />
         <WarrantyTiersCard />
         <HubNotificationsCard />
+        <StateAvailabilityCard />
       </div>
+    </div>
+  );
+}
+
+// Gates whether a quote's origin state is actually serviceable yet —
+// getInstantQuote (backend) still computes and returns real prices for an
+// inactive state, but flags `originServiceable: false` so the Home/Book
+// quote forms show those prices dimmed under a "Coming Soon" banner and
+// block proceeding to book. No row at all for a state means active —
+// toggling one off here is the only way to mark it not-yet-serviceable.
+function StateAvailabilityCard() {
+  const [states, setStates] = useState(null);
+  const [error, setError] = useState('');
+
+  function load() {
+    client.get('/admin/serviceable-states').then(({ data }) => setStates(data.states));
+  }
+  useEffect(load, []);
+
+  async function toggle(state, isActive) {
+    setError('');
+    try {
+      await client.patch(`/admin/serviceable-states/${state}`, { isActive });
+      load();
+    } catch (err) {
+      setError(err.response?.data?.error || 'Failed to update.');
+    }
+  }
+
+  return (
+    <div className="card" style={{ padding: 20 }}>
+      <h3 style={{ fontSize: 15, marginBottom: 4 }}>State availability</h3>
+      <p style={{ fontSize: 12, color: 'var(--slate-light)', marginBottom: 14 }}>
+        Mark a pickup (origin) state as not-yet-serviceable — quotes from there still show real prices, dimmed under a "Coming Soon" banner on the Home/Book pages, and can't proceed to booking.
+      </p>
+      {!states ? <LoadingLogo /> : (
+        <div className="table-wrap">
+          <table className="data-table">
+            <thead><tr><th>State</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              {states.map((s) => (
+                <tr key={s.state}>
+                  <td>{s.name}</td>
+                  <td>
+                    <span className={`pill ${s.isActive ? 'pill-success' : 'pill-navy'}`}>{s.isActive ? 'Active' : 'Coming soon'}</span>
+                  </td>
+                  <td>
+                    <button className="btn btn-outline btn-sm" onClick={() => toggle(s.state, !s.isActive)}>
+                      {s.isActive ? 'Mark coming soon' : 'Mark active'}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {error && <div className="error-text" style={{ marginTop: 10 }}>{error}</div>}
     </div>
   );
 }
