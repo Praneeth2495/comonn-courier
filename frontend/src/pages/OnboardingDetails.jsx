@@ -187,10 +187,10 @@ export default function OnboardingDetails() {
           <div className="detail-section">
             <h4>Bank details (for payroll)</h4>
             <div className="grid-2">
-              <div className="field"><label>Account holder name</label><input className="input" value={form.bankAccountName} onChange={(e) => update('bankAccountName', e.target.value)} /></div>
-              <div className="field"><label>Account number</label><input className="input" value={form.bankAccountNumber} onChange={(e) => update('bankAccountNumber', e.target.value)} /></div>
-              <div className="field"><label>IFSC</label><input className="input" value={form.bankIfsc} onChange={(e) => update('bankIfsc', e.target.value)} /></div>
-              <div className="field"><label>Bank name</label><input className="input" value={form.bankName} onChange={(e) => update('bankName', e.target.value)} /></div>
+              <div className="field"><label>Account holder name</label><input className="input" required value={form.bankAccountName} onChange={(e) => update('bankAccountName', e.target.value)} /></div>
+              <div className="field"><label>Account number</label><input className="input" required value={form.bankAccountNumber} onChange={(e) => update('bankAccountNumber', e.target.value)} /></div>
+              <div className="field"><label>IFSC</label><input className="input" required value={form.bankIfsc} onChange={(e) => update('bankIfsc', e.target.value)} /></div>
+              <div className="field"><label>Bank name</label><input className="input" required value={form.bankName} onChange={(e) => update('bankName', e.target.value)} /></div>
             </div>
           </div>
 
