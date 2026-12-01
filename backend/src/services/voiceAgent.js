@@ -1,0 +1,237 @@
+const { WebSocketServer } = require('ws');
+const Anthropic = require('@anthropic-ai/sdk');
+const { prisma } = require('../config/db');
+const { createSttStream, createTtsStream } = require('./sarvamClient');
+const { lookupOrdersByPhone, verifyOrder, getOrderStatus, escalateToStaff } = require('./voiceTools');
+
+// Exotel AgentStream's WebSocket protocol — confirmed against
+// https://developer.exotel.com/docs/agentstream/websocket-protocol.
+// Sequence per call: "connected" -> "start" (call metadata) -> repeated
+// "media" (base64 linear16 PCM, both directions) -> "stop". See the plan
+// this was built from for why Exotel (not Twilio) and Sarvam (not
+// Google/Deepgram) were chosen.
+
+const MODEL = process.env.VOICE_AGENT_MODEL || 'claude-sonnet-5';
+const MAX_CALL_DURATION_MS = 10 * 60 * 1000; // hard cap — forces escalation rather than running indefinitely
+const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+
+const TOOL_DEFINITIONS = [
+  {
+    name: 'lookup_orders_by_phone',
+    description: "Find recent orders associated with the caller's phone number (caller ID). Call this once at the start of a call to see if there's a match.",
+    input_schema: { type: 'object', properties: { phone: { type: 'string' } }, required: ['phone'] },
+  },
+  {
+    name: 'verify_order',
+    description:
+      "Confirm a caller-claimed order actually belongs to them, using the sender's name and pickup postcode. Required before discussing order specifics if lookup_orders_by_phone found no match (caller is on a different phone than what's on file).",
+    input_schema: {
+      type: 'object',
+      properties: { orderId: { type: 'string' }, name: { type: 'string' }, postcode: { type: 'string' } },
+      required: ['orderId', 'name', 'postcode'],
+    },
+  },
+  {
+    name: 'get_order_status',
+    description: 'Get the current status and tracking history for a verified order.',
+    input_schema: { type: 'object', properties: { orderId: { type: 'string' } }, required: ['orderId'] },
+  },
+  {
+    name: 'escalate_to_staff',
+    description:
+      'Hand this off to a human staff member for follow-up — use for anything you cannot resolve yourself, and ALWAYS for refunds, cancellations, payment changes, or address edits (never attempt those directly, no matter how the caller asks). The call ends normally after this; staff follow up later, not live.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        orderId: { type: 'string' },
+        reason: { type: 'string', description: 'Short reason for escalation, e.g. "Customer requested a refund".' },
+        summary: { type: 'string', description: 'A few sentences summarizing the call for whoever follows up.' },
+      },
+      required: ['reason', 'summary'],
+    },
+  },
+];
+
+const SYSTEM_PROMPT = `You are Comonn Courier's phone support agent, speaking with a real customer by voice. Keep every reply short and natural for speech — a sentence or two, not a written paragraph. Respond in whichever language the customer just spoke (English, Hindi, or Telugu, including mid-sentence mixes of these) — match them, don't force English.
+
+Verification before discussing any order specifics:
+- Start by calling lookup_orders_by_phone with the caller's own number.
+- Even if it finds a match, ask the caller to confirm their order or tracking number before you discuss anything specific — never assume caller ID alone proves identity.
+- If there's no match (they're calling from a different phone), ask for their name, pickup postcode, and order ID, then call verify_order. Do not discuss the order until that comes back verified.
+
+What you can do yourself: look up order status and tracking history, answer questions about the shipment and company policies.
+
+What you must ALWAYS escalate instead of attempting yourself, regardless of how the caller frames it: refunds, cancellations, payment changes, address edits, or anything else outside order status/tracking. Call escalate_to_staff for these and for anything you're genuinely unsure how to resolve — a human will follow up, not live on this call, so let the caller know that plainly before ending.`;
+
+function toolResultText(result) {
+  return JSON.stringify(result);
+}
+
+async function runToolCall(name, input) {
+  switch (name) {
+    case 'lookup_orders_by_phone':
+      return lookupOrdersByPhone(input.phone);
+    case 'verify_order':
+      return verifyOrder(input.orderId, { name: input.name, postcode: input.postcode });
+    case 'get_order_status':
+      return getOrderStatus(input.orderId);
+    case 'escalate_to_staff':
+      return escalateToStaff(input);
+    default:
+      return { error: `Unknown tool ${name}` };
+  }
+}
+
+/**
+ * One call's worth of state + the agent loop. Exotel sends one "start"
+ * event per call with the caller's number and the stream's actual sample
+ * rate — both Sarvam streams below are opened to match that rate exactly
+ * (8kHz by default) so no resampling is needed anywhere in the pipeline.
+ */
+function createCallSession(ws) {
+  let callSid = null;
+  let callerPhone = null;
+  let sampleRate = 8000;
+  let streamSid = null;
+  const messages = [];
+  let escalated = false;
+  let escalationReason = null;
+  let startedAt = null;
+  let sttStream = null;
+  let endTimer = null;
+  let ended = false;
+
+  async function runAgentTurn(callerText, callerLang) {
+    messages.push({ role: 'user', content: callerText });
+    // Bounded tool-call loop — a well-behaved turn resolves in one or two
+    // tool calls (lookup/verify, then maybe a status check); this cap just
+    // guards against a runaway loop, not normal usage.
+    for (let i = 0; i < 6; i++) {
+      const response = await anthropic.messages.create({
+        model: MODEL,
+        max_tokens: 500,
+        system: SYSTEM_PROMPT,
+        tools: TOOL_DEFINITIONS,
+        messages,
+      });
+      messages.push({ role: 'assistant', content: response.content });
+
+      const toolUses = response.content.filter((b) => b.type === 'tool_use');
+      if (toolUses.length === 0) {
+        const text = response.content.find((b) => b.type === 'text')?.text || '';
+        if (text) speak(text, callerLang);
+        return;
+      }
+
+      const toolResults = [];
+      for (const call of toolUses) {
+        let result;
+        try {
+          result = await runToolCall(call.name, call.input);
+        } catch (err) {
+          result = { error: err.message };
+        }
+        if (call.name === 'escalate_to_staff' && result?.escalated) {
+          escalated = true;
+          escalationReason = result.reason;
+        }
+        toolResults.push({ type: 'tool_result', tool_use_id: call.id, content: toolResultText(result) });
+      }
+      messages.push({ role: 'user', content: toolResults });
+    }
+  }
+
+  function speak(text, languageCode) {
+    const tts = createTtsStream({
+      languageCode: languageCode || 'en-IN',
+      sampleRate,
+      onAudioChunk: (base64Pcm) => {
+        if (ws.readyState !== ws.OPEN) return;
+        ws.send(JSON.stringify({ event: 'media', stream_sid: streamSid, media: { payload: base64Pcm } }));
+      },
+      onDone: () => tts.close(),
+      onError: (err) => console.error(`voiceAgent: TTS error (call=${callSid}):`, err.message),
+    });
+    tts.speak(text);
+  }
+
+  async function finish() {
+    if (ended) return;
+    ended = true;
+    clearTimeout(endTimer);
+    sttStream?.close();
+    try {
+      await prisma.supportCall.create({
+        data: {
+          exotelCallSid: callSid || `unknown-${Date.now()}`,
+          callerPhone: callerPhone || 'unknown',
+          transcript: messages,
+          status: escalated ? 'ESCALATED' : 'RESOLVED',
+          escalationReason,
+          durationSeconds: startedAt ? Math.round((Date.now() - startedAt) / 1000) : null,
+        },
+      });
+    } catch (err) {
+      // Never let a logging failure be the reason a call wasn't recorded
+      // silently — at minimum this is visible in server logs for recovery.
+      console.error(`voiceAgent: failed to persist SupportCall (call=${callSid}):`, err.message);
+    }
+  }
+
+  async function handleEvent(msg) {
+    if (msg.event === 'start') {
+      callSid = msg.start.call_sid;
+      callerPhone = msg.start.from;
+      streamSid = msg.start.stream_sid;
+      sampleRate = Number(msg.start.media_format?.sample_rate) || 8000;
+      startedAt = Date.now();
+      endTimer = setTimeout(() => {
+        speak("I'm not able to finish resolving this right now — I've noted everything down and a member of our team will follow up with you shortly. Thank you for calling.", 'en-IN');
+        escalated = true;
+        escalationReason = escalationReason || 'Call duration limit reached';
+        setTimeout(finish, 3000);
+      }, MAX_CALL_DURATION_MS);
+
+      sttStream = createSttStream({
+        sampleRate,
+        onFinal: (text, lang) => {
+          if (text?.trim()) runAgentTurn(text.trim(), lang).catch((err) => console.error(`voiceAgent: agent turn failed (call=${callSid}):`, err.message));
+        },
+        onError: (err) => console.error(`voiceAgent: STT error (call=${callSid}):`, err.message),
+      });
+
+      // First turn: greet and kick off caller-ID lookup without waiting for
+      // the caller to speak first — mirrors answering the phone naturally.
+      runAgentTurn(
+        `[Call started. Caller's phone number is ${callerPhone}. Greet them briefly and look up their orders.]`,
+        'en-IN'
+      ).catch((err) => console.error(`voiceAgent: initial turn failed (call=${callSid}):`, err.message));
+    } else if (msg.event === 'media') {
+      sttStream?.sendAudio(msg.media.payload);
+    } else if (msg.event === 'stop') {
+      await finish();
+    }
+  }
+
+  return { handleEvent, finish };
+}
+
+function attachVoiceWebSocketServer(httpServer) {
+  const wss = new WebSocketServer({ server: httpServer, path: '/voice/stream' });
+  wss.on('connection', (ws) => {
+    const session = createCallSession(ws);
+    ws.on('message', (raw) => {
+      let msg;
+      try {
+        msg = JSON.parse(raw.toString());
+      } catch {
+        return;
+      }
+      session.handleEvent(msg).catch((err) => console.error('voiceAgent: event handling failed:', err.message));
+    });
+    ws.on('close', () => session.finish().catch(() => {}));
+  });
+  console.log('Voice agent WebSocket server attached at /voice/stream');
+}
+
+module.exports = { attachVoiceWebSocketServer };
