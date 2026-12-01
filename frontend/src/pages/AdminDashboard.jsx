@@ -3407,7 +3407,7 @@ function PostcodeSuggestionsCard() {
 // than wherever it happened to land historically — was previously ordered
 // by whenever each page was added to the codebase, which read as mixed/
 // arbitrary to an admin scanning the checkbox list top to bottom.
-const PAGE_KEYS = ['orders', 'accounts', 'assets', 'inventory', 'batchscan', 'printlabel', 'rates', 'customsclients', 'subcontractors', 'storage', 'customers', 'whatsapp', 'onboarding', 'staff'];
+const PAGE_KEYS = ['orders', 'accounts', 'assets', 'inventory', 'batchscan', 'printlabel', 'rates', 'customsclients', 'subcontractors', 'storage', 'customers', 'whatsapp', 'calls', 'onboarding', 'staff'];
 const PAGE_LABELS = {
   orders: 'Orders (manage)',
   accounts: 'Accounts',
@@ -3421,6 +3421,7 @@ const PAGE_LABELS = {
   storage: 'Storage',
   customers: 'Customers',
   whatsapp: 'WhatsApp',
+  calls: 'Calls',
   onboarding: 'Onboarding',
   staff: 'Staff',
 };
