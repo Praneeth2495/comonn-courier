@@ -397,8 +397,10 @@ export default function Quote() {
         destinationPostcode,
         items: parsedItems,
         originPostcode: originPostcode || undefined,
+        originState: originPicked?.state || undefined,
       });
       setQuotes(data.quotes);
+      setOriginServiceable(data.originServiceable !== false);
     } catch (err) {
       setError(err.response?.data?.error || 'Could not get a quote — please check the details and try again.');
     } finally {
