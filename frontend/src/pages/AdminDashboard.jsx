@@ -28,6 +28,7 @@ const AssetsPanel = lazy(() => import('../components/AssetsPanel'));
 const StorageAdminPanel = lazy(() => import('../components/StorageAdminPanel'));
 const RidersPanel = lazy(() => import('../components/RidersPanel'));
 const WhatsappInboxPanel = lazy(() => import('../components/WhatsappInboxPanel'));
+const SupportCallsPanel = lazy(() => import('../components/SupportCallsPanel'));
 const CustomersPanel = lazy(() => import('../components/CustomersPanel'));
 const StaffPanel = lazy(() => import('../components/StaffPanel'));
 const PrintLabelPanel = lazy(() => import('../components/PrintLabelPanel'));
