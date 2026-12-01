@@ -531,6 +531,38 @@ async function submitOnboardingInvite(req, res, next) {
       }
 
       const profileData = employeeFillableFieldsFromBody(req.body);
+
+      // Mirrors OnboardingDetails.jsx's `required` attributes — enforced
+      // here too since this is a public, token-gated endpoint any client
+      // could POST to directly, bypassing the form's own validation.
+      const REQUIRED_FIELDS = [
+        'addressLine1', 'city', 'state', 'postcode',
+        'emergencyContactName', 'emergencyContactRelation', 'emergencyContactPhone',
+        'idProofType', 'idProofNumber', 'idProofType2', 'idProofNumber2',
+        'bankAccountName', 'bankAccountNumber', 'bankIfsc', 'bankName',
+      ];
+      const missing = REQUIRED_FIELDS.filter((key) => !profileData[key]);
+      if (missing.length) {
+        return res.status(400).json({ error: `Please fill in: ${missing.join(', ')}` });
+      }
+
+      // ID documents: required on the initial submission, but not forced
+      // again on a later edit if one's already on file (see the isEdit
+      // comment on getOnboardingInvite above — same reasoning).
+      const existing = await prisma.employeeProfile.findUnique({
+        where: { userId: record.userId },
+        select: { approvedAt: true, idProofFileData: true, idProofFileData2: true },
+      });
+      const isEdit = !!existing?.approvedAt;
+      if (!isEdit) {
+        if (!req.files?.idProofFile?.[0] && !existing?.idProofFileData) {
+          return res.status(400).json({ error: 'Please attach your first ID proof document.' });
+        }
+        if (!req.files?.idProofFile2?.[0] && !existing?.idProofFileData2) {
+          return res.status(400).json({ error: 'Please attach your second ID proof document.' });
+        }
+      }
+
       applyIdProofFiles(profileData, req.files);
       profileData.detailsSubmittedAt = new Date();
 
