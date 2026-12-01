@@ -152,29 +152,34 @@ export default function OnboardingDetails() {
             <div className="grid-2">
               <div className="field">
                 <label>ID type</label>
-                <select className="select" value={form.idProofType} onChange={(e) => update('idProofType', e.target.value)}>
+                <select className="select" required value={form.idProofType} onChange={(e) => update('idProofType', e.target.value)}>
                   <option value="">—</option>
                   {ID_PROOF_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
                 </select>
               </div>
-              <div className="field"><label>ID number</label><input className="input" value={form.idProofNumber} onChange={(e) => update('idProofNumber', e.target.value)} /></div>
+              <div className="field"><label>ID number</label><input className="input" required value={form.idProofNumber} onChange={(e) => update('idProofNumber', e.target.value)} /></div>
               <div className="field" style={{ gridColumn: '1 / -1' }}>
                 <label>Attach ID document</label>
-                <input className="input" type="file" accept="image/*,.pdf" onChange={(e) => setIdProofFile(e.target.files?.[0] || null)} />
+                {/* Only required on the initial submission — an already-
+                    approved employee reusing this link to edit other
+                    details shouldn't be forced to re-upload a document
+                    that's already on file (see isEdit's pre-fill comment
+                    above for the same reasoning). */}
+                <input className="input" type="file" accept="image/*,.pdf" required={!invite.isEdit} onChange={(e) => setIdProofFile(e.target.files?.[0] || null)} />
               </div>
             </div>
             <div className="grid-2" style={{ marginTop: 10 }}>
               <div className="field">
-                <label>ID type 2 (optional)</label>
-                <select className="select" value={form.idProofType2} onChange={(e) => update('idProofType2', e.target.value)}>
+                <label>ID type 2</label>
+                <select className="select" required value={form.idProofType2} onChange={(e) => update('idProofType2', e.target.value)}>
                   <option value="">—</option>
                   {ID_PROOF_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
                 </select>
               </div>
-              <div className="field"><label>ID number 2</label><input className="input" value={form.idProofNumber2} onChange={(e) => update('idProofNumber2', e.target.value)} /></div>
+              <div className="field"><label>ID number 2</label><input className="input" required value={form.idProofNumber2} onChange={(e) => update('idProofNumber2', e.target.value)} /></div>
               <div className="field" style={{ gridColumn: '1 / -1' }}>
-                <label>Attach ID document 2 (optional)</label>
-                <input className="input" type="file" accept="image/*,.pdf" onChange={(e) => setIdProofFile2(e.target.files?.[0] || null)} />
+                <label>Attach ID document 2</label>
+                <input className="input" type="file" accept="image/*,.pdf" required={!invite.isEdit} onChange={(e) => setIdProofFile2(e.target.files?.[0] || null)} />
               </div>
             </div>
           </div>
