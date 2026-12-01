@@ -622,7 +622,16 @@ export default function Quote() {
               {destinationSuggestions.length > 0 && (
                 <div className="card" style={{ position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 4, padding: 6, maxHeight: 220, overflowY: 'auto', zIndex: 20 }}>
                   {destinationSuggestions.map((s, i) => (
-                    <button type="button" key={i} className="acct-menu-item" onClick={() => pickDestinationSuggestion(s)}>
+                    <button
+                      type="button"
+                      key={i}
+                      className="acct-menu-item"
+                      // Same reasoning as Home.jsx's identical list — without
+                      // this, the blur handler's cleanup unmounts this list
+                      // before the click ever lands, since blur fires first.
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => pickDestinationSuggestion(s)}
+                    >
                       {formatPostcodeSuggestion(s.postcode, s.suburb, s.state, destinationCountryCode)}
                     </button>
                   ))}
