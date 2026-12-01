@@ -1537,6 +1537,31 @@ model WhatsappReply {
   @@index([phone])
 }
 
+// A phone call handled by the AI customer-care voice agent (Exotel
+// AgentStream + Sarvam STT/TTS + Claude tool-calling — see
+// backend/src/services/voiceAgent.js). orderId is nullable for the same
+// reason as WhatsappReply's — caller identity is resolved from the call's
+// phone number after the fact and can fail (unknown number, no match at
+// all), so the row still needs somewhere to live. transcript holds the
+// full turn-by-turn conversation (including every tool call the agent
+// made) for staff reviewing an ESCALATED call, or for audit on a RESOLVED
+// one.
+model SupportCall {
+  id               String   @id @default(uuid())
+  exotelCallSid    String   @unique
+  callerPhone      String
+  orderId          String?
+  order            Order?   @relation(fields: [orderId], references: [id])
+  transcript       Json
+  status           String   @default("RESOLVED") // RESOLVED | ESCALATED
+  escalationReason String?
+  durationSeconds  Int?
+  createdAt        DateTime @default(now())
+
+  @@index([orderId])
+  @@index([callerPhone])
+}
+
 // ------------------------------------------------------------
 // Labels
 // ------------------------------------------------------------
