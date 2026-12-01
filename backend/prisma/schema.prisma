@@ -1145,6 +1145,7 @@ model Order {
   comments         OrderComment[]
   whatsappMessages WhatsappMessage[]
   whatsappReplies  WhatsappReply[]
+  supportCalls     SupportCall[]
 
   // Air-freight manifest this order has been bagged into for a hub->airport
   // shipment — null until staff explicitly add it via the Manifest tab. An
