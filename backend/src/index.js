@@ -160,8 +160,14 @@ startDailyOrderSummaryJob();
 startPendingOrderReminderJob();
 
 const PORT = process.env.PORT || 4000;
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`Comonn backend listening on http://localhost:${PORT}`);
 });
+
+// The AI voice agent (Exotel AgentStream) connects as a plain WebSocket,
+// not a normal HTTP request — this has to attach to the same underlying
+// http.Server app.listen() already created, not a separate port, since
+// that's the only thing Railway actually exposes.
+attachVoiceWebSocketServer(server);
 
 module.exports = app;
