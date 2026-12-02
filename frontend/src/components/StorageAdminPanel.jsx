@@ -600,9 +600,18 @@ function EditBookingDatesModal({ booking, onClose, onSaved }) {
   const [endDate, setEndDate] = useState(booking.endDate ? booking.endDate.slice(0, 10) : '');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [showValidation, setShowValidation] = useState(false);
+  const formRef = useRef(null);
 
   async function save(e) {
     e.preventDefault();
+    if (!formRef.current.checkValidity()) {
+      setShowValidation(true);
+      const firstInvalid = formRef.current.querySelector(':invalid');
+      firstInvalid?.focus();
+      firstInvalid?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     setSaving(true);
     setError('');
     try {
