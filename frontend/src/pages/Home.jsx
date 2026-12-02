@@ -404,10 +404,11 @@ export default function Home() {
               </div>
 
               <div className="field" style={{ position: 'relative' }}>
-                <label>Origin</label>
+                <label>Origin<span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span></label>
                 <div className="input-group" style={{ position: 'relative' }}>
                   <FlagCountrySelect value="IN" options={['IN']} disabled hideArrow />
                   <input
+                    required
                     placeholder="Pickup pincode"
                     value={originFocused || !originPicked ? originPostcode : formatPostcodeSuggestion(originPostcode, originPicked.suburb, originPicked.state)}
                     onChange={(e) => handleOriginPostcodeChange(e.target.value)}
