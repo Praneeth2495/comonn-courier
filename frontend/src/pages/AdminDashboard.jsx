@@ -2709,6 +2709,8 @@ function RatesPanel() {
   const [services, setServices] = useState([]);
   const [rateCards, setRateCards] = useState([]);
   const [form, setForm] = useState(EMPTY_RATE_FORM);
+  const [showValidationRate, setShowValidationRate] = useState(false);
+  const rateFormRef = useRef(null);
 
   function load() {
     // onlyMapped: the "To zone" picker should only offer zones the current
