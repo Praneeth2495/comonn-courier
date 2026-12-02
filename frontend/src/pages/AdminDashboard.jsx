@@ -3248,11 +3248,11 @@ function AirportsCard() {
       <p style={{ fontSize: 12, color: 'var(--slate-light)', marginBottom: 14 }}>
         Destination airport gateways used for manifest grouping and routing — matches Order.airportCode, resolved per-order from the receiver's postcode.
       </p>
-      <form onSubmit={create} style={{ display: 'flex', gap: 10, alignItems: 'end', marginBottom: 14, flexWrap: 'wrap' }}>
-        <div className="field" style={{ maxWidth: 100 }}><label>Code</label><input className="input" placeholder="MEL" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} /></div>
-        <div className="field" style={{ flex: 1, minWidth: 160 }}><label>Name</label><input className="input" placeholder="Melbourne Airport" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
-        <div className="field" style={{ maxWidth: 100 }}><label>Country</label><input className="input" placeholder="AU" value={form.countryCode} onChange={(e) => setForm({ ...form, countryCode: e.target.value })} /></div>
-        <div className="field" style={{ flex: 1, minWidth: 200 }}><label>Cargo address</label><input className="input" value={form.airportAddress} onChange={(e) => setForm({ ...form, airportAddress: e.target.value })} /></div>
+      <form ref={airportFormRef} noValidate onSubmit={create} className={showValidationAirport ? 'validate-shown' : ''} style={{ display: 'flex', gap: 10, alignItems: 'end', marginBottom: 14, flexWrap: 'wrap' }}>
+        <div className="field" style={{ maxWidth: 100 }}><label>Code<span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span></label><input className="input" required placeholder="MEL" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} /></div>
+        <div className="field" style={{ flex: 1, minWidth: 160 }}><label>Name<span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span></label><input className="input" required placeholder="Melbourne Airport" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+        <div className="field" style={{ maxWidth: 100 }}><label>Country<span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span></label><input className="input" required placeholder="AU" value={form.countryCode} onChange={(e) => setForm({ ...form, countryCode: e.target.value })} /></div>
+        <div className="field" style={{ flex: 1, minWidth: 200 }}><label>Cargo address<span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span></label><input className="input" required value={form.airportAddress} onChange={(e) => setForm({ ...form, airportAddress: e.target.value })} /></div>
         <button className="btn btn-primary btn-sm">Add airport</button>
       </form>
       {!airports ? <LoadingLogo /> : (
