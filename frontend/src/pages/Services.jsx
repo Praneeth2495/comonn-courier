@@ -147,13 +147,13 @@ export default function Services() {
                 <p style={{ fontSize: 13.5, color: 'var(--slate)', marginBottom: 18 }}>
                   Tell us what you need — we'll reply by email.
                 </p>
-                <form onSubmit={sendTalkMessage} className="form-stack">
+                <form ref={talkFormRef} noValidate onSubmit={sendTalkMessage} className={`form-stack ${showValidation ? 'validate-shown' : ''}`}>
                   <div className="field">
-                    <label>Subject</label>
+                    <label>Subject<span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span></label>
                     <input className="input" required value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="e.g. Bulk shipment pricing" />
                   </div>
                   <div className="field">
-                    <label>Description</label>
+                    <label>Description<span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span></label>
                     <textarea
                       className="input"
                       required
@@ -165,11 +165,11 @@ export default function Services() {
                     />
                   </div>
                   <div className="field">
-                    <label>Email</label>
+                    <label>Email<span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span></label>
                     <input className="input" type="email" required value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} placeholder="you@email.com" />
                   </div>
                   <div className="field">
-                    <label>Mobile</label>
+                    <label>Mobile<span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span></label>
                     <input className="input" type="tel" required value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} placeholder="+91 98765 43210" />
                   </div>
                   {error && <div className="error-text">{error}</div>}
