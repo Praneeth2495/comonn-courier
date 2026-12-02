@@ -655,7 +655,7 @@ export default function Quote() {
           {items.map((it, idx) => (
             <div className="field" style={{ marginTop: 14 }} key={idx}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <label>Item {idx + 1}</label>
+                <label>Item {idx + 1}<span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span></label>
                 {items.length > 1 && (
                   <button
                     type="button"
