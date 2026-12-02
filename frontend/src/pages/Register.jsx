@@ -23,6 +23,8 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [showValidation, setShowValidation] = useState(false);
+  const formRef = useRef(null);
 
   function update(field, value) {
     setForm((f) => ({ ...f, [field]: value }));
@@ -31,6 +33,14 @@ export default function Register() {
   async function submit(e) {
     e.preventDefault();
     setError('');
+
+    if (!formRef.current.checkValidity()) {
+      setShowValidation(true);
+      const firstInvalid = formRef.current.querySelector(':invalid');
+      firstInvalid?.focus();
+      firstInvalid?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
 
     const passwordError = passwordPolicyError(form.password);
     if (passwordError) {
