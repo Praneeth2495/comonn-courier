@@ -3316,6 +3316,8 @@ function PostcodeSuggestionsCard() {
   const [editingId, setEditingId] = useState(null);
   const [editForm, setEditForm] = useState({});
   const [error, setError] = useState('');
+  const [showValidationPostcode, setShowValidationPostcode] = useState(false);
+  const postcodeFormRef = useRef(null);
 
   function load() {
     client.get('/admin/postcode-suggestions', { params: { countryCode: countryCode || undefined, q: q || undefined, page } })
@@ -3332,6 +3334,13 @@ function PostcodeSuggestionsCard() {
   async function create(e) {
     e.preventDefault();
     setError('');
+    if (!postcodeFormRef.current.checkValidity()) {
+      setShowValidationPostcode(true);
+      const firstInvalid = postcodeFormRef.current.querySelector(':invalid');
+      firstInvalid?.focus();
+      firstInvalid?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     try {
       await client.post('/admin/postcode-suggestions', form);
       setForm(EMPTY_POSTCODE_FORM);
