@@ -50,11 +50,11 @@ export default function ChangePassword() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="card" style={{ padding: 24, maxWidth: 420 }}>
+    <form ref={formRef} noValidate onSubmit={handleSubmit} className={`card ${showValidation ? 'validate-shown' : ''}`} style={{ padding: 24, maxWidth: 420 }}>
       <h3 className="h-md" style={{ marginBottom: 16 }}>Change password</h3>
 
       <div className="field" style={{ marginBottom: 12 }}>
-        <label>Current password</label>
+        <label>Current password<span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span></label>
         <input
           className="input"
           type="password"
@@ -64,7 +64,7 @@ export default function ChangePassword() {
         />
       </div>
       <div className="field" style={{ marginBottom: 12 }}>
-        <label>New password</label>
+        <label>New password<span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span></label>
         <input
           className="input"
           type="password"
@@ -76,7 +76,7 @@ export default function ChangePassword() {
         <p style={{ fontSize: 11.5, color: 'var(--slate-light)', marginTop: 5 }}>{PASSWORD_HINT}</p>
       </div>
       <div className="field" style={{ marginBottom: 16 }}>
-        <label>Confirm new password</label>
+        <label>Confirm new password<span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span></label>
         <input
           className="input"
           type="password"
