@@ -162,15 +162,15 @@ export default function OnboardingDetails() {
             <h4>Government ID proof</h4>
             <div className="grid-2">
               <div className="field">
-                <label>ID type</label>
+                <label>ID type<span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span></label>
                 <select className="select" required value={form.idProofType} onChange={(e) => update('idProofType', e.target.value)}>
                   <option value="">—</option>
                   {ID_PROOF_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
                 </select>
               </div>
-              <div className="field"><label>ID number</label><input className="input" required value={form.idProofNumber} onChange={(e) => update('idProofNumber', e.target.value)} /></div>
+              <div className="field"><label>ID number<span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span></label><input className="input" required value={form.idProofNumber} onChange={(e) => update('idProofNumber', e.target.value)} /></div>
               <div className="field" style={{ gridColumn: '1 / -1' }}>
-                <label>Attach ID document</label>
+                <label>Attach ID document{!invite.isEdit && <span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span>}</label>
                 {/* Only required on the initial submission — an already-
                     approved employee reusing this link to edit other
                     details shouldn't be forced to re-upload a document
