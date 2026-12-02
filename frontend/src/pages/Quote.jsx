@@ -676,7 +676,7 @@ export default function Quote() {
                   <option>Pallet</option>
                   <option>Document</option>
                 </select>
-                <select className="select" value={it.weightPreset} onChange={(e) => updateItem(idx, 'weightPreset', e.target.value)}>
+                <select required className="select" value={it.weightPreset} onChange={(e) => updateItem(idx, 'weightPreset', e.target.value)}>
                   <option value="">Weight (kg)</option>
                   <option value="NOT_SURE">Not sure, book pickup</option>
                   {(isCorrectingExistingOrder ? STAFF_WEIGHT_OPTIONS : CUSTOMER_WEIGHT_OPTIONS).map((w) => <option key={w}>{w}</option>)}
