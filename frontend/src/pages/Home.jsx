@@ -267,13 +267,16 @@ export default function Home() {
     e.preventDefault();
     setError('');
 
-    if (originPostcodeNotFound) {
-      setError('Postcode issue, please contact +919108038783.');
+    if (!bookingFormRef.current.checkValidity()) {
+      setShowValidation(true);
+      const firstInvalid = bookingFormRef.current.querySelector(':invalid');
+      firstInvalid?.focus();
+      firstInvalid?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
 
-    if (destinationCountryCode && !destinationPostcode) {
-      setError('Please enter the destination postcode.');
+    if (originPostcodeNotFound) {
+      setError('Postcode issue, please contact +919108038783.');
       return;
     }
 
@@ -284,11 +287,6 @@ export default function Home() {
 
     if (destinationCountryCode === 'IE' && destinationPostcode.replace(/\s+/g, '').length < 7) {
       setError('Please enter your full 7-character Eircode.');
-      return;
-    }
-
-    if (originPostcode && destinationCountryCode && !weightPreset) {
-      setError('Please choose a weight.');
       return;
     }
 
