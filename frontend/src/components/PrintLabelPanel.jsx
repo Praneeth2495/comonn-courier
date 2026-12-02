@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { lazyWithReload as lazy } from '../utils/lazyWithReload';
 import client from '../api/client';
 import { useAuth } from '../api/AuthContext';
