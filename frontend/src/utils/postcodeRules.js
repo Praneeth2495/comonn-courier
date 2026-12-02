@@ -54,6 +54,20 @@ export function getPostcodeRule(countryCode) {
   return POSTCODE_RULES[countryCode] || POSTCODE_RULES.IN;
 }
 
+// Digit-only countries' postcodes are a fixed length, not just capped at
+// one — "India postcodes are 6 digits" means exactly 6, so a 5-digit entry
+// is as invalid as an empty one. Non-digit formats (CA/GB's mixed
+// letter+number codes, IE's Eircode, AE/SA/KW's picker fields) have no
+// single fixed length here, so they're never flagged incomplete by this.
+export function getPostcodeMinLength(countryCode) {
+  const rule = getPostcodeRule(countryCode);
+  return rule.digitsOnly ? rule.maxLength : undefined;
+}
+export function isPostcodeIncomplete(raw, countryCode) {
+  const minLength = getPostcodeMinLength(countryCode);
+  return minLength !== undefined && (raw || '').length < minLength;
+}
+
 // How many characters must be typed before querying for suggestions at
 // all — defaults to 3 (a reasonable narrowing point for most countries),
 // overridden per-country above where that default returns too many/useless
