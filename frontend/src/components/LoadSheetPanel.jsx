@@ -259,7 +259,7 @@ function CreateLoadSheetModal({ orderIds, hubs, onClose, onCreated }) {
           <button onClick={onClose} style={{ background: 'var(--paper)', border: 'none', width: 36, height: 36, borderRadius: '50%', fontSize: 13, color: 'var(--slate)', cursor: 'pointer', flex: 'none' }}>✕</button>
         </div>
         <p style={{ fontSize: 12.5, color: 'var(--slate-light)', marginBottom: 16 }}>{orderIds.length} order{orderIds.length === 1 ? '' : 's'} selected.</p>
-        <form onSubmit={submit} className="form-stack">
+        <form ref={formRef} noValidate onSubmit={submit} className={`form-stack ${showValidation ? 'validate-shown' : ''}`}>
           <div className="field">
             <label>From Hub <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
             <select className="select" required value={fromHubId} onChange={(e) => setFromHubId(e.target.value)}>
