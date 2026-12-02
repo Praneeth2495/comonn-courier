@@ -590,7 +590,7 @@ export default function Quote() {
               )}
             </div>
             <div className="field" style={{ position: 'relative' }}>
-              <label>Destination</label>
+              <label>Destination<span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span></label>
               <div className="input-group" style={{ position: 'relative' }}>
                 <FlagCountrySelect
                   value={destinationCountryCode}
@@ -598,6 +598,7 @@ export default function Quote() {
                   onChange={handleDestinationCountryChange}
                 />
                 <input
+                  required
                   placeholder={getDestinationFieldLabel(destinationCountryCode)}
                   disabled={!destinationCountryCode}
                   value={destinationFocused || !destinationPicked ? destinationPostcode : formatPostcodeSuggestion(destinationPostcode, destinationPicked.suburb, destinationPicked.state, destinationCountryCode)}
