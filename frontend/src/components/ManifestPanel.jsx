@@ -470,6 +470,13 @@ function CreateManifestModal({ airports, orderIds, onClose, onCreated }) {
 
   async function submit(e) {
     e.preventDefault();
+    if (!formRef.current.checkValidity()) {
+      setShowValidation(true);
+      const firstInvalid = formRef.current.querySelector(':invalid');
+      firstInvalid?.focus();
+      firstInvalid?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     if (!regionSelection || regionSelection === NEW_OPTION) return;
     const region = regions.find((r) => r.id === regionSelection);
     if (!region) return;
