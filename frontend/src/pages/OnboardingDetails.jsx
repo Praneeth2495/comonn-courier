@@ -61,6 +61,13 @@ export default function OnboardingDetails() {
 
   async function submit(e) {
     e.preventDefault();
+    if (!formRef.current.checkValidity()) {
+      setShowValidation(true);
+      const firstInvalid = formRef.current.querySelector(':invalid');
+      firstInvalid?.focus();
+      firstInvalid?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     setSubmitting(true);
     setError('');
     try {
