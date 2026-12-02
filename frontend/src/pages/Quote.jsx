@@ -417,23 +417,16 @@ export default function Quote() {
     setError('');
     setEmailStatus('');
 
+    if (!quoteFormRef.current.checkValidity()) {
+      setShowValidation(true);
+      const firstInvalid = quoteFormRef.current.querySelector(':invalid');
+      firstInvalid?.focus();
+      firstInvalid?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
     if (originPostcodeNotFound) {
       setError('Postcode issue, please contact +919108038783.');
-      return;
-    }
-
-    if (!originPostcode) {
-      setError('Please enter your pickup pincode.');
-      return;
-    }
-
-    if (!destinationCountryCode) {
-      setError('Please choose a destination.');
-      return;
-    }
-
-    if (!destinationPostcode) {
-      setError('Please enter the destination postcode.');
       return;
     }
 
