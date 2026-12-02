@@ -69,8 +69,9 @@ of erroring visibly.
 
 **Rule**: after running `npm install`, a codegen script, or anything else
 that modifies files outside the Edit/Write tools, run `git status` and
-commit+push those files explicitly (to `staging`) before considering the
-change deployed to staging.
+commit those files explicitly (to `staging`) so the branch's local history
+stays accurate — but don't push them any more eagerly than anything else;
+see "Deploy discipline" above.
 
 ## Deployment topology
 
