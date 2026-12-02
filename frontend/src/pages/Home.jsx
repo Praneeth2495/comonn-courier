@@ -440,7 +440,7 @@ export default function Home() {
               <div className="route-line" />
 
               <div className="field ib-destination-field" style={{ marginBottom: 14, position: 'relative' }}>
-                <label>Destination</label>
+                <label>Destination<span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span></label>
                 <div className="input-group" style={{ position: 'relative' }}>
                   <FlagCountrySelect
                     value={destinationCountryCode}
@@ -448,6 +448,7 @@ export default function Home() {
                     onChange={handleDestinationCountryChange}
                   />
                   <input
+                    required
                     placeholder={getDestinationFieldLabel(destinationCountryCode)}
                     disabled={!destinationCountryCode}
                     value={destinationFocused || !destinationPicked ? destinationPostcode : formatPostcodeSuggestion(destinationPostcode, destinationPicked.suburb, destinationPicked.state, destinationCountryCode)}
