@@ -31,6 +31,10 @@ export default function OnboardingDetails() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
+  // Gates the red invalid-field styling, same pattern as Details.jsx — off
+  // until a submit first fails validation.
+  const [showValidation, setShowValidation] = useState(false);
+  const formRef = useRef(null);
 
   useEffect(() => {
     if (!token) { setLoadError('This link is missing its token. Please use the link from your email.'); return; }
