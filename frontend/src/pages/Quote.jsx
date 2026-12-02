@@ -143,6 +143,10 @@ export default function Quote() {
   const [originServiceable, setOriginServiceable] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  // Gates the red invalid-field styling, same pattern as Details.jsx — off
+  // until a submit first fails validation.
+  const [showValidation, setShowValidation] = useState(false);
+  const quoteFormRef = useRef(null);
   const resultsRef = useRef(null);
 
   // Both entry points — this page's own form submit and Home's "Get
