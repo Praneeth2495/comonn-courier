@@ -644,6 +644,8 @@ function SalaryPaymentModal({ invoice, prefill, onClose, onCreated }) {
   const [dueDate, setDueDate] = useState(() => (invoice ? toDateInputValue(invoice.dueDate) : new Date().toISOString().slice(0, 10)));
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [showValidation, setShowValidation] = useState(false);
+  const formRef = useRef(null);
 
   useEffect(() => {
     Promise.all([
