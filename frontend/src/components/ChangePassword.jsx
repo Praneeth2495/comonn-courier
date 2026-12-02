@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import client from '../api/client';
 import { passwordPolicyError, PASSWORD_HINT } from '../utils/passwordPolicy';
 
@@ -9,11 +9,21 @@ export default function ChangePassword() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [showValidation, setShowValidation] = useState(false);
+  const formRef = useRef(null);
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
     setSuccess(false);
+
+    if (!formRef.current.checkValidity()) {
+      setShowValidation(true);
+      const firstInvalid = formRef.current.querySelector(':invalid');
+      firstInvalid?.focus();
+      firstInvalid?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
 
     const passwordError = passwordPolicyError(newPassword);
     if (passwordError) {
