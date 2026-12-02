@@ -542,7 +542,13 @@ export default function Quote() {
       <div className="section" style={{ paddingTop: 20, maxWidth: 820, margin: '0 auto' }}>
         <SavedBookingsList savedBookings={savedBookings} onEdit={editSavedBooking} removeSavedBooking={removeSavedBooking} loading={loading} />
 
-        <form className="card instant-booking-form" style={{ marginBottom: 28, overflow: 'hidden' }} onSubmit={submitQuote}>
+        <form
+          ref={quoteFormRef}
+          noValidate
+          className={`card instant-booking-form ${showValidation ? 'validate-shown' : ''}`}
+          style={{ marginBottom: 28, overflow: 'hidden' }}
+          onSubmit={submitQuote}
+        >
           <div className="ib-body" style={{ padding: 28 }}>
           <div className="ib-head" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 18 }}>
             <h3 style={{ fontSize: 17, whiteSpace: 'nowrap' }}>Instant Booking</h3>
