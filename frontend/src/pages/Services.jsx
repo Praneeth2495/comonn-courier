@@ -47,8 +47,15 @@ export default function Services() {
 
   async function sendTalkMessage(e) {
     e.preventDefault();
-    setSending(true);
     setError('');
+    if (!talkFormRef.current.checkValidity()) {
+      setShowValidation(true);
+      const firstInvalid = talkFormRef.current.querySelector(':invalid');
+      firstInvalid?.focus();
+      firstInvalid?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    setSending(true);
     try {
       await client.post('/contact', { subject, description, email: contactEmail, phone: contactPhone });
       setSent(true);
