@@ -21,16 +21,25 @@ export default function SavedAddresses() {
 
   function startAdd() {
     setForm(emptyAddressForm);
+    setShowValidation(false);
     setEditing('new');
   }
 
   function startEdit(addr) {
     setForm({ ...emptyAddressForm, ...addr });
+    setShowValidation(false);
     setEditing(addr);
   }
 
   async function save(e) {
     e.preventDefault();
+    if (!formRef.current.checkValidity()) {
+      setShowValidation(true);
+      const firstInvalid = formRef.current.querySelector(':invalid');
+      firstInvalid?.focus();
+      firstInvalid?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     if (editing === 'new') await client.post('/addresses', form);
     else await client.patch(`/addresses/${editing.id}`, form);
     setEditing(null);
