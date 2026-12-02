@@ -8,7 +8,9 @@
  * autocomplete for the address forms, and for the Home/Book pages'
  * destination-postcode field). Each row is a country code plus a combined
  * "<postcode>, <suburb>, <state>" string — some countries (SG, DE, ZA...)
- * only have "<postcode>, <suburb>" (no state). A "Region" column is also
+ * only have "<postcode>, <suburb>" (no state). A "Hub" column (renamed
+ * from "Region" in a later source-file revision — same data, just renamed
+ * to match the Hub feature this now also resolves against) is also
  * present (currently only populated for India, e.g. "Srikakulam") — powers
  * the admin Pickup-orders panel's origin state/region filters. An "Airport"
  * column (populated for AU/NZ/CA/GB/US/IN) is also imported, one IATA-style
