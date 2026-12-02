@@ -512,7 +512,7 @@ function CreateManifestModal({ airports, orderIds, onClose, onCreated }) {
           <button onClick={onClose} style={{ background: 'var(--paper)', border: 'none', width: 36, height: 36, borderRadius: '50%', fontSize: 13, color: 'var(--slate)', cursor: 'pointer', flex: 'none' }}>✕</button>
         </div>
         <p style={{ fontSize: 12.5, color: 'var(--slate-light)', marginBottom: 16 }}>{orderIds.length} order{orderIds.length === 1 ? '' : 's'} selected{codes.length ? `, routing via ${codes.join(', ')}` : ''}.</p>
-        <form onSubmit={submit} className="form-stack">
+        <form ref={formRef} noValidate onSubmit={submit} className={`form-stack ${showValidation ? 'validate-shown' : ''}`}>
           <FromAirportField value={fromAirportCode} onChange={setFromAirportCode} />
 
           <div className="field">
