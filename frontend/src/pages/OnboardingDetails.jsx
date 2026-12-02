@@ -152,9 +152,9 @@ export default function OnboardingDetails() {
           <div className="detail-section">
             <h4>Emergency contact</h4>
             <div className="grid-2">
-              <div className="field"><label>Name</label><input className="input" required value={form.emergencyContactName} onChange={(e) => update('emergencyContactName', e.target.value)} /></div>
-              <div className="field"><label>Relationship</label><input className="input" required value={form.emergencyContactRelation} onChange={(e) => update('emergencyContactRelation', e.target.value)} /></div>
-              <div className="field"><label>Phone</label><input className="input" required value={form.emergencyContactPhone} onChange={(e) => update('emergencyContactPhone', e.target.value)} /></div>
+              <div className="field"><label>Name<span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span></label><input className="input" required value={form.emergencyContactName} onChange={(e) => update('emergencyContactName', e.target.value)} /></div>
+              <div className="field"><label>Relationship<span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span></label><input className="input" required value={form.emergencyContactRelation} onChange={(e) => update('emergencyContactRelation', e.target.value)} /></div>
+              <div className="field"><label>Phone<span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span></label><input className="input" required value={form.emergencyContactPhone} onChange={(e) => update('emergencyContactPhone', e.target.value)} /></div>
             </div>
           </div>
 
