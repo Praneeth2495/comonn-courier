@@ -717,6 +717,8 @@ function EditManifestDetailsForm({ manifest, onSaved, onCancel }) {
   const [airlineCode, setAirlineCode] = useState(manifest.airlineCode || '');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [showValidation, setShowValidation] = useState(false);
+  const formRef = useRef(null);
 
   useEffect(() => {
     client.get('/admin/manifest-regions').then((regionsRes) => {
@@ -726,7 +728,13 @@ function EditManifestDetailsForm({ manifest, onSaved, onCancel }) {
 
   async function submit(e) {
     e.preventDefault();
-    if (!fromAirportCode || !regionSelection) return;
+    if (!formRef.current.checkValidity()) {
+      setShowValidation(true);
+      const firstInvalid = formRef.current.querySelector(':invalid');
+      firstInvalid?.focus();
+      firstInvalid?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     const fromAirport = INDIAN_AIRPORTS.find((a) => a.code === fromAirportCode);
     const airline = AIRLINES.find((a) => a.code === airlineCode);
     setSubmitting(true);
