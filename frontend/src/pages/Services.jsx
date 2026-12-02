@@ -42,6 +42,7 @@ export default function Services() {
     setContactPhone('');
     setSent(false);
     setError('');
+    setShowValidation(false);
     setShowTalkModal(true);
   }
 
