@@ -3116,12 +3116,12 @@ function PostcodeZoneCard() {
         <button className="btn btn-outline btn-sm">Search</button>
       </form>
 
-      <form onSubmit={create} style={{ display: 'flex', gap: 8, alignItems: 'end', marginBottom: 14, flexWrap: 'wrap' }}>
-        <div className="field" style={{ maxWidth: 90 }}><label>Country</label><input className="input" placeholder="AU" value={form.countryCode} onChange={(e) => setForm({ ...form, countryCode: e.target.value })} /></div>
-        <div className="field" style={{ maxWidth: 110 }}><label>Postcode</label><input className="input" value={form.postcode} onChange={(e) => setForm({ ...form, postcode: e.target.value })} /></div>
+      <form ref={pzFormRef} noValidate onSubmit={create} className={showValidationPZ ? 'validate-shown' : ''} style={{ display: 'flex', gap: 8, alignItems: 'end', marginBottom: 14, flexWrap: 'wrap' }}>
+        <div className="field" style={{ maxWidth: 90 }}><label>Country<span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span></label><input className="input" required placeholder="AU" value={form.countryCode} onChange={(e) => setForm({ ...form, countryCode: e.target.value })} /></div>
+        <div className="field" style={{ maxWidth: 110 }}><label>Postcode<span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span></label><input className="input" required value={form.postcode} onChange={(e) => setForm({ ...form, postcode: e.target.value })} /></div>
         <div className="field" style={{ minWidth: 180 }}>
-          <label>Zone</label>
-          <select className="select" value={form.zoneId} onChange={(e) => setForm({ ...form, zoneId: e.target.value })}>
+          <label>Zone<span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span></label>
+          <select className="select" required value={form.zoneId} onChange={(e) => setForm({ ...form, zoneId: e.target.value })}>
             <option value="">—</option>
             {allZones.map((z) => <option key={z.id} value={z.id}>{z.code}</option>)}
           </select>
