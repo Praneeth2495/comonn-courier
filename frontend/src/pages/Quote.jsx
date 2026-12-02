@@ -562,6 +562,7 @@ export default function Quote() {
                 <FlagCountrySelect value="IN" options={['IN']} disabled hideArrow />
                 <input
                   required
+                  minLength={getPostcodeMinLength('IN')}
                   placeholder="Pickup pincode"
                   value={originFocused || !originPicked ? originPostcode : formatPostcodeSuggestion(originPostcode, originPicked.suburb, originPicked.state)}
                   onChange={(e) => handleOriginPostcodeChange(e.target.value)}
