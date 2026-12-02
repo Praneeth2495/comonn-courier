@@ -113,6 +113,7 @@ function MobileNavMenu({ links }) {
     <div ref={ref} className="mobile-nav-toggle" style={{ position: 'relative' }}>
       <button
         type="button"
+        className="mobile-nav-btn"
         onClick={() => setOpen((v) => !v)}
         aria-label="Open menu"
         style={{ width: 34, height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', cursor: 'pointer', padding: 0, fontSize: 20, color: 'var(--navy)' }}
