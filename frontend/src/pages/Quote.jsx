@@ -600,6 +600,7 @@ export default function Quote() {
                 />
                 <input
                   required
+                  minLength={getPostcodeMinLength(destinationCountryCode)}
                   placeholder={getDestinationFieldLabel(destinationCountryCode)}
                   disabled={!destinationCountryCode}
                   value={destinationFocused || !destinationPicked ? destinationPostcode : formatPostcodeSuggestion(destinationPostcode, destinationPicked.suburb, destinationPicked.state, destinationCountryCode)}
