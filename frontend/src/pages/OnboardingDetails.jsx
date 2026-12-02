@@ -137,7 +137,7 @@ export default function OnboardingDetails() {
           </div>
         </div>
 
-        <form onSubmit={submit} className="form-stack">
+        <form ref={formRef} noValidate onSubmit={submit} className={`form-stack ${showValidation ? 'validate-shown' : ''}`}>
           <div className="detail-section">
             <h4>Address</h4>
             <div className="grid-2">
