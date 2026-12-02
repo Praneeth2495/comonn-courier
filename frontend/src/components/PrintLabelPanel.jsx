@@ -436,6 +436,13 @@ function LabelFormModal({ editBatch, onClose, onSaved }) {
 
   async function submit(e) {
     e.preventDefault();
+    if (!formRef.current.checkValidity()) {
+      setShowValidation(true);
+      const firstInvalid = formRef.current.querySelector(':invalid');
+      firstInvalid?.focus();
+      firstInvalid?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     if (!isEdit && !wantLabel && !wantConsignment && !wantLoadSheet) {
       setError('Select at least one of Label, Consignment or Load sheet to generate.');
       return;
