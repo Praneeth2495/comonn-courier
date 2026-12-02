@@ -1,12 +1,40 @@
 # Working in this repo
 
+## Deploy discipline (read this before touching git or Vercel)
+
+- **Never run the `vercel` CLI.** Production deploys happen only via `git
+  push` to `main` (Vercel's GitHub integration builds it automatically).
+  Running `vercel`/`vercel --prod`/`vercel deploy` etc. yourself burns the
+  account's daily deployment quota outside of git history and has already
+  caused a 24-hour production-deploy lockout once (see the 2026-12-02
+  incident below) — there is no legitimate reason to invoke it directly.
+- **Don't push after every edit.** Commit locally as you go (see the hook
+  below), but only run `git push origin staging` when a feature is
+  actually finished, or when the user explicitly asks for it. Pushing on
+  every single file save is what caused the 2026-12-02 incident.
+- **Never push staging work to production.** `main` only moves via an
+  explicit user-requested merge (e.g. "merge staging into main", "ship
+  this to production") — never a direct push, and never implicitly.
+
 ## Branching: `staging` is the working branch, `main` is production
 
-Every file save made via the Edit/Write tools is auto-committed and pushed
-**to the `staging` branch**, never `main` — the hook (`.claude/settings.local.json`,
+Every file save made via the Edit/Write tools is auto-committed **locally**
+to the `staging` branch (not pushed) — the hook (`.claude/settings.local.json`,
 `PostToolUse` on `Write|Edit`) explicitly checks out `staging` before
-committing and pushes with `git push origin staging`, regardless of whatever
-branch happens to be checked out locally.
+committing, regardless of whatever branch happens to be checked out
+locally. Pushing `staging` to `origin` is a separate, deliberate step (see
+"Deploy discipline" above) — do it when a feature is finished or the user
+asks, not after every save.
+
+This used to also `git push origin staging` automatically on every commit.
+Changed 2026-12-02: a long multi-file session's ~50+ sequential auto-pushed
+commits (each one its own Vercel preview build, since Vercel's GitHub
+integration builds every pushed branch) burned through the Vercel account's
+free-tier 100-deployments/day cap, which then blocked the actual production
+deploy (`main` push) with a 24-hour "Resource is limited" lockout. The fix
+is this file's rule above, not a Vercel plan upgrade — committing locally
+costs nothing and pushing in batches is both safer to review and within
+quota.
 
 `main` only moves when the user explicitly asks for a merge (e.g. "merge
 staging into main", "ship this to production"). That merge+push is itself
