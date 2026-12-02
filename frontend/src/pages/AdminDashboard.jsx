@@ -3189,6 +3189,8 @@ function AirportsCard() {
   const [editingId, setEditingId] = useState(null);
   const [editForm, setEditForm] = useState({ name: '', countryCode: '', airportAddress: '', isActive: true });
   const [error, setError] = useState('');
+  const [showValidationAirport, setShowValidationAirport] = useState(false);
+  const airportFormRef = useRef(null);
 
   function load() {
     client.get('/admin/manifest-regions').then(({ data }) => setAirports(data.regions));
@@ -3198,6 +3200,13 @@ function AirportsCard() {
   async function create(e) {
     e.preventDefault();
     setError('');
+    if (!airportFormRef.current.checkValidity()) {
+      setShowValidationAirport(true);
+      const firstInvalid = airportFormRef.current.querySelector(':invalid');
+      firstInvalid?.focus();
+      firstInvalid?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     try {
       await client.post('/admin/manifest-regions', form);
       setForm(EMPTY_AIRPORT_FORM);
