@@ -32,6 +32,8 @@ export default function Services() {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
+  const [showValidation, setShowValidation] = useState(false);
+  const talkFormRef = useRef(null);
 
   function openTalkModal() {
     setSubject('');
