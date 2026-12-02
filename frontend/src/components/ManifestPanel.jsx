@@ -757,7 +757,7 @@ function EditManifestDetailsForm({ manifest, onSaved, onCancel }) {
   }
 
   return (
-    <form onSubmit={submit} className="card" style={{ padding: 14, marginBottom: 14, background: 'var(--paper)', display: 'grid', gap: 10 }}>
+    <form ref={formRef} noValidate onSubmit={submit} className={`card ${showValidation ? 'validate-shown' : ''}`} style={{ padding: 14, marginBottom: 14, background: 'var(--paper)', display: 'grid', gap: 10 }}>
       <div className="grid-2">
         <FromAirportField value={fromAirportCode} onChange={setFromAirportCode} />
         <div className="field">
