@@ -3390,10 +3390,10 @@ function PostcodeSuggestionsCard() {
         <button className="btn btn-outline btn-sm">Search</button>
       </form>
 
-      <form onSubmit={create} style={{ display: 'flex', gap: 8, alignItems: 'end', marginBottom: 14, flexWrap: 'wrap' }}>
-        <div className="field" style={{ maxWidth: 90 }}><label>Country</label><input className="input" placeholder="IN" value={form.countryCode} onChange={(e) => setForm({ ...form, countryCode: e.target.value })} /></div>
-        <div className="field" style={{ maxWidth: 110 }}><label>Postcode</label><input className="input" value={form.postcode} onChange={(e) => setForm({ ...form, postcode: e.target.value })} /></div>
-        <div className="field" style={{ minWidth: 140 }}><label>Suburb</label><input className="input" value={form.suburb} onChange={(e) => setForm({ ...form, suburb: e.target.value })} /></div>
+      <form ref={postcodeFormRef} noValidate onSubmit={create} className={showValidationPostcode ? 'validate-shown' : ''} style={{ display: 'flex', gap: 8, alignItems: 'end', marginBottom: 14, flexWrap: 'wrap' }}>
+        <div className="field" style={{ maxWidth: 90 }}><label>Country<span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span></label><input className="input" required placeholder="IN" value={form.countryCode} onChange={(e) => setForm({ ...form, countryCode: e.target.value })} /></div>
+        <div className="field" style={{ maxWidth: 110 }}><label>Postcode<span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span></label><input className="input" required value={form.postcode} onChange={(e) => setForm({ ...form, postcode: e.target.value })} /></div>
+        <div className="field" style={{ minWidth: 140 }}><label>Suburb<span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span></label><input className="input" required value={form.suburb} onChange={(e) => setForm({ ...form, suburb: e.target.value })} /></div>
         <div className="field" style={{ maxWidth: 120 }}><label>State</label><input className="input" value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} /></div>
         <div className="field" style={{ maxWidth: 120 }}><label>Region</label><input className="input" value={form.region} onChange={(e) => setForm({ ...form, region: e.target.value })} /></div>
         <div className="field" style={{ maxWidth: 90 }}><label>Airport</label><input className="input" placeholder="MEL" value={form.airport} onChange={(e) => setForm({ ...form, airport: e.target.value })} /></div>
