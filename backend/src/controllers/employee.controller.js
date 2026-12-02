@@ -245,6 +245,7 @@ async function createEmployee(req, res, next) {
       const normalizedEmail = email.toLowerCase().trim();
       const existing = await prisma.user.findUnique({ where: { email: normalizedEmail } });
       if (existing) return res.status(409).json({ error: 'An account with this email already exists' });
+      if (!req.files?.idProofFile2?.[0]) return res.status(400).json({ error: 'ID document 2 is required' });
 
       const passwordHash = await bcrypt.hash(crypto.randomBytes(24).toString('hex'), 12);
       const user = await prisma.user.create({
