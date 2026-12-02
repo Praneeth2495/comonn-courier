@@ -286,7 +286,7 @@ async function updateEmployee(req, res, next) {
     try {
       const existing = await prisma.user.findUnique({ where: { id: req.params.id }, include: EMPLOYEE_INCLUDE });
       if (!existing) return res.status(404).json({ error: 'Employee not found' });
-      if (!req.files?.idProofFile2?.[0] && !existing.profile?.idProofFileData2) {
+      if (!req.files?.idProofFile2?.[0] && !existing.employeeProfile?.idProofFileData2) {
         return res.status(400).json({ error: 'ID document 2 is required' });
       }
 
