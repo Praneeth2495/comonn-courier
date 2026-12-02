@@ -324,7 +324,7 @@ function EmployeeFormModal({ mode, employeeId, onClose, onSaved }) {
         </div>
 
         {loading ? <LoadingLogo /> : (
-          <form onSubmit={submit} className="form-stack">
+          <form ref={formRef} noValidate onSubmit={submit} className={`form-stack ${showValidation ? 'validate-shown' : ''}`}>
             <div className="detail-section">
               <h4>Basic details</h4>
               <div className="grid-2">
