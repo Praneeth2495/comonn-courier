@@ -425,6 +425,8 @@ function CreateManifestModal({ airports, orderIds, onClose, onCreated }) {
   const [departureTime, setDepartureTime] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [showValidation, setShowValidation] = useState(false);
+  const formRef = useRef(null);
 
   const [newRegion, setNewRegion] = useState({
     code: airports.length === 1 ? airports[0].airportCode : '',
