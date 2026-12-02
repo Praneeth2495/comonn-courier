@@ -160,6 +160,10 @@ export default function Home() {
   const [destinationFocused, setDestinationFocused] = useState(false);
   const destinationDebounceRef = useRef(null);
   const [error, setError] = useState('');
+  // Gates the red invalid-field styling, same pattern as Details.jsx — off
+  // until a submit first fails validation.
+  const [showValidation, setShowValidation] = useState(false);
+  const bookingFormRef = useRef(null);
 
   useEffect(() => {
     client.get('/quote/countries').then(({ data }) => setCountries(data.countries)).catch(() => {});
