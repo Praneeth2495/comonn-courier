@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import client from '../api/client';
 import LoadingLogo from './LoadingLogo';
 import { downloadBlob } from '../utils/downloadBlob';
