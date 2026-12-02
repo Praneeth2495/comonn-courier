@@ -141,6 +141,8 @@ function InviteEmployeeModal({ onClose, onSaved }) {
   const [form, setForm] = useState(EMPTY_INVITE);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [showValidation, setShowValidation] = useState(false);
+  const formRef = useRef(null);
 
   function update(field, value) {
     setForm((f) => ({ ...f, [field]: value }));
@@ -148,6 +150,13 @@ function InviteEmployeeModal({ onClose, onSaved }) {
 
   async function submit(e) {
     e.preventDefault();
+    if (!formRef.current.checkValidity()) {
+      setShowValidation(true);
+      const firstInvalid = formRef.current.querySelector(':invalid');
+      firstInvalid?.focus();
+      firstInvalid?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     setSubmitting(true);
     setError('');
     try {
