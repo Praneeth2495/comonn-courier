@@ -76,8 +76,10 @@ change deployed to staging.
 
 - `comonn-courier-staging.up.railway.app` — staging backend, Railway
   environment `c6b14240-0ecd-4feb-99ac-c4d8aedb3dea`, auto-deploys on every
-  push to the `staging` branch (GitHub deployment trigger). This is where
-  every Edit/Write auto-commit lands within seconds.
+  push to the `staging` branch (GitHub deployment trigger). Edit/Write
+  auto-commits land here only once `staging` is actually pushed — see
+  "Deploy discipline" above, pushes are now a deliberate batched step, not
+  automatic per save.
 - `api.comonn.in` — production backend (Express), Railway environment
   `15fa7dcd-4d54-499b-811a-a106abe58ada`, project
   `405354da-6292-4fe4-80e5-890f628e7a1e`. Auto-deploys on every push to
