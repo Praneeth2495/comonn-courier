@@ -10,6 +10,8 @@ export default function SavedAddresses() {
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(null); // null = not editing, 'new' = adding, or an address object
   const [form, setForm] = useState(emptyAddressForm);
+  const [showValidation, setShowValidation] = useState(false);
+  const formRef = useRef(null);
 
   function load() {
     setLoading(true);
