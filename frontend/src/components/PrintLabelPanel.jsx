@@ -478,7 +478,7 @@ function LabelFormModal({ editBatch, onClose, onSaved }) {
             ? 'Saving refreshes the Load sheet and Consignment sheet automatically, and reprints the Label(s) if any were already generated.'
             : totalQty > 1 ? 'Generates one label per unit, plus a combined master label with every page.' : 'For a shipment with no order behind it — e.g. an internal transfer.'}
         </p>
-        <form onSubmit={submit} className="form-stack">
+        <form ref={formRef} noValidate onSubmit={submit} className={`form-stack ${showValidation ? 'validate-shown' : ''}`}>
           <div style={{ display: 'flex', gap: 10 }}>
             <div className="field" style={{ flex: 1 }}>
               <label>Order ID <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
