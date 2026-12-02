@@ -2895,6 +2895,8 @@ function ZonesCard() {
   const [editingId, setEditingId] = useState(null);
   const [editForm, setEditForm] = useState({ code: '', name: '' });
   const [error, setError] = useState('');
+  const [showValidationZone, setShowValidationZone] = useState(false);
+  const zoneFormRef = useRef(null);
 
   function load() {
     Promise.all([
@@ -2909,7 +2911,13 @@ function ZonesCard() {
   async function create(e) {
     e.preventDefault();
     setError('');
-    if (!form.code.trim() || !form.name.trim()) { setError('Code and name are required.'); return; }
+    if (!zoneFormRef.current.checkValidity()) {
+      setShowValidationZone(true);
+      const firstInvalid = zoneFormRef.current.querySelector(':invalid');
+      firstInvalid?.focus();
+      firstInvalid?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     try {
       await client.post('/admin/zones', form);
       setForm(EMPTY_ZONE_FORM);
