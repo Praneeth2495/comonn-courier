@@ -3038,6 +3038,8 @@ function PostcodeZoneCard() {
   const [editingId, setEditingId] = useState(null);
   const [editZoneId, setEditZoneId] = useState('');
   const [error, setError] = useState('');
+  const [showValidationPZ, setShowValidationPZ] = useState(false);
+  const pzFormRef = useRef(null);
 
   useEffect(() => {
     client.get('/admin/zones', { params: { kind: 'destination' } }).then(({ data }) => setAllZones(data.zones));
@@ -3058,6 +3060,13 @@ function PostcodeZoneCard() {
   async function create(e) {
     e.preventDefault();
     setError('');
+    if (!pzFormRef.current.checkValidity()) {
+      setShowValidationPZ(true);
+      const firstInvalid = pzFormRef.current.querySelector(':invalid');
+      firstInvalid?.focus();
+      firstInvalid?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     try {
       await client.post('/admin/postcode-zones', form);
       setForm(EMPTY_POSTCODE_ZONE_FORM);
