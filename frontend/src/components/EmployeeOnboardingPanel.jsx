@@ -216,6 +216,10 @@ function EmployeeFormModal({ mode, employeeId, onClose, onSaved }) {
   const [submitting, setSubmitting] = useState(false);
   const [approving, setApproving] = useState(false);
   const [error, setError] = useState('');
+  // Gates the red invalid-field styling, same pattern as Details.jsx — off
+  // until a submit first fails validation.
+  const [showValidation, setShowValidation] = useState(false);
+  const formRef = useRef(null);
 
   useEffect(() => {
     client.get('/admin/hubs').then(({ data }) => setHubs(data.hubs.filter((h) => h.isActive))).catch(() => {});
