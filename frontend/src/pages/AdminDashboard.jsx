@@ -2733,6 +2733,13 @@ function RatesPanel() {
 
   async function submit(e) {
     e.preventDefault();
+    if (!rateFormRef.current.checkValidity()) {
+      setShowValidationRate(true);
+      const firstInvalid = rateFormRef.current.querySelector(':invalid');
+      firstInvalid?.focus();
+      firstInvalid?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     await client.post('/admin/rate-cards', { ...form, fromZoneId: form.fromZoneId || null });
     setForm(EMPTY_RATE_FORM);
     load();
