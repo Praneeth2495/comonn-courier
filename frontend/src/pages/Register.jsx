@@ -123,7 +123,7 @@ export default function Register() {
             <p style={{ fontSize: 11.5, color: 'var(--slate-light)', marginTop: 5 }}>{PASSWORD_HINT}</p>
           </div>
           <div className="field">
-            <label>Confirm Password</label>
+            <label>Confirm Password <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
             <div style={{ position: 'relative' }}>
               <input
                 className="input"
