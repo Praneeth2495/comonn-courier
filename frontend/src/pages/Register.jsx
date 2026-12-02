@@ -72,7 +72,7 @@ export default function Register() {
 
   return (
     <div className="center-card-wrap">
-      <form className="card center-card" onSubmit={submit}>
+      <form ref={formRef} noValidate className={`card center-card ${showValidation ? 'validate-shown' : ''}`} onSubmit={submit}>
         <div className="airmail-edge card-top-stripe" />
         <h2 className="h-lg" style={{ marginBottom: 6 }}>Create your account</h2>
         <p className="lead" style={{ marginBottom: 26 }}>Takes less than a minute — no credit card required.</p>
