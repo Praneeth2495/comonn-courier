@@ -691,7 +691,7 @@ function SalaryPaymentModal({ invoice, prefill, onClose, onCreated }) {
           <button onClick={onClose} style={{ background: 'var(--paper)', border: 'none', width: 36, height: 36, borderRadius: '50%', fontSize: 13, color: 'var(--slate)', cursor: 'pointer', flex: 'none' }}>✕</button>
         </div>
         {loadingOptions ? <LoadingLogo size={40} /> : (
-          <form onSubmit={submit} className="form-stack">
+          <form ref={formRef} noValidate onSubmit={submit} className={`form-stack ${showValidation ? 'validate-shown' : ''}`}>
             {!invoice && (
               <div className="field">
                 <label>Staff member <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
