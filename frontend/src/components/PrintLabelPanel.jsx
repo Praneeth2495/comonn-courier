@@ -419,6 +419,8 @@ function LabelFormModal({ editBatch, onClose, onSaved }) {
   const [wantLoadSheet, setWantLoadSheet] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [showValidation, setShowValidation] = useState(false);
+  const formRef = useRef(null);
 
   function updateItem(idx, field, value) {
     setItems((prev) => prev.map((it, i) => (i === idx ? { ...it, [field]: value } : it)));
