@@ -100,7 +100,7 @@ async function importSuggestions(db) {
   // other) failure partway through still leaves every smaller country's
   // data intact.
   const rows = db.prepare(`
-    SELECT "Country Code" as countryCode, "Postcode" as combined, "Region" as region, "Airport" as airport
+    SELECT "Country Code" as countryCode, "Postcode" as combined, "Hub" as region, "Airport" as airport
     FROM "Total Zones - Suggestion List"
     ORDER BY CASE
       WHEN "Country Code" = 'GB' THEN 2
