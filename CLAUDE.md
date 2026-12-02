@@ -99,6 +99,7 @@ change deployed to staging.
 - Railway's staging `comonn-courier` service also builds and serves a copy
   of the frontend, but only reachable via its own `*.up.railway.app` URL —
   not any public domain.
-- To check Vercel build status: `npx vercel ls` (lists recent deployments
-  with Ready/Error status) and `npx vercel inspect <url> --logs` for a
-  specific deployment's build log.
+- To check Vercel build status, use the Vercel dashboard or `gh api
+  repos/Praneeth2495/comonn-courier/commits/<sha>/status` (shows the
+  "Vercel" GitHub status check for that commit) — **not** the `vercel` CLI,
+  per "Deploy discipline" above.
