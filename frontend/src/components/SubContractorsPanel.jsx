@@ -119,7 +119,7 @@ function CreateSubContractorModal({ onClose, onCreated }) {
           <h3>Add sub contractor</h3>
           <button onClick={onClose} style={{ background: 'var(--paper)', border: 'none', width: 36, height: 36, borderRadius: '50%', fontSize: 13, color: 'var(--slate)', cursor: 'pointer', flex: 'none' }}>✕</button>
         </div>
-        <form onSubmit={submit} className="form-stack">
+        <form ref={formRef} noValidate onSubmit={submit} className={`form-stack ${showValidation ? 'validate-shown' : ''}`}>
           <div className="field">
             <label>Name <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
             <input className="input" required value={name} onChange={(e) => setName(e.target.value)} />
