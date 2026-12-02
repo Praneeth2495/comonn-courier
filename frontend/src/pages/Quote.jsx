@@ -587,7 +587,7 @@ export default function Quote() {
               {originPostcodeNotFound ? (
                 <p style={{ fontSize: 12, color: 'var(--danger)', marginTop: 6 }}>Postcode issue, please contact +919108038783.</p>
               ) : (
-                <p style={{ fontSize: 11.5, color: 'var(--slate-light)', marginTop: 6 }}>{getPostcodeRule('IN').hint}</p>
+                <p style={{ fontSize: 11.5, color: showValidation && isPostcodeIncomplete(originPostcode, 'IN') ? 'var(--danger)' : 'var(--slate-light)', marginTop: 6 }}>{getPostcodeRule('IN').hint}</p>
               )}
             </div>
             <div className="field" style={{ position: 'relative' }}>
