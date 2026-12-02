@@ -596,6 +596,11 @@ table.data-table tr:hover td.sticky-col{background:#FAFAF7;}
      .guest-actions-desktop is hidden. */
   .guest-actions-desktop{display:none;}
   .guest-actions-mobile{display:flex;}
+  /* Hamburger is the primary nav trigger on mobile — give it more tap
+     target and visual weight than the secondary profile icon next to it. */
+  .mobile-nav-btn{width:44px!important;height:44px!important;font-size:28px!important;}
+  .account-avatar{width:26px!important;height:26px!important;font-size:11px!important;}
+  .account-avatar svg{width:14px;height:14px;}
 }
 
 /* ============================================================
