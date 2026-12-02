@@ -2959,14 +2959,14 @@ function ZonesCard() {
       <p style={{ fontSize: 12, color: 'var(--slate-light)', marginBottom: 14 }}>
         Destination zones (customer-facing shipping zones, used by rate brackets above) and origin zones (domestic pickup-postcode classification).
       </p>
-      <form onSubmit={create} style={{ display: 'flex', gap: 10, alignItems: 'end', marginBottom: 14, flexWrap: 'wrap' }}>
+      <form ref={zoneFormRef} noValidate onSubmit={create} className={showValidationZone ? 'validate-shown' : ''} style={{ display: 'flex', gap: 10, alignItems: 'end', marginBottom: 14, flexWrap: 'wrap' }}>
         <div className="field" style={{ maxWidth: 140 }}>
-          <label>Code</label>
-          <input className="input" placeholder="ZONE_A" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} />
+          <label>Code<span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span></label>
+          <input className="input" required placeholder="ZONE_A" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} />
         </div>
         <div className="field" style={{ flex: 1, minWidth: 180 }}>
-          <label>Name</label>
-          <input className="input" placeholder="Zone A — Asia Pacific" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          <label>Name<span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span></label>
+          <input className="input" required placeholder="Zone A — Asia Pacific" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
         </div>
         <div className="field" style={{ maxWidth: 160 }}>
           <label>Kind</label>
