@@ -2537,6 +2537,8 @@ function InventoryPanel() {
   const [error, setError] = useState('');
   const [editingId, setEditingId] = useState(null);
   const [editQty, setEditQty] = useState('');
+  const [showValidationInventory, setShowValidationInventory] = useState(false);
+  const inventoryFormRef = useRef(null);
 
   function load(silent) {
     if (!silent) setLoading(true);
@@ -2550,7 +2552,13 @@ function InventoryPanel() {
 
   async function addItem(e) {
     e.preventDefault();
-    if (!form.name.trim()) return;
+    if (!inventoryFormRef.current.checkValidity()) {
+      setShowValidationInventory(true);
+      const firstInvalid = inventoryFormRef.current.querySelector(':invalid');
+      firstInvalid?.focus();
+      firstInvalid?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     setAdding(true);
     setError('');
     try {
