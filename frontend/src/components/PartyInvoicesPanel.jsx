@@ -491,6 +491,8 @@ function EditInvoiceModal({ invoiceId, onClose, onSaved }) {
   const [form, setForm] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [showValidation, setShowValidation] = useState(false);
+  const formRef = useRef(null);
 
   useEffect(() => {
     client.get(`/admin/party-invoices/${invoiceId}`).then(({ data }) => {
