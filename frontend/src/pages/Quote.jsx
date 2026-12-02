@@ -9,7 +9,7 @@ import FlagCountrySelect from '../components/FlagCountrySelect';
 import BackToTop from '../components/BackToTop';
 import SavedBookingsList from '../components/SavedBookingsList';
 import { quoteInputFromOrder, selectedQuoteFromOrder } from '../utils/orderToQuote';
-import { getPostcodeRule, sanitizePostcode, getDestinationFieldLabel, isReadyForSuggestions } from '../utils/postcodeRules';
+import { getPostcodeRule, sanitizePostcode, getDestinationFieldLabel, isReadyForSuggestions, getPostcodeMinLength, isPostcodeIncomplete } from '../utils/postcodeRules';
 import { formatPostcodeSuggestion } from '../utils/addressDisplay';
 import { STANDARD_DIVISOR, maxDimsHint, volumetricWeightNote } from '../utils/volumetricWeight';
 import { estimatedDeliveryRange } from '../utils/businessDays';
