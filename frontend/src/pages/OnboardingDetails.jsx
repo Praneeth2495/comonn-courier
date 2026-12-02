@@ -181,15 +181,15 @@ export default function OnboardingDetails() {
             </div>
             <div className="grid-2" style={{ marginTop: 10 }}>
               <div className="field">
-                <label>ID type 2</label>
+                <label>ID type 2<span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span></label>
                 <select className="select" required value={form.idProofType2} onChange={(e) => update('idProofType2', e.target.value)}>
                   <option value="">—</option>
                   {ID_PROOF_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
                 </select>
               </div>
-              <div className="field"><label>ID number 2</label><input className="input" required value={form.idProofNumber2} onChange={(e) => update('idProofNumber2', e.target.value)} /></div>
+              <div className="field"><label>ID number 2<span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span></label><input className="input" required value={form.idProofNumber2} onChange={(e) => update('idProofNumber2', e.target.value)} /></div>
               <div className="field" style={{ gridColumn: '1 / -1' }}>
-                <label>Attach ID document 2</label>
+                <label>Attach ID document 2{!invite.isEdit && <span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span>}</label>
                 <input className="input" type="file" accept="image/*,.pdf" required={!invite.isEdit} onChange={(e) => setIdProofFile2(e.target.files?.[0] || null)} />
               </div>
             </div>
