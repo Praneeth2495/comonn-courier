@@ -76,6 +76,7 @@ function GuestMenu() {
         style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', cursor: 'pointer', padding: 4 }}
       >
         <span
+          className="account-avatar"
           style={{
             width: 34, height: 34, borderRadius: '50%', background: 'var(--navy)', color: '#fff',
             display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none',
