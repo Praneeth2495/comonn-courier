@@ -293,7 +293,7 @@ function CreateLoadSheetModal({ orderIds, hubs, onClose, onCreated }) {
           {error && <div className="error-text">{error}</div>}
           <div style={{ display: 'flex', gap: 10 }}>
             <button type="button" className="btn btn-outline" onClick={onClose}>Cancel</button>
-            <button className="btn btn-primary" style={{ flex: 1 }} disabled={!fromHubId || !toHubId || !transferBy.trim() || submitting}>
+            <button className="btn btn-primary" style={{ flex: 1 }} disabled={submitting}>
               {submitting ? 'Creating…' : 'Submit'}
             </button>
           </div>
