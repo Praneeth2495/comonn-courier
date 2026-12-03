@@ -173,10 +173,15 @@ function BuildLoadSheet() {
         <div className={`chip-filter loc ${bucket === 'future' ? 'active' : ''}`} onClick={() => setBucket('future')}>Future orders: {futureCount}</div>
       </div>
 
-      {selectedIds.length > 0 && (
+      {(selectedIds.length > 0 || ineligibleCount > 0) && (
         <div className="card" style={{ padding: 14, marginBottom: 14, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--navy)' }}>{selectedIds.length} selected</span>
-          <button className="btn btn-primary btn-sm" onClick={() => setShowCreate(true)}>Create Load Sheet</button>
+          {selectedIds.length > 0 && <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--navy)' }}>{selectedIds.length} selected</span>}
+          {selectedIds.length > 0 && <button className="btn btn-primary btn-sm" onClick={() => setShowCreate(true)}>Create Load Sheet</button>}
+          {ineligibleCount > 0 && (
+            <span style={{ fontSize: 12.5, color: 'var(--danger)' }}>
+              {ineligibleCount} order{ineligibleCount === 1 ? '' : 's'} ineligible (not yet picked up)
+            </span>
+          )}
         </div>
       )}
 
@@ -185,14 +190,24 @@ function BuildLoadSheet() {
           <table className="data-table">
             <thead>
               <tr>
-                <th><input type="checkbox" checked={visible.length > 0 && visible.every((o) => selectedIds.includes(o.id))} onChange={toggleSelectAll} /></th>
+                <th><input type="checkbox" checked={pickupEligibleIds.length > 0 && pickupEligibleIds.every((id) => selectedIds.includes(id))} onChange={toggleSelectAll} /></th>
                 <th>Order #</th><th>From Address</th><th>To Address</th><th>Pickup Date</th><th>Status</th><th></th>
               </tr>
             </thead>
             <tbody>
-              {visible.map((o) => (
+              {visible.map((o) => {
+                const isPickupEligible = o.status === 'PICKED_UP';
+                return (
                 <tr key={o.id}>
-                  <td><input type="checkbox" checked={selectedIds.includes(o.id)} onChange={() => toggle(o.id)} /></td>
+                  <td>
+                    <input
+                      type="checkbox"
+                      checked={selectedIds.includes(o.id)}
+                      disabled={!isPickupEligible}
+                      title={isPickupEligible ? undefined : 'Not yet picked up — cannot be added to a load sheet'}
+                      onChange={() => toggle(o.id)}
+                    />
+                  </td>
                   <td className="mono"><button className="t-oid" onClick={() => openDetail(o.id)}>{o.orderNumber}</button></td>
                   <td>{o.senderAddress?.city}, {o.senderAddress?.countryCode}</td>
                   <td>{o.receiverAddress?.city}, {o.receiverAddress?.countryCode}</td>
@@ -200,7 +215,8 @@ function BuildLoadSheet() {
                   <td><span className={`pill ${STATUS_PILL[o.status] || 'pill-navy'}`}>{statusLabel(o.status)}</span></td>
                   <td><button className="btn btn-outline btn-sm" onClick={() => openDetail(o.id)}>View</button></td>
                 </tr>
-              ))}
+                );
+              })}
               {visible.length === 0 && <tr><td colSpan={7} style={{ textAlign: 'center', color: 'var(--slate-light)', padding: '24px 0' }}>No {bucket} orders right now.</td></tr>}
             </tbody>
           </table>
