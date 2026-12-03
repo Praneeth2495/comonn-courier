@@ -8,6 +8,12 @@ const { expandInState } = require('../constants/regions');
 const { getCountryName } = require('../utils/countryNames');
 const { loadRegionPostcodeMap, branchOfAddress } = require('../services/hubResolution');
 
+// Same status set the Pickup-orders tab and Load Sheet's "Build loadsheet"
+// both fetch (scope=pickup) — "still needs collecting from the sender",
+// used here only to count orders per origin state/region for those same
+// pages' chip rows (see listPickupOrigins below).
+const PICKUP_ORDER_STATUSES = ['PENDING_PAYMENT', 'PICKUP_CONFIRMED', 'PAID', 'LABEL_GENERATED', 'PICKED_UP'];
+
 // ---------------- Dashboard ----------------
 // "Paid" is cumulative — every order that has ever actually cleared
 // payment, not just whatever's currently sitting in the literal PAID
