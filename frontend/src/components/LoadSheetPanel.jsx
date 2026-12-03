@@ -103,6 +103,8 @@ function BuildLoadSheet() {
     client.get('/admin/pickup-origins').then(({ data }) => {
       setPickupStates(data.states);
       setPickupRegionsByState(data.regionsByState);
+      setPickupOrderCountByState(data.orderCountByState || {});
+      setPickupOrderCountByRegion(data.orderCountByRegion || {});
     }).catch(() => {});
   }, []);
 
