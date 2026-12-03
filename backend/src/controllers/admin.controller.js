@@ -929,7 +929,44 @@ async function listPickupOrigins(req, res, next) {
       );
     }
 
-    res.json({ states, regionsByState });
+    // Order counts per state/region — lets the Pickup-orders and Load Sheet
+    // pages collapse this chip row down to just the states/regions that
+    // actually have orders right now, instead of all ~30+ India states the
+    // postcode data covers. Reuses buildOrdersWhere (same status/visibility
+    // rules the pages' own order fetch already applies) rather than
+    // re-deriving pickup-eligibility or STAFF scoping here.
+    const pickupWhere = await buildOrdersWhere({
+      user: req.user,
+      query: { status: PICKUP_ORDER_STATUSES.join(','), scope: 'pickup' },
+    });
+    const pickupOrders = await prisma.order.findMany({
+      where: pickupWhere,
+      select: { senderAddress: { select: { state: true, postcode: true } } },
+    });
+    const orderCountByState = {};
+    const postcodesSeen = new Set();
+    for (const o of pickupOrders) {
+      const state = o.senderAddress?.state;
+      if (state) orderCountByState[state] = (orderCountByState[state] || 0) + 1;
+      if (o.senderAddress?.postcode) postcodesSeen.add(o.senderAddress.postcode);
+    }
+    const regionRows = postcodesSeen.size
+      ? await prisma.postcodeSuggestion.findMany({
+          where: { postcode: { in: [...postcodesSeen] }, countryCode },
+          select: { postcode: true, region: true },
+        })
+      : [];
+    const regionByPostcode = {};
+    for (const r of regionRows) if (r.region) regionByPostcode[r.postcode] = r.region;
+    const orderCountByRegion = {}; // { [state]: { [region]: count } }
+    for (const o of pickupOrders) {
+      const state = o.senderAddress?.state;
+      const region = regionByPostcode[o.senderAddress?.postcode];
+      if (!state || !region) continue;
+      (orderCountByRegion[state] ||= {})[region] = (orderCountByRegion[state][region] || 0) + 1;
+    }
+
+    res.json({ states, regionsByState, orderCountByState, orderCountByRegion });
   } catch (err) {
     next(err);
   }
