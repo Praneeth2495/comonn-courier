@@ -1128,6 +1128,14 @@ function OrdersPanel() {
   // Pickup tab only: origin (sender) state/region.
   const [pickupStates, setPickupStates] = useState([]);
   const [pickupRegionsByState, setPickupRegionsByState] = useState({});
+  const [pickupOrderCountByState, setPickupOrderCountByState] = useState({});
+  const [pickupOrderCountByRegion, setPickupOrderCountByRegion] = useState({});
+  // Collapsed (the default) shows only states/hubs that actually have a
+  // pickup order right now, each labelled with its count — the full India
+  // postcode coverage means most of the ~30+ states/hundreds of hubs here
+  // have none. Expanded drops that filter and shows everything, unlabelled,
+  // same as before this feature existed.
+  const [pickupOriginsExpanded, setPickupOriginsExpanded] = useState(false);
   const [originState, setOriginState] = useState('');
   const [originRegion, setOriginRegion] = useState('');
   // Delivery tab only: destination country/airport chips, same two-tier
