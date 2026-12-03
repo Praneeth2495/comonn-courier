@@ -132,7 +132,7 @@ async function importSuggestions(db) {
       countryCode,
       postcode: normalizePostcode(countryCode, p.postcode),
       suburb: p.suburb,
-      state: p.state,
+      state: normalizeIndiaState(countryCode, p.state),
       region: region ? region.trim() : null,
       airport: airport ? airport.trim() : null,
     });
