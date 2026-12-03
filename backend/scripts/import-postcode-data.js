@@ -56,6 +56,18 @@ function normalizePostcode(countryCode, postcode) {
   return postcode.padStart(len, '0');
 }
 
+// The source file uses "TS" for Telangana (the old vehicle-registration-
+// style code) — the app's own IN_STATES map (frontend/src/utils/
+// regionNames.js) already expects "TG" (the ISO 3166-2:IN code) as
+// Telangana's short form, so "TS" never gets expanded to "Telangana"
+// anywhere it's displayed/saved. Remap at import time so this stays fixed
+// across future re-imports of an updated source file.
+const IN_STATE_CODE_FIXES = { TS: 'TG' };
+function normalizeIndiaState(countryCode, state) {
+  if (countryCode !== 'IN' || !state) return state;
+  return IN_STATE_CODE_FIXES[state] || state;
+}
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // The proxied Railway connection has hung mid-import before — not an
