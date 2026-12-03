@@ -125,15 +125,21 @@ function BuildLoadSheet() {
   const activeCount = eligible.filter((o) => o.__dueBucket === 'active').length;
   const futureCount = eligible.filter((o) => o.__dueBucket === 'future').length;
   const visible = eligible.filter((o) => o.__dueBucket === bucket);
+  // A load sheet is for parcels already in hand, ready for the next leg —
+  // an order still waiting on pickup (any status before PICKED_UP) has
+  // nothing physical to load yet, so it stays visible (staff still needs to
+  // see it's coming) but can't be ticked.
+  const pickupEligibleIds = visible.filter((o) => o.status === 'PICKED_UP').map((o) => o.id);
+  const ineligibleCount = visible.length - pickupEligibleIds.length;
 
   function toggle(id) {
+    if (!pickupEligibleIds.includes(id)) return;
     setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   }
 
   function toggleSelectAll() {
-    const ids = visible.map((o) => o.id);
-    const allSelected = ids.length > 0 && ids.every((id) => selectedIds.includes(id));
-    setSelectedIds((prev) => (allSelected ? prev.filter((id) => !ids.includes(id)) : [...new Set([...prev, ...ids])]));
+    const allSelected = pickupEligibleIds.length > 0 && pickupEligibleIds.every((id) => selectedIds.includes(id));
+    setSelectedIds((prev) => (allSelected ? prev.filter((id) => !pickupEligibleIds.includes(id)) : [...new Set([...prev, ...pickupEligibleIds])]));
   }
 
   return (
