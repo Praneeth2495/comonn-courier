@@ -62,7 +62,7 @@ function normalizePostcode(countryCode, postcode) {
 // Telangana's short form, so "TS" never gets expanded to "Telangana"
 // anywhere it's displayed/saved. Remap at import time so this stays fixed
 // across future re-imports of an updated source file.
-const IN_STATE_CODE_FIXES = { TS: 'TG' };
+const IN_STATE_CODE_FIXES = { TS: 'TG', DH: 'DN' };
 function normalizeIndiaState(countryCode, state) {
   if (countryCode !== 'IN' || !state) return state;
   return IN_STATE_CODE_FIXES[state] || state;
