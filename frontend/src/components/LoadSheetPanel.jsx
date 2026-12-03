@@ -68,6 +68,12 @@ function BuildLoadSheet() {
   // STAFF account's own assigned pickup regions server-side).
   const [pickupStates, setPickupStates] = useState([]);
   const [pickupRegionsByState, setPickupRegionsByState] = useState({});
+  const [pickupOrderCountByState, setPickupOrderCountByState] = useState({});
+  const [pickupOrderCountByRegion, setPickupOrderCountByRegion] = useState({});
+  // Collapsed (the default) shows only states/hubs that actually have a
+  // pickup order right now, each labelled with its count — same reasoning
+  // as the Pickup orders tab's identical chip row (AdminDashboard.jsx).
+  const [pickupOriginsExpanded, setPickupOriginsExpanded] = useState(false);
   const [originState, setOriginState] = useState('');
   const [originRegion, setOriginRegion] = useState('');
 
