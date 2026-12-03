@@ -141,19 +141,22 @@ function BuildLoadSheet() {
       {pickupStates.length > 0 && (
         <div className="chip-filter-row">
           <div className={`chip-filter loc ${!originState ? 'active' : ''}`} onClick={() => selectOriginState('')}>All States</div>
-          {pickupStates.map((s) => (
+          {(pickupOriginsExpanded ? pickupStates : pickupStates.filter((s) => pickupOrderCountByState[s] > 0)).map((s) => (
             <div key={s} className={`chip-filter loc ${originState === s ? 'active' : ''}`} onClick={() => selectOriginState(s)}>
-              {s}
+              {pickupOriginsExpanded ? s : `${s}: ${pickupOrderCountByState[s]}`}
             </div>
           ))}
+          <button type="button" className="chip-filter loc" style={{ fontWeight: 700 }} onClick={() => setPickupOriginsExpanded((v) => !v)}>
+            {pickupOriginsExpanded ? '− Collapse' : '+ Expand all states'}
+          </button>
         </div>
       )}
       {originState && (pickupRegionsByState[originState] || []).length > 0 && (
         <div className="chip-filter-row">
           <div className={`chip-filter loc ${!originRegion ? 'active' : ''}`} onClick={() => setOriginRegion('')}>All Hubs</div>
-          {pickupRegionsByState[originState].map((r) => (
+          {(pickupOriginsExpanded ? pickupRegionsByState[originState] : pickupRegionsByState[originState].filter((r) => pickupOrderCountByRegion[originState]?.[r] > 0)).map((r) => (
             <div key={r} className={`chip-filter loc ${originRegion === r ? 'active' : ''}`} onClick={() => setOriginRegion(r)}>
-              {r}
+              {pickupOriginsExpanded ? r : `${r}: ${pickupOrderCountByRegion[originState]?.[r]}`}
             </div>
           ))}
         </div>
