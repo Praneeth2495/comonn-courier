@@ -259,4 +259,4 @@ async function downloadReplyAttachment(req, res, next) {
   }
 }
 
-module.exports = { listConversations, getConversation, sendReply, getUnreadCount, downloadReplyAttachment };
+module.exports = { listConversations, getConversation, sendReply, getUnreadCount, downloadReplyAttachment, setConversationLabel };
