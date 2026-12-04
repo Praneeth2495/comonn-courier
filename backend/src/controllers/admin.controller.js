@@ -940,13 +940,17 @@ async function listPickupOrigins(req, res, next) {
     // actually have orders right now, instead of all ~30+ India states the
     // postcode data covers. Reuses buildOrdersWhere (same status/visibility
     // rules the pages' own order fetch already applies) rather than
-    // re-deriving pickup-eligibility or STAFF scoping here.
+    // re-deriving pickup-eligibility or STAFF scoping here. loadSheetId: null
+    // mirrors both pages' own additional exclusion — once an order is on a
+    // load sheet it's handed off out of "needs collecting", regardless of
+    // status, so it must drop out of these counts too (otherwise the chips
+    // count orders the table itself no longer shows at all).
     const pickupWhere = await buildOrdersWhere({
       user: req.user,
       query: { status: PICKUP_ORDER_STATUSES.join(','), scope: 'pickup' },
     });
     const pickupOrders = await prisma.order.findMany({
-      where: pickupWhere,
+      where: { ...pickupWhere, loadSheetId: null },
       select: { senderAddress: { select: { state: true, postcode: true } } },
     });
     const orderCountByState = {};
