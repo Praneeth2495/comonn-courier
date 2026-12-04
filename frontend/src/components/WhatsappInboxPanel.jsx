@@ -45,12 +45,12 @@ export default function WhatsappInboxPanel() {
     }).finally(() => setLoadingThread(false));
   }
 
-  async function saveLabel(e) {
-    e.preventDefault();
+  async function saveLabel(label) {
     if (!selectedPhone) return;
     setSavingLabel(true);
     try {
-      const { data } = await client.patch(`/admin/whatsapp/conversations/${selectedPhone}/label`, { label: labelDraft });
+      const { data } = await client.patch(`/admin/whatsapp/conversations/${selectedPhone}/label`, { label });
+      setLabelDraft(data.label || '');
       setThread((prev) => (prev ? { ...prev, label: data.label } : prev));
       setConversations((prev) => prev?.map((c) => (c.phone === selectedPhone ? { ...c, label: data.label } : c)));
     } finally {
