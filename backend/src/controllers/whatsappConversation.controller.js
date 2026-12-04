@@ -37,10 +37,13 @@ function displayName(order, phone) {
 /**
  * GET /api/admin/whatsapp/conversations — one row per phone number that
  * has ever sent or received a freeform WhatsApp message, newest first.
- * There's no separate read-tracking field on WhatsappReply (would be
- * overkill for a single-admin-team inbox), so "needsReply" is just
- * "the most recent message in this thread is inbound" — good enough to
- * surface which conversations are waiting on a human.
+ * needsReply is "the newest message is inbound AND arrived after this
+ * conversation was last opened" (see WhatsappConversationMeta.readAt,
+ * stamped by getConversation below) — not just "newest message is inbound"
+ * as it used to be. That old definition got permanently stuck once the 24h
+ * reply window closed: a staff member could open and read a conversation,
+ * but with no real reply possible (see getSessionState) the newest message
+ * stayed inbound forever, so the dot never cleared even after being seen.
  */
 async function listConversations(req, res, next) {
   try {
@@ -48,6 +51,10 @@ async function listConversations(req, res, next) {
       by: ['phone'],
       _max: { createdAt: true },
     });
+
+    const metaByPhone = Object.fromEntries(
+      (await prisma.whatsappConversationMeta.findMany()).map((m) => [m.phone, m])
+    );
 
     const conversations = await Promise.all(
       latestPerPhone.map(async ({ phone, _max }) => {
@@ -58,10 +65,12 @@ async function listConversations(req, res, next) {
           },
         });
         if (!latest) return null;
+        const meta = metaByPhone[phone];
         return {
           phone,
           lastMessage: { body: latest.body, direction: latest.direction, createdAt: latest.createdAt },
-          needsReply: latest.direction === 'IN',
+          needsReply: latest.direction === 'IN' && (!meta?.readAt || meta.readAt < latest.createdAt),
+          label: meta?.label || null,
           order: latest.order ? { id: latest.order.id, orderNumber: latest.order.orderNumber } : null,
           customerName: displayName(latest.order, phone),
         };
