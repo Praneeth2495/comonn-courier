@@ -14,6 +14,12 @@ export default function WhatsappInboxPanel() {
   const [selectedPhone, setSelectedPhone] = useState('');
   const [thread, setThread] = useState(null);
   const [loadingThread, setLoadingThread] = useState(false);
+  // '' = all conversations, 'LABELLED' = any label set, or one specific
+  // label string — lets staff come back later and find whatever they
+  // flagged, instead of scrolling the whole inbox looking for it.
+  const [labelFilter, setLabelFilter] = useState('');
+  const [labelDraft, setLabelDraft] = useState('');
+  const [savingLabel, setSavingLabel] = useState(false);
 
   function loadConversations(silent) {
     client.get('/admin/whatsapp/conversations').then(({ data }) => setConversations(data.conversations)).catch(() => {
@@ -29,7 +35,27 @@ export default function WhatsappInboxPanel() {
   function loadThread(phone) {
     setSelectedPhone(phone);
     setLoadingThread(true);
-    client.get(`/admin/whatsapp/conversations/${phone}`).then(({ data }) => setThread(data)).finally(() => setLoadingThread(false));
+    client.get(`/admin/whatsapp/conversations/${phone}`).then(({ data }) => {
+      setThread(data);
+      setLabelDraft(data.label || '');
+      // Opening a conversation is what marks it read server-side (see
+      // getConversation) — the dot clears immediately in this list too,
+      // without waiting for the next poll.
+      setConversations((prev) => prev?.map((c) => (c.phone === phone ? { ...c, needsReply: false } : c)));
+    }).finally(() => setLoadingThread(false));
+  }
+
+  async function saveLabel(e) {
+    e.preventDefault();
+    if (!selectedPhone) return;
+    setSavingLabel(true);
+    try {
+      const { data } = await client.patch(`/admin/whatsapp/conversations/${selectedPhone}/label`, { label: labelDraft });
+      setThread((prev) => (prev ? { ...prev, label: data.label } : prev));
+      setConversations((prev) => prev?.map((c) => (c.phone === selectedPhone ? { ...c, label: data.label } : c)));
+    } finally {
+      setSavingLabel(false);
+    }
   }
 
   function onSent(reply) {
@@ -39,17 +65,36 @@ export default function WhatsappInboxPanel() {
 
   if (conversations === null) return <LoadingLogo />;
 
+  const existingLabels = [...new Set(conversations.map((c) => c.label).filter(Boolean))].sort();
+  const visibleConversations = conversations.filter((c) => {
+    if (!labelFilter) return true;
+    if (labelFilter === 'LABELLED') return Boolean(c.label);
+    return c.label === labelFilter;
+  });
+
   return (
     <div>
       <h1 className="h-lg" style={{ marginBottom: 4 }}>WhatsApp</h1>
       <p className="lead" style={{ marginBottom: 16 }}>Customer replies to order notifications, and your own replies back.</p>
 
+      {existingLabels.length > 0 && (
+        <div className="chip-filter-row" style={{ marginBottom: 14 }}>
+          <div className={`chip-filter loc ${!labelFilter ? 'active' : ''}`} onClick={() => setLabelFilter('')}>All</div>
+          <div className={`chip-filter loc ${labelFilter === 'LABELLED' ? 'active' : ''}`} onClick={() => setLabelFilter('LABELLED')}>Labelled</div>
+          {existingLabels.map((l) => (
+            <div key={l} className={`chip-filter loc ${labelFilter === l ? 'active' : ''}`} onClick={() => setLabelFilter(l)}>{l}</div>
+          ))}
+        </div>
+      )}
+
       <div className="wa-inbox-layout">
         <div className="wa-inbox-list card">
-          {conversations.length === 0 ? (
-            <p style={{ fontSize: 12.5, color: 'var(--slate-light)', padding: 16 }}>No conversations yet.</p>
+          {visibleConversations.length === 0 ? (
+            <p style={{ fontSize: 12.5, color: 'var(--slate-light)', padding: 16 }}>
+              {conversations.length === 0 ? 'No conversations yet.' : 'No conversations match this filter.'}
+            </p>
           ) : (
-            conversations.map((c) => (
+            visibleConversations.map((c) => (
               <button
                 key={c.phone}
                 className={`wa-inbox-row ${selectedPhone === c.phone ? 'active' : ''}`}
@@ -59,6 +104,7 @@ export default function WhatsappInboxPanel() {
                   <span className="wa-inbox-row-name">{c.customerName || c.phone}</span>
                   {c.needsReply && <span className="wa-inbox-dot" aria-label="Needs reply" />}
                 </div>
+                {c.label && <span className="pill pill-cobalt" style={{ marginBottom: 4 }}>{c.label}</span>}
                 <div className="wa-inbox-row-preview">{c.lastMessage.direction === 'OUT' ? 'You: ' : ''}{c.lastMessage.body}</div>
                 <div className="wa-inbox-row-time">{formatDateTime(c.lastMessage.createdAt)}</div>
               </button>
@@ -80,6 +126,23 @@ export default function WhatsappInboxPanel() {
                 </div>
                 {thread.order && <span className="pill pill-cobalt">Order {thread.order.orderNumber}</span>}
               </div>
+              <form onSubmit={saveLabel} style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}>
+                <input
+                  className="input"
+                  style={{ fontSize: 12.5, padding: '6px 10px', maxWidth: 220 }}
+                  placeholder="Add a label (e.g. Follow up)"
+                  value={labelDraft}
+                  onChange={(e) => setLabelDraft(e.target.value)}
+                />
+                <button type="submit" className="btn btn-outline btn-sm" disabled={savingLabel || labelDraft === (thread.label || '')}>
+                  {savingLabel ? 'Saving…' : 'Save'}
+                </button>
+                {thread.label && (
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => { setLabelDraft(''); saveLabel({ preventDefault() {} }); }}>
+                    Clear
+                  </button>
+                )}
+              </form>
               <WhatsappThread phone={thread.phone} orderId={thread.order?.id} messages={thread.messages} onSent={onSent} />
             </>
           )}
