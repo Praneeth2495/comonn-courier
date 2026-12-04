@@ -86,12 +86,12 @@ async function listConversations(req, res, next) {
 
 /**
  * GET /api/admin/whatsapp/unread-count — how many conversations currently
- * "need a reply" (same definition as listConversations' needsReply: the
- * most recent message in that thread is inbound). Deliberately its own
- * lightweight endpoint rather than reusing listConversations — this gets
- * polled continuously from the sidebar badge regardless of which admin
- * tab is open, so it skips the order/display-name lookups that endpoint
- * does for every conversation.
+ * "need a reply" (same fixed definition as listConversations' needsReply:
+ * newest message is inbound AND arrived after the conversation was last
+ * opened). Deliberately its own lightweight endpoint rather than reusing
+ * listConversations — this gets polled continuously from the sidebar badge
+ * regardless of which admin tab is open, so it skips the order/display-name
+ * lookups that endpoint does for every conversation.
  */
 async function getUnreadCount(req, res, next) {
   try {
@@ -99,12 +99,19 @@ async function getUnreadCount(req, res, next) {
       by: ['phone'],
       _max: { createdAt: true },
     });
-    const directions = await Promise.all(
+    const metaByPhone = Object.fromEntries(
+      (await prisma.whatsappConversationMeta.findMany({ select: { phone: true, readAt: true } })).map((m) => [m.phone, m])
+    );
+    const latestRows = await Promise.all(
       latestPerPhone.map(({ phone, _max }) =>
-        prisma.whatsappReply.findFirst({ where: { phone, createdAt: _max.createdAt }, select: { direction: true } })
+        prisma.whatsappReply.findFirst({ where: { phone, createdAt: _max.createdAt }, select: { phone: true, direction: true, createdAt: true } })
       )
     );
-    const count = directions.filter((d) => d?.direction === 'IN').length;
+    const count = latestRows.filter((r) => {
+      if (r?.direction !== 'IN') return false;
+      const readAt = metaByPhone[r.phone]?.readAt;
+      return !readAt || readAt < r.createdAt;
+    }).length;
     res.json({ count });
   } catch (err) {
     next(err);
