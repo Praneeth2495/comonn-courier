@@ -126,7 +126,7 @@ export default function WhatsappInboxPanel() {
                 </div>
                 {thread.order && <span className="pill pill-cobalt">Order {thread.order.orderNumber}</span>}
               </div>
-              <form onSubmit={saveLabel} style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}>
+              <form onSubmit={(e) => { e.preventDefault(); saveLabel(labelDraft); }} style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}>
                 <input
                   className="input"
                   style={{ fontSize: 12.5, padding: '6px 10px', maxWidth: 220 }}
@@ -138,7 +138,7 @@ export default function WhatsappInboxPanel() {
                   {savingLabel ? 'Saving…' : 'Save'}
                 </button>
                 {thread.label && (
-                  <button type="button" className="btn btn-outline btn-sm" onClick={() => { setLabelDraft(''); saveLabel({ preventDefault() {} }); }}>
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => saveLabel('')}>
                     Clear
                   </button>
                 )}
