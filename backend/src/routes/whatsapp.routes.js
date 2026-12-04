@@ -6,6 +6,7 @@ const {
   sendReply,
   getUnreadCount,
   downloadReplyAttachment,
+  setConversationLabel,
 } = require('../controllers/whatsappConversation.controller');
 
 // Registered ahead of the blanket requireAuth below, same reasoning as the
