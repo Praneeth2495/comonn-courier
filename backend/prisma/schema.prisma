@@ -1538,6 +1538,21 @@ model WhatsappReply {
   @@index([phone])
 }
 
+// Per-phone-number state that isn't a message itself — when a staff member
+// last opened this thread (so the inbox's "needs reply" dot can mean
+// "unread since the customer's last message" instead of the old, buggy
+// "newest message happens to be inbound" definition, which got permanently
+// stuck once the 24h reply window closed and a real reply became
+// impossible), plus an optional free-text label so staff can flag a
+// conversation to revisit later (e.g. "Follow up", "Escalated") and filter
+// the inbox down to just labelled ones.
+model WhatsappConversationMeta {
+  phone     String    @id
+  readAt    DateTime?
+  label     String?
+  updatedAt DateTime  @updatedAt
+}
+
 // A phone call handled by the AI customer-care voice agent (Exotel
 // AgentStream + Sarvam STT/TTS + Claude tool-calling — see
 // backend/src/services/voiceAgent.js). orderId is nullable for the same
