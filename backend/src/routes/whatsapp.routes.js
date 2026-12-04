@@ -22,5 +22,6 @@ router.get('/unread-count', getUnreadCount);
 router.get('/conversations', listConversations);
 router.get('/conversations/:phone', getConversation);
 router.post('/conversations/:phone/replies', sendReply);
+router.patch('/conversations/:phone/label', setConversationLabel);
 
 module.exports = router;
