@@ -126,7 +126,12 @@ function toReplyResponse(reply) {
   return { ...rest, hasAttachment: Boolean(attachmentData) };
 }
 
-/** GET /api/admin/whatsapp/conversations/:phone — full thread, oldest first. */
+/**
+ * GET /api/admin/whatsapp/conversations/:phone — full thread, oldest first.
+ * Opening a thread is what "reading" it means here, so this stamps
+ * readAt = now — that's what clears the inbox list's "needs reply" dot for
+ * this conversation (see listConversations' needsReply definition above).
+ */
 async function getConversation(req, res, next) {
   try {
     const { phone } = req.params;
@@ -142,13 +147,40 @@ async function getConversation(req, res, next) {
       include: { order: { select: { id: true, orderNumber: true, senderAddress: true, receiverAddress: true } } },
     });
     const session = await getSessionState(phone);
+    const meta = await prisma.whatsappConversationMeta.upsert({
+      where: { phone },
+      update: { readAt: new Date() },
+      create: { phone, readAt: new Date() },
+    });
     res.json({
       phone,
       messages,
       order: latestOrder?.order ? { id: latestOrder.order.id, orderNumber: latestOrder.order.orderNumber } : null,
       customerName: latestOrder?.order ? displayName(latestOrder.order, phone) : null,
+      label: meta.label || null,
       ...session,
     });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
+ * PATCH /api/admin/whatsapp/conversations/:phone/label — set or clear
+ * (label: null/'') a free-text label on a conversation, so staff can flag
+ * one to revisit (e.g. "Follow up") and filter the inbox list down to just
+ * labelled conversations.
+ */
+async function setConversationLabel(req, res, next) {
+  try {
+    const { phone } = req.params;
+    const label = req.body.label?.trim() || null;
+    const meta = await prisma.whatsappConversationMeta.upsert({
+      where: { phone },
+      update: { label },
+      create: { phone, label },
+    });
+    res.json({ phone, label: meta.label });
   } catch (err) {
     next(err);
   }
