@@ -139,6 +139,20 @@ export default function Services() {
         </div>
       </div>
 
+      <div className="section" style={{ background: '#fff' }}>
+        <div className="wrap" style={{ textAlign: 'center', marginBottom: 36 }}>
+          <h2 className="h-lg">How shipping works</h2>
+        </div>
+        <div className="wrap steps-row">
+          {HOW_IT_WORKS.map(([n, title, body], i) => (
+            <Fragment key={n}>
+              <div className="hiw-card"><div className="hiw-num">{n}</div><h4>{title}</h4><p>{body}</p></div>
+              {i < HOW_IT_WORKS.length - 1 && <div className="hiw-arrow"><ArrowIcon /></div>}
+            </Fragment>
+          ))}
+        </div>
+      </div>
+
       <div className="section">
         <div className="wrap why-row">
           {WHY_US.map((w) => (
@@ -149,6 +163,16 @@ export default function Services() {
             </div>
           ))}
         </div>
+      </div>
+
+      <div className="section" style={{ background: '#fff' }}>
+        <div className="wrap" style={{ textAlign: 'center', marginBottom: 32 }}>
+          <h2 className="h-lg">Frequently asked questions</h2>
+        </div>
+        <div className="wrap faq-list">
+          {SERVICES_FAQS.map(([q, a]) => <FaqItem key={q} question={q} answer={a} />)}
+        </div>
+        <FaqJsonLd faqs={SERVICES_FAQS} />
       </div>
 
       <div className={`modal-overlay ${showTalkModal ? 'open' : ''}`} onClick={() => setShowTalkModal(false)}>
