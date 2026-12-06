@@ -75,14 +75,55 @@ function ScrollToTop() {
   return null;
 }
 
+// index.html's <title>/description are static, so every route without an
+// entry here falls back to the homepage's copy — fine for authenticated
+// pages (dashboard/admin/driver), which robots.txt already disallows, but
+// public marketing pages need their own so search results don't show the
+// same title for /services, /about, /storage etc. as the homepage.
+const PAGE_META = {
+  '/': {
+    title: 'COMONN – International Courier from India | Get a Quote',
+    description: 'Send parcels from India worldwide. Instant quotes, door-to-door pickup and live tracking.',
+  },
+  '/quote': {
+    title: 'Get an Instant International Courier Quote | COMONN',
+    description: 'Compare courier rates for shipping from India to Australia, Canada, New Zealand, the UK and the USA, and book door-to-door pickup in minutes.',
+  },
+  '/services': {
+    title: 'Our Services | COMONN International Courier',
+    description: 'Express air freight and ocean cargo for international shipments from India — pick the speed and coverage that fits your parcel.',
+  },
+  '/about': {
+    title: 'About COMONN | Built for the Everyday International Shipper',
+    description: 'Comonn moves personal, commercial and project cargo out of India to Australia, Canada, New Zealand, the UK and the USA, backed by a price-beat guarantee and up to ₹1,50,000 in transit warranty.',
+  },
+  '/track': {
+    title: 'Track Your Shipment | COMONN',
+    description: 'Enter your order ID to get live status and delivery ETA for your COMONN international courier shipment.',
+  },
+  '/storage': {
+    title: 'Reserve a Storage Box | COMONN',
+    description: 'Get a physical address in India for your online orders — have sellers ship to your box, then send everything internationally when you’re ready.',
+  },
+  '/login': {
+    title: 'Login | COMONN',
+    description: 'Log in to your COMONN account to manage shipments, track orders and more.',
+  },
+  '/register': {
+    title: 'Create an Account | COMONN',
+    description: 'Create a free COMONN account to book international courier shipments and track orders.',
+  },
+};
+
 // This is a single-page app — every route is served from the same
-// index.html, which has no way to declare a per-route canonical URL on its
-// own. Without this, search engines have no explicit signal for which URL
-// is the "real" one for a given page's content, which can contribute to a
-// search engine showing a less relevant page (e.g. /storage) in place of
-// the homepage for a branded search. Always points at the www host, since
-// that's what comonn.in itself 308-redirects to and what sitemap.xml uses.
-function Canonical() {
+// index.html, which has no way to declare a per-route canonical URL,
+// <title>, or meta description on its own. Without the canonical bit,
+// search engines have no explicit signal for which URL is the "real" one
+// for a given page's content, which can contribute to a search engine
+// showing a less relevant page (e.g. /storage) in place of the homepage for
+// a branded search. Canonical always points at the www host, since that's
+// what comonn.in itself 308-redirects to and what sitemap.xml uses.
+function Seo() {
   const { pathname } = useLocation();
   useEffect(() => {
     let link = document.querySelector('link[rel="canonical"]');
@@ -92,6 +133,17 @@ function Canonical() {
       document.head.appendChild(link);
     }
     link.setAttribute('href', `https://www.comonn.in${pathname}`);
+
+    const meta = PAGE_META[pathname];
+    if (!meta) return; // unlisted routes (dashboard/admin/driver/etc.) keep index.html's defaults
+    document.title = meta.title;
+    let descTag = document.querySelector('meta[name="description"]');
+    if (!descTag) {
+      descTag = document.createElement('meta');
+      descTag.setAttribute('name', 'description');
+      document.head.appendChild(descTag);
+    }
+    descTag.setAttribute('content', meta.description);
   }, [pathname]);
   return null;
 }
