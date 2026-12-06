@@ -9,6 +9,7 @@ import FlagCountrySelect from '../components/FlagCountrySelect';
 import WorldOpsMap from '../components/WorldOpsMap';
 import BookingConfirmedToast from '../components/BookingConfirmedToast';
 import BackToTop from '../components/BackToTop';
+import { FaqItem, FaqJsonLd } from '../components/Faq';
 import { getPostcodeRule, sanitizePostcode, getDestinationFieldLabel, isReadyForSuggestions, getPostcodeMinLength, isPostcodeIncomplete } from '../utils/postcodeRules';
 import { formatPostcodeSuggestion } from '../utils/addressDisplay';
 import { STANDARD_DIVISOR, maxDimsHint, volumetricWeightNote } from '../utils/volumetricWeight';
