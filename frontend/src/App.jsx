@@ -165,7 +165,7 @@ export default function App() {
       <BookingProvider>
         <BrowserRouter>
           <ScrollToTop />
-          <Canonical />
+          <Seo />
           <CaptureReferral />
           <Analytics />
           <Routes>
