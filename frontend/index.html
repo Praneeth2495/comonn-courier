@@ -1,6 +1,48 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>COMONN – International Courier from India | Get a Quote</title>
+<meta name="description" content="Send parcels from India worldwide. Instant quotes, door-to-door pickup and live tracking.">
+<!-- Static default for the homepage/pre-hydration — App.jsx's Seo
+     component overwrites both this and the title to match whatever route is
+     actually loaded once React mounts. -->
+<link rel="canonical" href="https://www.comonn.in/">
+<link rel="icon" type="image/png" href="/favicon.png">
+<meta name="theme-color" content="#0E1B3D">
+<!-- iOS ignores the web app manifest for Add to Home Screen — these tags are
+     the only way to get a standalone (no browser chrome) launch, a proper
+     icon, and a matching status bar there. -->
+<link rel="apple-touch-icon" href="/pwa/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Comonn">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<!-- crossorigin is required here (not on the googleapis preconnect above) —
+     gstatic serves the actual font files over an anonymous CORS fetch, and
+     without this attribute the browser opens a second, separate connection
+     at font-request time instead of reusing this one. -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<!-- Organization markup for Google's knowledge panel / rich results — kept
+     static here (not per-route) since it describes the business, not a page. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "COMONN",
+  "url": "https://www.comonn.in/",
+  "logo": "https://www.comonn.in/favicon.png",
+  "description": "International courier service for parcels shipped from India to Australia, Canada, New Zealand, the UK and the USA.",
+  "areaServed": ["IN", "AU", "CA", "NZ", "GB", "US"],
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "telephone": "+91-9108038783",
+    "contactType": "customer service"
+  }
+}
+</script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-B270EGREFG"></script>
 <script>
@@ -17,25 +59,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
 })(window,document,'script','dataLayer','GTM-55DMRXWX');</script>
 <!-- End Google Tag Manager -->
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>COMONN – International Courier from India | Get a Quote</title>
-<meta name="description" content="Send parcels from India worldwide. Instant quotes, door-to-door pickup and live tracking.">
-<!-- Static default for the homepage/pre-hydration — App.jsx's Canonical
-     component overwrites this href to match whatever route is actually
-     loaded once React mounts. -->
-<link rel="canonical" href="https://www.comonn.in/">
-<link rel="icon" type="image/png" href="/favicon.png">
-<meta name="theme-color" content="#0E1B3D">
-<!-- iOS ignores the web app manifest for Add to Home Screen — these tags are
-     the only way to get a standalone (no browser chrome) launch, a proper
-     icon, and a matching status bar there. -->
-<link rel="apple-touch-icon" href="/pwa/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Comonn">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
