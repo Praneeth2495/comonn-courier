@@ -23,6 +23,32 @@ const WHY_US = [
   { icon: '🤝', bg: 'var(--warn-bg)', title: 'Dedicated team', sub: 'Experienced people, committed to you' },
 ];
 
+const HOW_IT_WORKS = [
+  ['1', 'Get an instant quote', 'Enter your origin, destination and parcel details to see live pricing across Express and Standard delivery.'],
+  ['2', 'Book your pickup', "Choose a pickup date — there's no drop-off counter, our courier collects from your address."],
+  ['3', 'We handle customs', 'Export documentation and customs clearance are managed end to end for your destination country.'],
+  ['4', 'Track to delivery', 'Follow live status from pickup through customs to final-mile delivery using your tracking number.'],
+];
+
+function ArrowIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M4 12h15M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+// Distinct from the homepage FAQ — these answer "which service fits my
+// shipment" questions grounded in the service/add-on cards above, not
+// general pricing or booking mechanics.
+const SERVICES_FAQS = [
+  ['What's the difference between Express and Standard delivery?', 'Express is premium, time-definite delivery in 3–5 business days with round-the-clock milestone management. Standard takes 6–9 business days at a lower cost, without cutting corners on handling and safety.'],
+  ['When should I choose Air Freight over Sea Freight?', "Air Freight suits high-priority shipments, including cold-chain cargo and heavy industrial freight, door-to-door. Sea Freight is built for large-scale cargo — FCL/LCL, temperature-sensitive shipments and Dangerous Goods — on a scheduled ocean network."],
+  ['Can Comonn ship event or project cargo?', "Yes — Project Cargo covers sports gear, concert infrastructure and live event equipment moved across borders, including ATA Carnets for temporary duty-free imports."],
+  ['What do the add-ons cost?', 'Transit warranty coverage of ₹1,50,000 is just ₹1,000. Professional wrapping & labelling and heavy-duty double-layer cartons are available at checkout for an additional fee based on your shipment.'],
+  ['Still not sure which service fits my shipment?', "Use the \"Talk to us\" button below with your shipment size and timeline, and our team will recommend the right option."],
+];
+
 export default function Services() {
   const addonsSectionRef = useRef(null);
   const [showTalkModal, setShowTalkModal] = useState(false);
