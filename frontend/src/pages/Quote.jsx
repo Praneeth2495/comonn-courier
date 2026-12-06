@@ -538,6 +538,10 @@ export default function Quote() {
 
   return (
     <div>
+      {/* No visual slot for a page heading in this card-based layout (see
+          "Instant Booking" h3 below) — this gives the page a real <h1> for
+          SEO/accessibility without changing how it looks. */}
+      <h1 className="sr-only">Get an International Courier Quote from India</h1>
       <div id="stepper-quote"><Stepper activeKey="quote" /></div>
       <div className="section" style={{ paddingTop: 20, maxWidth: 820, margin: '0 auto' }}>
         <SavedBookingsList savedBookings={savedBookings} onEdit={editSavedBooking} removeSavedBooking={removeSavedBooking} loading={loading} />
