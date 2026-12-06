@@ -671,6 +671,7 @@ export default function Home() {
         <div className="wrap faq-list">
           {FAQS.map(([q, a]) => <FaqItem key={q} question={q} answer={a} />)}
         </div>
+        <FaqJsonLd faqs={FAQS} />
       </div>
     </div>
   );
