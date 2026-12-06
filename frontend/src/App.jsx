@@ -95,7 +95,7 @@ const PAGE_META = {
   },
   '/about': {
     title: 'About COMONN | Built for the Everyday International Shipper',
-    description: 'Comonn moves personal, commercial and project cargo out of India to Australia, Canada, New Zealand, the UK and the USA, backed by a price-beat guarantee and up to ₹1,50,000 in transit warranty.',
+    description: 'Comonn moves personal, commercial and project cargo out of India to 19 countries across North America, Europe, the Middle East, Asia-Pacific and Africa, backed by a price-beat guarantee and up to ₹1,50,000 in transit warranty.',
   },
   '/track': {
     title: 'Track Your Shipment | COMONN',
