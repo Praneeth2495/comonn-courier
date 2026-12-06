@@ -120,7 +120,7 @@ export default function Storage() {
     <BackToTop targetRef={whySectionRef} />
     <div className="wrap section-narrow">
       <div style={{ textAlign: 'center', marginBottom: 8 }}>
-        <h2 className="h-lg">Reserve a storage box</h2>
+        <h1 className="h-lg">Reserve a storage box</h1>
         <p className="lead" style={{ marginTop: 8 }}>
           Get a physical address for your online orders. Have sellers ship to your box, then send everything internationally when you're ready.
         </p>
