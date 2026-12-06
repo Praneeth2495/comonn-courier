@@ -82,7 +82,7 @@ function ScrollToTop() {
 // same title for /services, /about, /storage etc. as the homepage.
 const PAGE_META = {
   '/': {
-    title: 'COMONN – International Courier from India | Get a Quote',
+    title: 'COMONN – International Courier from India | Instant Quote',
     description: 'Send parcels from India worldwide. Instant quotes, door-to-door pickup and live tracking.',
   },
   '/quote': {
