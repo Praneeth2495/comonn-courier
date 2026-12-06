@@ -87,7 +87,7 @@ const PAGE_META = {
   },
   '/quote': {
     title: 'Get an Instant International Courier Quote | COMONN',
-    description: 'Compare courier rates for shipping from India to Australia, Canada, New Zealand, the UK and the USA, and book door-to-door pickup in minutes.',
+    description: 'Compare courier rates for shipping from India to 19 countries across North America, Europe, the Middle East, Asia-Pacific and Africa, and book door-to-door pickup in minutes.',
   },
   '/services': {
     title: 'Our Services | COMONN International Courier',
