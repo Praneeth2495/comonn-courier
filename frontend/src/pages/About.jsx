@@ -26,7 +26,7 @@ const ABOUT_FAQS = [
   ['Who is Comonn built for?', "Anyone shipping out of India — from a one-off personal parcel or gift box to a growing export business sending commercial or project cargo on a regular schedule."],
   ['Which countries does Comonn ship to?', "19 destinations across North America, Europe, the Middle East, Asia-Pacific and Africa. Enter your destination on the Book page for an instant, country-specific quote."],
   ['What does the price-beat guarantee actually cover?', "If you find a genuinely cheaper like-for-like quote elsewhere, for the same route and service level, we'll beat it by 5% — just share the competing quote with our team before you book."],
-  ['How is my shipment protected in transit?', 'Every shipment includes free transit warranty by default, upgradeable to coverage of up to ₹1,50,000 for a small additional fee if you\'re shipping something valuable.'],
+  ['How is my shipment protected in transit?', "Every shipment includes ₹10,000 of transit warranty free, upgradeable to coverage of up to ₹1,50,000 for a small additional fee if you're shipping something valuable."],
   ['Can Comonn hold my online purchases before I ship them?', "Yes — Comonn Storage gives you a real address with your own box number. Have sellers ship there, then send everything internationally in one shipment once it's all arrived."],
 ];
 
