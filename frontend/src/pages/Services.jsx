@@ -139,7 +139,7 @@ export default function Services() {
         </div>
       </div>
 
-      <div className="section" style={{ background: '#fff' }}>
+      <div className="section">
         <div className="wrap" style={{ textAlign: 'center', marginBottom: 36 }}>
           <h2 className="h-lg">How shipping works</h2>
         </div>
@@ -153,7 +153,7 @@ export default function Services() {
         </div>
       </div>
 
-      <div className="section">
+      <div className="section" style={{ background: '#fff' }}>
         <div className="wrap why-row">
           {WHY_US.map((w) => (
             <div className="why-card" key={w.title}>
@@ -165,7 +165,7 @@ export default function Services() {
         </div>
       </div>
 
-      <div className="section" style={{ background: '#fff' }}>
+      <div className="section">
         <div className="wrap" style={{ textAlign: 'center', marginBottom: 32 }}>
           <h2 className="h-lg">Frequently asked questions</h2>
         </div>
