@@ -42,7 +42,7 @@ function ArrowIcon() {
 // shipment" questions grounded in the service/add-on cards above, not
 // general pricing or booking mechanics.
 const SERVICES_FAQS = [
-  ['What's the difference between Express and Standard delivery?', 'Express is premium, time-definite delivery in 3–5 business days with round-the-clock milestone management. Standard takes 6–9 business days at a lower cost, without cutting corners on handling and safety.'],
+  ["What's the difference between Express and Standard delivery?", 'Express is premium, time-definite delivery in 3–5 business days with round-the-clock milestone management. Standard takes 6–9 business days at a lower cost, without cutting corners on handling and safety.'],
   ['When should I choose Air Freight over Sea Freight?', "Air Freight suits high-priority shipments, including cold-chain cargo and heavy industrial freight, door-to-door. Sea Freight is built for large-scale cargo — FCL/LCL, temperature-sensitive shipments and Dangerous Goods — on a scheduled ocean network."],
   ['Can Comonn ship event or project cargo?', "Yes — Project Cargo covers sports gear, concert infrastructure and live event equipment moved across borders, including ATA Carnets for temporary duty-free imports."],
   ['What do the add-ons cost?', 'Transit warranty coverage of ₹1,50,000 is just ₹1,000. Professional wrapping & labelling and heavy-duty double-layer cartons are available at checkout for an additional fee based on your shipment.'],
