@@ -1,11 +1,33 @@
 import { useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import BackToTop from '../components/BackToTop';
+import { FaqItem, FaqJsonLd } from '../components/Faq';
 
 const VALUES = [
   { icon: '🎯', bg: '#EAF0FF', title: 'Reliability first', body: 'We commit to delivery windows and hold ourselves to them.' },
   { icon: '🔍', bg: 'var(--success-bg)', title: 'Full transparency', body: 'Clear pricing, live tracking, no hidden customs surprises.' },
   { icon: '🤝', bg: 'var(--warn-bg)', title: 'People-powered', body: 'A dedicated team handling your cargo at every milestone.' },
+];
+
+// What we actually do for every shipment, regardless of destination or
+// service level — mirrors the real product surface (Track/Storage pages,
+// the booking flow's pickup step) rather than generic marketing claims.
+const WHAT_WE_HANDLE = [
+  { icon: '🚪', bg: '#EAF0FF', title: 'Doorstep pickup', body: "No drop-off counters — our courier collects your package from your address on your scheduled date." },
+  { icon: '📋', bg: 'var(--success-bg)', title: 'Customs & paperwork', body: 'Export documentation and customs clearance handled end to end, so you never have to decode another country\'s forms.' },
+  { icon: '📡', bg: 'var(--warn-bg)', title: 'Real-time tracking', body: 'A tracking number from the moment you book, with live status through pickup, customs and final delivery.' },
+  { icon: '📦', bg: '#F3EBFF', title: 'Storage before you ship', body: "Rent a Comonn Storage box and have online sellers deliver straight there, then book one international shipment once everything's arrived." },
+];
+
+// Distinct from the transactional FAQ on the homepage (how pricing/booking
+// works) — these answer the "should I trust this company" questions someone
+// reads an About page to settle.
+const ABOUT_FAQS = [
+  ['Who is Comonn built for?', "Anyone shipping out of India — from a one-off personal parcel or gift box to a growing export business sending commercial or project cargo on a regular schedule."],
+  ['Which countries does Comonn ship to?', "19 destinations across North America, Europe, the Middle East, Asia-Pacific and Africa. Enter your destination on the Book page for an instant, country-specific quote."],
+  ['What does the price-beat guarantee actually cover?', "If you find a genuinely cheaper like-for-like quote elsewhere, for the same route and service level, we'll beat it by 5% — just share the competing quote with our team before you book."],
+  ['How is my shipment protected in transit?', 'Every shipment includes free transit warranty by default, upgradeable to coverage of up to ₹1,50,000 for a small additional fee if you\'re shipping something valuable.'],
+  ['Can Comonn hold my online purchases before I ship them?', "Yes — Comonn Storage gives you a real address with your own box number. Have sellers ship there, then send everything internationally in one shipment once it's all arrived."],
 ];
 
 export default function About() {
