@@ -125,7 +125,8 @@ model User {
   scanLocations            ScanLocation[]
   createdMerchants         Merchant[]
   merchantInvoiceComments  MerchantInvoiceComment[]
-  partyInvoicesCreated     PartyInvoice[]
+  partyInvoicesCreated     PartyInvoice[]            @relation("PartyInvoiceCreatedBy")
+  partyInvoicesStaff       PartyInvoice[]            @relation("PartyInvoiceStaff")
   partyInvoiceComments     PartyInvoiceComment[]
   customsClientsCreated    CustomsClient[]
   subContractorsCreated    SubContractor[]
