@@ -1386,27 +1386,17 @@ function OrdersPanel() {
     setEditingId(id);
     try {
       const { data } = await client.get(`/orders/${id}`);
-      const order = data.order;
-      let destinationCountryName;
-      if (order.pricingPending) {
-        try {
-          const { data: cd } = await client.get('/quote/countries');
-          destinationCountryName = cd.countries.find((c) => c.countryCode === order.receiverAddress.countryCode)?.countryName;
-        } catch {
-          // fall back to the raw country code if the lookup fails
-        }
-      }
-      setBooking({
-        quoteInput: toQuoteInput(order, destinationCountryName),
-        selectedQuote: toSelectedQuote(order),
-        order,
-      });
-      navigate('/quote');
+      setEditOrderData(data.order);
     } catch (err) {
       alert(err.response?.data?.error || 'Could not load this order for editing.');
     } finally {
       setEditingId(null);
     }
+  }
+
+  function onOrderSaved() {
+    setEditOrderData(null);
+    load();
   }
 
   // For every tab except pickup, the server already returns exactly one
