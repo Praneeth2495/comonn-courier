@@ -1633,6 +1633,7 @@ function OrdersPanel() {
 
       {detailOrder && <OrderDetailModal order={detailOrder} onClose={() => setDetailOrder(null)} />}
       {commentOrder && <OrderCommentsModal order={commentOrder} onClose={() => setCommentOrder(null)} />}
+      {editOrderData && <EditOrderModal order={editOrderData} onClose={() => setEditOrderData(null)} onSaved={onOrderSaved} />}
       </>}
     </div>
   );
