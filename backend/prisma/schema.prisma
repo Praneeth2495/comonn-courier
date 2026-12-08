@@ -464,6 +464,15 @@ model PartyInvoice {
   costRate         Decimal?              @db.Decimal(10, 4)
   manifestId       String?
   manifest         Manifest?             @relation(fields: [manifestId], references: [id])
+  // Which staff member a PAYABLE invoice concerns (e.g. whose expense or
+  // reimbursement this is) — distinct from createdById below, which is
+  // whoever in Accounts actually entered the record. Required on create
+  // for PAYABLE (enforced in the controller, not here, since RECEIVABLE
+  // invoices have no such concept). Salary rows already captured this via
+  // SalaryPaymentModal's own employeeUserId; this generalizes it to every
+  // Payable invoice, not just salary ones.
+  staffId          String?
+  staff            User?                 @relation("PartyInvoiceStaff", fields: [staffId], references: [id])
   // Direct branch tag for PAYABLE entries that have no manifest/orders to
   // derive a branch from (salary being the main case — see the Payable
   // tab's Salary quick-add) — manifest-linked costs never set this, since
