@@ -63,6 +63,11 @@ export default function WhatsappInboxPanel() {
     loadConversations(true);
   }
 
+  function closeThread() {
+    setSelectedPhone('');
+    setThread(null);
+  }
+
   if (conversations === null) return <LoadingLogo />;
 
   const existingLabels = [...new Set(conversations.map((c) => c.label).filter(Boolean))].sort();
