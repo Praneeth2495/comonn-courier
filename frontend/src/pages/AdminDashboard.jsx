@@ -1171,9 +1171,6 @@ function OrdersPanel() {
     setDueBucket((prev) => (prev === bucket ? '' : bucket));
     setPage(1);
   }
-  const navigate = useNavigate();
-  const { setBooking } = useBooking();
-
   useEffect(() => {
     if (tab === 'pickup' && drivers.length === 0) {
       client.get('/admin/drivers').then(({ data }) => setDrivers(data.drivers)).catch(() => {});
