@@ -116,6 +116,7 @@ async function createInvoice(req, res, next) {
           paidAt: statusValue === 'PAID' ? createdAt : null,
           category: categoryValue,
           manifestId: manifestIdValue,
+          staffId: direction === 'PAYABLE' ? staffId : null,
           recurrence: recurrenceValue,
           nextRecurrenceAt: recurrenceValue !== 'NONE' ? advance(createdAt, recurrenceValue) : null,
           attachmentName: req.file?.originalname || null,
