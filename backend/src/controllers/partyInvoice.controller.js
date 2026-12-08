@@ -139,7 +139,7 @@ async function createInvoice(req, res, next) {
 /** GET /api/admin/party-invoices/:id */
 async function getInvoice(req, res, next) {
   try {
-    const invoice = await prisma.partyInvoice.findUnique({ where: { id: req.params.id } });
+    const invoice = await prisma.partyInvoice.findUnique({ where: { id: req.params.id }, include: { hub: { select: { name: true } }, staff: { select: { fullName: true } } } });
     if (!invoice) return res.status(404).json({ error: 'Invoice not found' });
     res.json({ invoice: toInvoiceResponse(invoice) });
   } catch (err) {
