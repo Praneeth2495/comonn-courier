@@ -1154,6 +1154,7 @@ function OrdersPanel() {
   const [loading, setLoading] = useState(true);
   const [detailOrder, setDetailOrder] = useState(null);
   const [commentOrder, setCommentOrder] = useState(null);
+  const [editOrderData, setEditOrderData] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [selectedIds, setSelectedIds] = useState([]);
   const [drivers, setDrivers] = useState([]);
