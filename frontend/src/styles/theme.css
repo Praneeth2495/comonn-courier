@@ -317,7 +317,7 @@ table.data-table tr:hover td{background:#FAFAF7;}
    changed. Own background (not transparent) so scrolled cells don't show
    through; z-index + right border keep it visually separate from them. */
 table.data-table .sticky-col{position:sticky;left:0;z-index:2;background:#fff;border-right:1px solid var(--line-2);}
-table.data-table th.sticky-col{background:var(--paper);z-index:3;}
+table.data-table th.sticky-col{background:var(--line);z-index:3;}
 table.data-table tr:hover td.sticky-col{background:#FAFAF7;}
 
 .empty-state{text-align:center;padding:48px 20px;color:var(--slate);}
