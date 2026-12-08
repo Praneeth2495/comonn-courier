@@ -61,13 +61,19 @@ async function createInvoice(req, res, next) {
   upload(req, res, async (uploadErr) => {
     if (uploadErr) return res.status(400).json({ error: uploadErr.message });
     try {
-      const { direction, partyName, businessName, description, amount, gstPercent, dueDate, email, phone, recurrence, status, category, manifestId } = req.body;
+      const { direction, staffId, partyName, businessName, description, amount, gstPercent, dueDate, email, phone, recurrence, status, category, manifestId } = req.body;
 
       if (!['RECEIVABLE', 'PAYABLE'].includes(direction)) {
         return res.status(400).json({ error: 'direction must be RECEIVABLE or PAYABLE' });
       }
       if (!partyName?.trim() || !description?.trim() || !amount || !dueDate) {
         return res.status(400).json({ error: 'partyName, description, amount and dueDate are required' });
+      }
+      // Which staff member this bill concerns — mandatory for PAYABLE only
+      // (RECEIVABLE invoices are billed to an outside customer, no staff
+      // concept applies there).
+      if (direction === 'PAYABLE' && !staffId) {
+        return res.status(400).json({ error: 'staffId is required for a payable invoice' });
       }
       // Category/manifest linking is a PAYABLE-only concept (see
       // PartyInvoiceCategory) — silently ignored on a RECEIVABLE rather
