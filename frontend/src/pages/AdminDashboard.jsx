@@ -1394,9 +1394,9 @@ function OrdersPanel() {
     }
   }
 
-  function onOrderSaved() {
+  function onOrderSaved(updatedOrder) {
     setEditOrderData(null);
-    load();
+    setOrders((prev) => prev.map((o) => (o.id === updatedOrder.id ? updatedOrder : o)));
   }
 
   // For every tab except pickup, the server already returns exactly one
