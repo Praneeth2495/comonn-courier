@@ -177,6 +177,9 @@ function ManifestAutosuggest({ value, onChange }) {
 }
 
 function CreateInvoiceModal({ direction, onClose, onCreated }) {
+  const [staff, setStaff] = useState([]);
+  const [loadingStaff, setLoadingStaff] = useState(direction === 'PAYABLE');
+  const [staffId, setStaffId] = useState('');
   const [partyName, setPartyName] = useState('');
   const [businessName, setBusinessName] = useState('');
   const [description, setDescription] = useState('');
