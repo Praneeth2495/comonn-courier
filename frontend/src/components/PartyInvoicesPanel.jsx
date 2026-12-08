@@ -198,6 +198,13 @@ function CreateInvoiceModal({ direction, onClose, onCreated }) {
   const [showValidation, setShowValidation] = useState(false);
   const formRef = useRef(null);
 
+  // Only a PAYABLE invoice has a staff concept (which staff member this
+  // bill concerns) — a RECEIVABLE is billed to an outside customer.
+  useEffect(() => {
+    if (direction !== 'PAYABLE') return;
+    client.get('/admin/party-invoices/staff').then(({ data }) => setStaff(data.staff)).finally(() => setLoadingStaff(false));
+  }, [direction]);
+
   async function submit(e) {
     e.preventDefault();
     if (!formRef.current.checkValidity()) {
@@ -212,6 +219,7 @@ function CreateInvoiceModal({ direction, onClose, onCreated }) {
     try {
       const formData = new FormData();
       formData.append('direction', direction);
+      if (direction === 'PAYABLE') formData.append('staffId', staffId);
       formData.append('partyName', partyName);
       if (businessName) formData.append('businessName', businessName);
       formData.append('description', description);
