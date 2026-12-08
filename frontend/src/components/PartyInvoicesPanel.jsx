@@ -251,6 +251,15 @@ function CreateInvoiceModal({ direction, onClose, onCreated }) {
           <button onClick={onClose} style={{ background: 'var(--paper)', border: 'none', width: 36, height: 36, borderRadius: '50%', fontSize: 13, color: 'var(--slate)', cursor: 'pointer', flex: 'none' }}>✕</button>
         </div>
         <form ref={formRef} noValidate onSubmit={submit} className={`form-stack ${showValidation ? 'validate-shown' : ''}`}>
+          {direction === 'PAYABLE' && (
+            <div className="field">
+              <label>Staff <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
+              <select className="select" required disabled={loadingStaff} value={staffId} onChange={(e) => setStaffId(e.target.value)}>
+                <option value="">{loadingStaff ? 'Loading…' : 'Select…'}</option>
+                {staff.map((s) => <option key={s.id} value={s.id}>{s.fullName} · {s.role}</option>)}
+              </select>
+            </div>
+          )}
           <div className="field">
             <label>Name <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
             <input className="input" required value={partyName} onChange={(e) => setPartyName(e.target.value)} />
