@@ -22,14 +22,16 @@ function addressFromOrder(addr) {
 }
 
 // Full re-booking-style edit (sender/receiver addresses, items, declared
-// value, contents) in a single popup on the same page, submitted straight
-// to the same PATCH /orders/:id/details the customer-facing Quote→Details
-// flow itself calls on save — rather than sending staff through that
-// multi-step flow (which assumes a full-page booking session, not an
-// in-place admin edit) just to correct a few fields. serviceCode is
-// deliberately not editable here — changing the service tier re-prices the
-// whole order, which is a bigger decision than this quick-edit popup is
-// meant for; cancel and re-book for that instead.
+// value, contents, and service/price) in a single popup on the same page,
+// submitted straight to the same PATCH /orders/:id/details the
+// customer-facing Quote→Details flow itself calls on save — rather than
+// sending staff through that multi-step flow (which assumes a full-page
+// booking session, not an in-place admin edit) just to correct a few
+// fields. Service/price isn't recalculated automatically on every edit
+// (that would mean a network round-trip per keystroke) — staff click
+// "Recalculate price" once they're happy with the address/item changes,
+// same deliberate-step shape as the booking flow's own "Choose a service"
+// list (same .rate-card markup, reused as-is).
 export default function EditOrderModal({ order, onClose, onSaved }) {
   const [sender, setSender] = useState(() => addressFromOrder(order.senderAddress));
   const [receiver, setReceiver] = useState(() => addressFromOrder(order.receiverAddress));
@@ -45,6 +47,21 @@ export default function EditOrderModal({ order, onClose, onSaved }) {
   );
   const [declaredValue, setDeclaredValue] = useState(order.declaredValue != null ? String(order.declaredValue) : '0');
   const [contentsDescription, setContentsDescription] = useState(order.contentsDescription || '');
+  // Seeded with the order's own current service/price so "save without
+  // recalculating" still submits a valid serviceCode unchanged — only
+  // overwritten once staff explicitly fetch fresh quotes below.
+  const [quotes, setQuotes] = useState(null);
+  const [selectedQuote, setSelectedQuote] = useState(
+    order.pricingPending
+      ? null
+      : {
+          service: { code: order.service?.code, name: order.service?.name, transitDays: order.service ? `${order.service.transitDaysMin}-${order.service.transitDaysMax}` : '' },
+          pricing: { unitPrice: 0, grandTotal: Number(order.grandTotal) || 0 },
+          weight: { chargeableWeightKg: Number(order.chargeableWeightKg) || 0 },
+        }
+  );
+  const [quotesLoading, setQuotesLoading] = useState(false);
+  const [quotesError, setQuotesError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [showValidation, setShowValidation] = useState(false);
