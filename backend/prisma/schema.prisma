@@ -502,7 +502,7 @@ model PartyInvoice {
   // Invoice/Label.
   pdfFileUrl       String?
   createdById      String
-  createdBy        User                  @relation(fields: [createdById], references: [id])
+  createdBy        User                  @relation("PartyInvoiceCreatedBy", fields: [createdById], references: [id])
   comments         PartyInvoiceComment[]
   createdAt        DateTime              @default(now())
   updatedAt        DateTime              @updatedAt
