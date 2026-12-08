@@ -92,66 +92,69 @@ export default function WhatsappInboxPanel() {
         </div>
       )}
 
-      <div className="wa-inbox-layout">
-        <div className="wa-inbox-list card">
-          {visibleConversations.length === 0 ? (
-            <p style={{ fontSize: 12.5, color: 'var(--slate-light)', padding: 16 }}>
-              {conversations.length === 0 ? 'No conversations yet.' : 'No conversations match this filter.'}
-            </p>
-          ) : (
-            visibleConversations.map((c) => (
-              <button
-                key={c.phone}
-                className={`wa-inbox-row ${selectedPhone === c.phone ? 'active' : ''}`}
-                onClick={() => loadThread(c.phone)}
-              >
-                <div className="wa-inbox-row-top">
-                  <span className="wa-inbox-row-name">{c.customerName || c.phone}</span>
-                  {c.needsReply && <span className="wa-inbox-dot" aria-label="Needs reply" />}
-                </div>
-                {c.label && <span className="pill pill-cobalt" style={{ marginBottom: 4 }}>{c.label}</span>}
-                <div className="wa-inbox-row-preview">{c.lastMessage.direction === 'OUT' ? 'You: ' : ''}{c.lastMessage.body}</div>
-                <div className="wa-inbox-row-time">{formatDateTime(c.lastMessage.createdAt)}</div>
-              </button>
-            ))
-          )}
-        </div>
-
-        <div className="wa-inbox-thread card">
-          {!selectedPhone ? (
-            <p style={{ fontSize: 13, color: 'var(--slate-light)' }}>Select a conversation to view and reply.</p>
-          ) : loadingThread || !thread ? (
-            <LoadingLogo size={36} />
-          ) : (
-            <>
-              <div className="wa-inbox-thread-head">
-                <div>
-                  <h3 style={{ fontSize: 15 }}>{thread.customerName || thread.phone}</h3>
-                  <span style={{ fontSize: 11.5, color: 'var(--slate-light)' }}>{thread.phone}</span>
-                </div>
-                {thread.order && <span className="pill pill-cobalt">Order {thread.order.orderNumber}</span>}
+      <div className="wa-inbox-list card">
+        {visibleConversations.length === 0 ? (
+          <p style={{ fontSize: 12.5, color: 'var(--slate-light)', padding: 16 }}>
+            {conversations.length === 0 ? 'No conversations yet.' : 'No conversations match this filter.'}
+          </p>
+        ) : (
+          visibleConversations.map((c) => (
+            <button
+              key={c.phone}
+              className={`wa-inbox-row ${selectedPhone === c.phone ? 'active' : ''}`}
+              onClick={() => loadThread(c.phone)}
+            >
+              <div className="wa-inbox-row-top">
+                <span className="wa-inbox-row-name">{c.customerName || c.phone}</span>
+                {c.needsReply && <span className="wa-inbox-dot" aria-label="Needs reply" />}
               </div>
-              <form onSubmit={(e) => { e.preventDefault(); saveLabel(labelDraft); }} style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}>
-                <input
-                  className="input"
-                  style={{ fontSize: 12.5, padding: '6px 10px', maxWidth: 220 }}
-                  placeholder="Add a label (e.g. Follow up)"
-                  value={labelDraft}
-                  onChange={(e) => setLabelDraft(e.target.value)}
-                />
-                <button type="submit" className="btn btn-outline btn-sm" disabled={savingLabel || labelDraft === (thread.label || '')}>
-                  {savingLabel ? 'Saving…' : 'Save'}
-                </button>
-                {thread.label && (
-                  <button type="button" className="btn btn-outline btn-sm" onClick={() => saveLabel('')}>
-                    Clear
+              {c.label && <span className="pill pill-cobalt" style={{ marginBottom: 4 }}>{c.label}</span>}
+              <div className="wa-inbox-row-preview">{c.lastMessage.direction === 'OUT' ? 'You: ' : ''}{c.lastMessage.body}</div>
+              <div className="wa-inbox-row-time">{formatDateTime(c.lastMessage.createdAt)}</div>
+            </button>
+          ))
+        )}
+      </div>
+
+      <div className={`modal-overlay ${selectedPhone ? 'open' : ''}`} onClick={closeThread}>
+        {selectedPhone && (
+          <div className="modal-box" style={{ maxWidth: 640 }} onClick={(e) => e.stopPropagation()}>
+            {loadingThread || !thread ? (
+              <LoadingLogo size={36} />
+            ) : (
+              <>
+                <div className="wa-inbox-thread-head">
+                  <div>
+                    <h3 style={{ fontSize: 15 }}>{thread.customerName || thread.phone}</h3>
+                    <span style={{ fontSize: 11.5, color: 'var(--slate-light)' }}>{thread.phone}</span>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    {thread.order && <span className="pill pill-cobalt">Order {thread.order.orderNumber}</span>}
+                    <button onClick={closeThread} style={{ background: 'var(--paper)', border: 'none', width: 36, height: 36, borderRadius: '50%', fontSize: 13, color: 'var(--slate)', cursor: 'pointer', flex: 'none' }}>✕</button>
+                  </div>
+                </div>
+                <form onSubmit={(e) => { e.preventDefault(); saveLabel(labelDraft); }} style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}>
+                  <input
+                    className="input"
+                    style={{ fontSize: 12.5, padding: '6px 10px', maxWidth: 220 }}
+                    placeholder="Add a label (e.g. Follow up)"
+                    value={labelDraft}
+                    onChange={(e) => setLabelDraft(e.target.value)}
+                  />
+                  <button type="submit" className="btn btn-outline btn-sm" disabled={savingLabel || labelDraft === (thread.label || '')}>
+                    {savingLabel ? 'Saving…' : 'Save'}
                   </button>
-                )}
-              </form>
-              <WhatsappThread phone={thread.phone} orderId={thread.order?.id} messages={thread.messages} onSent={onSent} />
-            </>
-          )}
-        </div>
+                  {thread.label && (
+                    <button type="button" className="btn btn-outline btn-sm" onClick={() => saveLabel('')}>
+                      Clear
+                    </button>
+                  )}
+                </form>
+                <WhatsappThread phone={thread.phone} orderId={thread.order?.id} messages={thread.messages} onSent={onSent} />
+              </>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
