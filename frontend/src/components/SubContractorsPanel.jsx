@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import client from '../api/client';
 import LoadingLogo from './LoadingLogo';
 import { COUNTRY_NAMES, getCountryName } from '../utils/countryNames';
+import { IN_STATES } from '../utils/regionNames';
 import { useDebouncedValue } from '../utils/useDebouncedValue';
+
+const IN_STATE_NAMES = Object.values(IN_STATES).sort();
 
 export default function SubContractorsPanel() {
   const [subContractors, setSubContractors] = useState([]);
@@ -10,6 +13,8 @@ export default function SubContractorsPanel() {
   const [q, setQ] = useState('');
   const debouncedQ = useDebouncedValue(q);
   const [showCreate, setShowCreate] = useState(false);
+  const [showShare, setShowShare] = useState(false);
+  const [detail, setDetail] = useState(null); // { id, mode: 'view' | 'edit' }
 
   function load() {
     setLoading(true);
@@ -28,7 +33,10 @@ export default function SubContractorsPanel() {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 10 }}>
         <h1 className="h-lg">Sub Contractor</h1>
-        <button className="btn btn-primary" onClick={() => setShowCreate(true)}>+ Add sub contractor</button>
+        <div style={{ display: 'flex', gap: 10 }}>
+          <button className="btn btn-outline" onClick={() => setShowShare(true)}>Share link</button>
+          <button className="btn btn-primary" onClick={() => setShowCreate(true)}>+ Add sub contractor</button>
+        </div>
       </div>
 
       <div className="dash-toolbar">
@@ -39,8 +47,8 @@ export default function SubContractorsPanel() {
 
       {loading ? <LoadingLogo /> : (
         <div className="table-wrap">
-          <table className="data-table" style={{ minWidth: 720 }}>
-            <thead><tr><th>Name</th><th>Business</th><th>Mobile 1</th><th>City/Town</th><th>State</th><th>Country</th></tr></thead>
+          <table className="data-table" style={{ minWidth: 820 }}>
+            <thead><tr><th>Name</th><th>Business</th><th>Mobile 1</th><th>City/Town</th><th>State</th><th>Country</th><th>Status</th><th></th></tr></thead>
             <tbody>
               {subContractors.map((s) => (
                 <tr key={s.id}>
@@ -50,10 +58,15 @@ export default function SubContractorsPanel() {
                   <td>{s.cityTown}</td>
                   <td>{s.state}</td>
                   <td>{getCountryName(s.countryCode)}</td>
+                  <td><span className={`pill ${s.approved ? 'pill-success' : 'pill-warn'}`}>{s.approved ? 'Approved' : 'Not approved'}</span></td>
+                  <td style={{ display: 'flex', gap: 6 }}>
+                    <button className="btn btn-outline btn-sm" onClick={() => setDetail({ id: s.id, mode: 'view' })}>View</button>
+                    <button className="btn btn-outline btn-sm" onClick={() => setDetail({ id: s.id, mode: 'edit' })}>Edit</button>
+                  </td>
                 </tr>
               ))}
               {subContractors.length === 0 && (
-                <tr><td colSpan={6} style={{ textAlign: 'center', color: 'var(--slate-light)', padding: '24px 0' }}>No sub contractors yet.</td></tr>
+                <tr><td colSpan={8} style={{ textAlign: 'center', color: 'var(--slate-light)', padding: '24px 0' }}>No sub contractors yet.</td></tr>
               )}
             </tbody>
           </table>
@@ -66,6 +79,68 @@ export default function SubContractorsPanel() {
           onCreated={() => { setShowCreate(false); load(); }}
         />
       )}
+
+      {showShare && <ShareLinkModal onClose={() => setShowShare(false)} />}
+
+      {detail && (
+        <SubContractorDetailModal
+          id={detail.id}
+          mode={detail.mode}
+          onClose={() => setDetail(null)}
+          onChanged={() => { setDetail(null); load(); }}
+        />
+      )}
+    </div>
+  );
+}
+
+function ShareLinkModal({ onClose }) {
+  const [email, setEmail] = useState('');
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState('');
+
+  async function send(e) {
+    e.preventDefault();
+    setSending(true);
+    setError('');
+    try {
+      await client.post('/admin/sub-contractors/invite', { email });
+      setSent(true);
+    } catch (err) {
+      setError(err.response?.data?.error || 'Could not send this link.');
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <div className="modal-overlay open" onClick={onClose}>
+      <div className="modal-box" style={{ maxWidth: 420 }} onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 }}>
+          <h3>Share sub-contractor form</h3>
+          <button onClick={onClose} style={{ background: 'var(--paper)', border: 'none', width: 36, height: 36, borderRadius: '50%', fontSize: 13, color: 'var(--slate)', cursor: 'pointer', flex: 'none' }}>✕</button>
+        </div>
+        {sent ? (
+          <>
+            <p style={{ fontSize: 13.5, color: 'var(--slate)', marginBottom: 20 }}>✓ Sent — they'll get a one-time link to fill in their own details. It'll show up here, pending your approval, once submitted.</p>
+            <button className="btn btn-primary block" onClick={onClose}>Close</button>
+          </>
+        ) : (
+          <form className="form-stack" onSubmit={send}>
+            <p style={{ fontSize: 13.5, color: 'var(--slate)' }}>Send a link that lets anyone with it fill in and submit their own sub-contractor details — no account needed.</p>
+            <div className="field">
+              <label>Email</label>
+              <input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            </div>
+            {error && <div className="error-text">{error}</div>}
+            <div style={{ display: 'flex', gap: 10 }}>
+              <button type="button" className="btn btn-outline" onClick={onClose}>Cancel</button>
+              <button className="btn btn-primary" style={{ flex: 1 }} disabled={sending}>{sending ? 'Sending…' : 'Send'}</button>
+            </div>
+          </form>
+        )}
+      </div>
     </div>
   );
 }
