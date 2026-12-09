@@ -83,6 +83,42 @@ export default function EditOrderModal({ order, onClose, onSaved }) {
     setItems((prev) => prev.filter((_, i) => i !== idx));
   }
 
+  function toQuoteItems() {
+    return items.map((it) => ({
+      itemType: it.itemType,
+      actualWeightKg: Number(it.actualWeightKg) || 0,
+      lengthCm: it.lengthCm ? Number(it.lengthCm) : undefined,
+      widthCm: it.widthCm ? Number(it.widthCm) : undefined,
+      heightCm: it.heightCm ? Number(it.heightCm) : undefined,
+      quantity: Number(it.quantity) || 1,
+    }));
+  }
+
+  // Same POST /quote the Book page itself calls — returns every active
+  // service's price for the current addresses/items, so staff pick a
+  // service exactly the way a customer would, with the new price visible
+  // before saving rather than guessing what an edit changed it to.
+  async function fetchQuotes() {
+    setQuotesLoading(true);
+    setQuotesError('');
+    setQuotes(null);
+    try {
+      const { data } = await client.post('/quote', {
+        destinationCountryCode: receiver.countryCode,
+        destinationPostcode: receiver.postcode,
+        items: toQuoteItems(),
+        originPostcode: sender.postcode || undefined,
+        originState: sender.state || undefined,
+      });
+      setQuotes(data.quotes);
+      setSelectedQuote(data.quotes.find((q) => q.service.code === selectedQuote?.service.code) || data.quotes[0] || null);
+    } catch (err) {
+      setQuotesError(err.response?.data?.error || 'Could not get an updated price — please check the addresses and items.');
+    } finally {
+      setQuotesLoading(false);
+    }
+  }
+
   function toAddressPayload(addr) {
     return {
       contactName: addr.contactName,
