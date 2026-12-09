@@ -234,7 +234,10 @@ function CreateSubContractorModal({ onClose, onCreated }) {
           <div className="grid-2">
             <div className="field">
               <label>State <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
-              <input className="input" required value={state} onChange={(e) => setState(e.target.value)} />
+              <select className="input" required value={state} onChange={(e) => setState(e.target.value)}>
+                <option value="" disabled>Select state</option>
+                {IN_STATE_NAMES.map((name) => <option key={name} value={name}>{name}</option>)}
+              </select>
             </div>
             <div className="field">
               <label>Country <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
@@ -264,6 +267,163 @@ function CreateSubContractorModal({ onClose, onCreated }) {
             <button className="btn btn-primary" style={{ flex: 1 }} disabled={submitting}>{submitting ? 'Saving…' : 'Save'}</button>
           </div>
         </form>
+      </div>
+    </div>
+  );
+}
+
+// Shared by both the View and Edit buttons — fetches the full record on
+// open, then either shows it read-only (view) or as the same editable
+// fields CreateSubContractorModal uses (edit), plus an Approve/Unapprove
+// toggle so staff can verify a submission (especially a publicly
+// self-submitted one) right from the same popup rather than a separate step.
+function SubContractorDetailModal({ id, mode, onClose, onChanged }) {
+  const [sc, setSc] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [form, setForm] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [approving, setApproving] = useState(false);
+  const [error, setError] = useState('');
+  const [showValidation, setShowValidation] = useState(false);
+  const formRef = useRef(null);
+  const isEdit = mode === 'edit';
+
+  useEffect(() => {
+    client.get(`/admin/sub-contractors/${id}`).then(({ data }) => {
+      setSc(data.subContractor);
+      setForm({ ...data.subContractor });
+      setLoading(false);
+    });
+  }, [id]);
+
+  function updateField(field, value) {
+    setForm((prev) => ({ ...prev, [field]: value }));
+  }
+
+  async function save(e) {
+    e.preventDefault();
+    if (!formRef.current.checkValidity()) {
+      setShowValidation(true);
+      const firstInvalid = formRef.current.querySelector(':invalid');
+      firstInvalid?.focus();
+      firstInvalid?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    setSubmitting(true);
+    setError('');
+    try {
+      await client.patch(`/admin/sub-contractors/${id}`, form);
+      onChanged();
+    } catch (err) {
+      setError(err.response?.data?.error || 'Could not save these changes.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function toggleApprove() {
+    setApproving(true);
+    try {
+      await client.patch(`/admin/sub-contractors/${id}/approve`, { approved: !sc.approved });
+      onChanged();
+    } finally {
+      setApproving(false);
+    }
+  }
+
+  return (
+    <div className="modal-overlay open" onClick={onClose}>
+      <div className="modal-box" style={{ maxWidth: 520 }} onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 }}>
+          <h3>{isEdit ? 'Edit' : 'View'} sub contractor</h3>
+          <button onClick={onClose} style={{ background: 'var(--paper)', border: 'none', width: 36, height: 36, borderRadius: '50%', fontSize: 13, color: 'var(--slate)', cursor: 'pointer', flex: 'none' }}>✕</button>
+        </div>
+        {loading || !form ? (
+          <LoadingLogo size={40} />
+        ) : (
+          <>
+            <div style={{ marginBottom: 14 }}>
+              <span className={`pill ${sc.approved ? 'pill-success' : 'pill-warn'}`}>{sc.approved ? 'Approved' : 'Not approved'}</span>
+            </div>
+            <form ref={formRef} noValidate onSubmit={save} className={`form-stack ${showValidation ? 'validate-shown' : ''}`}>
+              <div className="field">
+                <label>Name <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
+                <input className="input" required disabled={!isEdit} value={form.name} onChange={(e) => updateField('name', e.target.value)} />
+              </div>
+              <div className="field">
+                <label>Business name <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
+                <input className="input" required disabled={!isEdit} value={form.businessName} onChange={(e) => updateField('businessName', e.target.value)} />
+              </div>
+              <div className="grid-2">
+                <div className="field">
+                  <label>Mobile 1 <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
+                  <input className="input" required disabled={!isEdit} value={form.mobile1} onChange={(e) => updateField('mobile1', e.target.value)} />
+                </div>
+                <div className="field">
+                  <label>Mobile 2 <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
+                  <input className="input" required disabled={!isEdit} value={form.mobile2} onChange={(e) => updateField('mobile2', e.target.value)} />
+                </div>
+              </div>
+              <div className="field">
+                <label>Email <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
+                <input className="input" type="email" required disabled={!isEdit} value={form.email} onChange={(e) => updateField('email', e.target.value)} />
+              </div>
+              <div className="field">
+                <label>Address <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
+                <textarea className="input" required disabled={!isEdit} rows={2} style={{ resize: 'vertical' }} value={form.address} onChange={(e) => updateField('address', e.target.value)} />
+              </div>
+              <div className="grid-2">
+                <div className="field">
+                  <label>City/Town <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
+                  <input className="input" required disabled={!isEdit} value={form.cityTown} onChange={(e) => updateField('cityTown', e.target.value)} />
+                </div>
+                <div className="field">
+                  <label>District <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
+                  <input className="input" required disabled={!isEdit} value={form.district} onChange={(e) => updateField('district', e.target.value)} />
+                </div>
+              </div>
+              <div className="grid-2">
+                <div className="field">
+                  <label>State <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
+                  <select className="input" required disabled={!isEdit} value={form.state} onChange={(e) => updateField('state', e.target.value)}>
+                    <option value="" disabled>Select state</option>
+                    {IN_STATE_NAMES.map((name) => <option key={name} value={name}>{name}</option>)}
+                  </select>
+                </div>
+                <div className="field">
+                  <label>Country <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
+                  <select className="input" required disabled={!isEdit} value={form.countryCode} onChange={(e) => updateField('countryCode', e.target.value)}>
+                    <option value="" disabled>Select country</option>
+                    {Object.entries(COUNTRY_NAMES).map(([code, name]) => (
+                      <option key={code} value={code}>{name}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div className="field">
+                <label>GST <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
+                <input className="input" required disabled={!isEdit} value={form.gst} onChange={(e) => updateField('gst', e.target.value)} />
+              </div>
+              <div className="field">
+                <label>Reference</label>
+                <input className="input" placeholder="Optional" disabled={!isEdit} value={form.reference || ''} onChange={(e) => updateField('reference', e.target.value)} />
+              </div>
+              <div className="field">
+                <label>Notes</label>
+                <textarea className="input" placeholder="Optional" disabled={!isEdit} rows={2} style={{ resize: 'vertical' }} value={form.notes || ''} onChange={(e) => updateField('notes', e.target.value)} />
+              </div>
+              {error && <div className="error-text">{error}</div>}
+              <div style={{ display: 'flex', gap: 10, marginTop: 6 }}>
+                <button type="button" className="btn btn-outline" disabled={approving} onClick={toggleApprove}>
+                  {approving ? 'Saving…' : sc.approved ? 'Unapprove' : 'Approve'}
+                </button>
+                {isEdit && (
+                  <button className="btn btn-primary" style={{ flex: 1 }} disabled={submitting}>{submitting ? 'Saving…' : 'Save changes'}</button>
+                )}
+              </div>
+            </form>
+          </>
+        )}
       </div>
     </div>
   );
