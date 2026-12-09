@@ -600,7 +600,10 @@ model SubContractor {
 // one-shot shape as a password-reset token elsewhere in this codebase.
 model SubContractorInvite {
   id              String         @id @default(uuid())
-  token           String         @unique
+  // Stores sha256(raw token) only, same one-shot pattern as
+  // EmployeeOnboardingToken — the raw token lives solely in the emailed
+  // URL, never at rest, so a DB read alone can't produce a usable link.
+  tokenHash       String         @unique @map("token")
   email           String
   createdById     String
   createdBy       User           @relation(fields: [createdById], references: [id])
