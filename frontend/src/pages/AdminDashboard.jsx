@@ -2,9 +2,9 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import client from '../api/client';
 import { useAuth } from '../api/AuthContext';
+import { useBooking } from '../api/BookingContext';
 import LoadingLogo from '../components/LoadingLogo';
 import { OrderDetailModal, OrderCommentsModal } from '../components/OrderDetailModal';
-import EditOrderModal from '../components/EditOrderModal';
 import logoFooter from '../assets/logo-footer.png';
 import { formatDateShort } from '../utils/dateFormat';
 import { statusLabel } from '../utils/orderStatus';
@@ -968,6 +968,75 @@ const ORDER_TABS = [
 // accurate across every matching order, not just one server-paginated page.
 const PICKUP_FETCH_ALL_SIZE = 2000;
 
+// Reshapes a fetched order back into the same quoteInput/selectedQuote shape
+// the booking flow (Quote/Details/Payment) already knows how to hydrate from,
+// so "Edit order" can reuse that flow instead of a separate edit UI.
+function toQuoteInput(order, destinationCountryName) {
+  // Pickup postcode/suburb/state feed the Quote page's origin-zone pricing
+  // and autocomplete — without these, editing an order silently reverts to
+  // wildcard pricing and shows a blank pincode field.
+  const origin = {
+    originPostcode: order.senderAddress?.postcode || undefined,
+    originSuburb: order.senderAddress?.city || undefined,
+    originState: order.senderAddress?.state || undefined,
+  };
+  // Same for the destination postcode — without it, the Destination field
+  // on the Book page shows blank (and the postcode-zone pricing resolves
+  // as if nothing was entered) when editing an existing order.
+  const destination = {
+    destinationPostcode: order.receiverAddress?.postcode || undefined,
+    destinationSuburb: order.receiverAddress?.city || undefined,
+    destinationState: order.receiverAddress?.state || undefined,
+  };
+  if (order.pricingPending) {
+    return {
+      destinationCountryCode: order.receiverAddress.countryCode,
+      destinationCountryName: destinationCountryName || order.receiverAddress.countryCode,
+      items: order.items.map((it) => ({ itemType: it.itemType, quantity: it.quantity })),
+      pricingPending: true,
+      ...origin,
+      ...destination,
+    };
+  }
+  return {
+    destinationCountryCode: order.receiverAddress.countryCode,
+    items: order.items.map((it) => ({
+      itemType: it.itemType,
+      actualWeightKg: Number(it.actualWeightKg),
+      weightUnconfirmed: it.weightUnconfirmed,
+      lengthCm: Number(it.lengthCm),
+      widthCm: Number(it.widthCm),
+      heightCm: Number(it.heightCm),
+      quantity: it.quantity,
+    })),
+    ...origin,
+    ...destination,
+  };
+}
+
+function toSelectedQuote(order) {
+  if (order.pricingPending) return null;
+  const chargeableWeightKg = Number(order.chargeableWeightKg);
+  const transitDaysMin = order.service.transitDaysMin;
+  const transitDaysMax = order.service.transitDaysMax;
+  return {
+    service: {
+      code: order.service.code,
+      name: order.service.name,
+      transitDays: `${transitDaysMin}-${transitDaysMax}`,
+      transitDaysMin,
+      transitDaysMax,
+    },
+    zone: { code: order.zoneCode, name: order.zoneCode },
+    pricing: {
+      unitPrice: chargeableWeightKg > 0 ? Math.round((Number(order.baseFreight) / chargeableWeightKg) * 100) / 100 : 0,
+      grandTotal: Number(order.grandTotal),
+      currency: order.currency,
+    },
+    weight: { chargeableWeightKg },
+  };
+}
+
 // pickupDate is a display string like "Wednesday, 23 July" (no year) set at
 // booking time — mirrors driverAutoUnassign.js's parser: reconstruct a real
 // Date against the current year, rolling forward a year if that guess would
@@ -1085,7 +1154,6 @@ function OrdersPanel() {
   const [loading, setLoading] = useState(true);
   const [detailOrder, setDetailOrder] = useState(null);
   const [commentOrder, setCommentOrder] = useState(null);
-  const [editOrderData, setEditOrderData] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [selectedIds, setSelectedIds] = useState([]);
   const [drivers, setDrivers] = useState([]);
@@ -1102,6 +1170,9 @@ function OrdersPanel() {
     setDueBucket((prev) => (prev === bucket ? '' : bucket));
     setPage(1);
   }
+  const navigate = useNavigate();
+  const { setBooking } = useBooking();
+
   useEffect(() => {
     if (tab === 'pickup' && drivers.length === 0) {
       client.get('/admin/drivers').then(({ data }) => setDrivers(data.drivers)).catch(() => {});
@@ -1317,17 +1388,27 @@ function OrdersPanel() {
     setEditingId(id);
     try {
       const { data } = await client.get(`/orders/${id}`);
-      setEditOrderData(data.order);
+      const order = data.order;
+      let destinationCountryName;
+      if (order.pricingPending) {
+        try {
+          const { data: cd } = await client.get('/quote/countries');
+          destinationCountryName = cd.countries.find((c) => c.countryCode === order.receiverAddress.countryCode)?.countryName;
+        } catch {
+          // fall back to the raw country code if the lookup fails
+        }
+      }
+      setBooking({
+        quoteInput: toQuoteInput(order, destinationCountryName),
+        selectedQuote: toSelectedQuote(order),
+        order,
+      });
+      navigate('/quote');
     } catch (err) {
       alert(err.response?.data?.error || 'Could not load this order for editing.');
     } finally {
       setEditingId(null);
     }
-  }
-
-  function onOrderSaved(updatedOrder) {
-    setEditOrderData(null);
-    setOrders((prev) => prev.map((o) => (o.id === updatedOrder.id ? updatedOrder : o)));
   }
 
   // For every tab except pickup, the server already returns exactly one
@@ -1633,7 +1714,6 @@ function OrdersPanel() {
 
       {detailOrder && <OrderDetailModal order={detailOrder} onClose={() => setDetailOrder(null)} />}
       {commentOrder && <OrderCommentsModal order={commentOrder} onClose={() => setCommentOrder(null)} />}
-      {editOrderData && <EditOrderModal order={editOrderData} onClose={() => setEditOrderData(null)} onSaved={onOrderSaved} />}
       </>}
     </div>
   );
