@@ -43,6 +43,9 @@ const Labels = lazy(() => import('./pages/Labels'));
 // the lazy() above, since Rollup follows every static import reachable
 // from an eagerly-loaded module.
 const PaymentByLink = lazy(() => import('./pages/PaymentByLink'));
+// Only ever reached via a one-time emailed link to someone outside the
+// company — never part of a normal visitor's path through the site.
+const PublicSubContractorForm = lazy(() => import('./pages/PublicSubContractorForm'));
 
 // Lazy-loaded: always behind ProtectedRoute (CUSTOMER-only), so an anonymous
 // visitor — including every first-time visitor to the public homepage —
