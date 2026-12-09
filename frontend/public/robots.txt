@@ -9,5 +9,7 @@ Disallow: /pay/
 Disallow: /labels
 Disallow: /set-password
 Disallow: /forgot-password
+Disallow: /onboarding-details
+Disallow: /subcontractor-form/
 
 Sitemap: https://www.comonn.in/sitemap.xml
