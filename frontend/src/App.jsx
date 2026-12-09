@@ -184,6 +184,7 @@ export default function App() {
             <Route path="/details" element={withLayoutLazy(<Details />)} />
             <Route path="/payment" element={withLayoutLazy(<Payment />)} />
             <Route path="/pay/:orderId" element={withLayoutLazy(<PaymentByLink />)} />
+            <Route path="/subcontractor-form/:token" element={withLayoutLazy(<PublicSubContractorForm />)} />
             <Route path="/labels" element={withLayoutLazy(<Labels />)} />
             <Route path="/track" element={withLayout(<Track />)} />
             <Route path="/storage" element={withLayoutLazy(<Storage />)} />
