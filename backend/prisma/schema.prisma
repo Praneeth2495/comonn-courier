@@ -129,7 +129,9 @@ model User {
   partyInvoicesStaff       PartyInvoice[]            @relation("PartyInvoiceStaff")
   partyInvoiceComments     PartyInvoiceComment[]
   customsClientsCreated    CustomsClient[]
-  subContractorsCreated    SubContractor[]
+  subContractorsCreated    SubContractor[]          @relation("SubContractorCreatedBy")
+  subContractorsApproved   SubContractor[]          @relation("SubContractorApprovedBy")
+  subContractorInvitesSent SubContractorInvite[]
   assetsCreated            Asset[]
   attendanceLogs           AttendanceLog[]
   manualLabelBatches       ManualLabelBatch[]
