@@ -217,6 +217,51 @@ export default function EditOrderModal({ order, onClose, onSaved }) {
           ))}
           <button type="button" className="btn btn-outline btn-sm" style={{ alignSelf: 'flex-start' }} onClick={addItem}>+ Add item</button>
 
+          {!order.pricingPending && (
+            <>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 }}>
+                <h4 style={{ margin: 0 }}>Service &amp; price</h4>
+                <button type="button" className="btn btn-outline btn-sm" disabled={quotesLoading} onClick={fetchQuotes}>
+                  {quotesLoading ? 'Fetching…' : 'Recalculate price'}
+                </button>
+              </div>
+              {quotesError && <div className="error-text">{quotesError}</div>}
+              {quotes ? (
+                quotes.map((q) => {
+                  const isSelected = selectedQuote?.service.code === q.service.code;
+                  const isExpress = q.service.code === 'EXPRESS';
+                  return (
+                    <div
+                      key={q.service.code}
+                      className={`rate-card ${isExpress ? 'rate-card-express' : 'rate-card-economy'} ${isSelected ? 'selected' : ''}`}
+                      onClick={() => setSelectedQuote(q)}
+                      style={{ cursor: 'pointer' }}
+                    >
+                      <div className="rate-left">
+                        <div className="rate-name">{q.service.name}</div>
+                        <div className="rate-meta">{q.service.transitDays} business days</div>
+                      </div>
+                      <div className="rate-price-chip">
+                        <div className="rate-price-unit">₹{q.pricing.unitPrice} <span>/ kg</span></div>
+                        <div className="rate-price-total">₹{q.pricing.grandTotal.toFixed(2)}</div>
+                        <div className="rate-price-note">{q.weight.chargeableWeightKg} kg billed</div>
+                      </div>
+                      <button type="button" className={isSelected ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm'}>
+                        {isSelected ? 'Selected' : 'Select'}
+                      </button>
+                    </div>
+                  );
+                })
+              ) : (
+                selectedQuote && (
+                  <p style={{ fontSize: 12.5, color: 'var(--slate-light)' }}>
+                    Current: <b>{selectedQuote.service.name}</b> — ₹{selectedQuote.pricing.grandTotal.toFixed(2)}. Click "Recalculate price" after editing addresses/items to update this.
+                  </p>
+                )
+              )}
+            </>
+          )}
+
           <div style={{ display: 'flex', gap: 10, marginTop: 10 }}>
             <div className="field" style={{ flex: 1 }}>
               <label>Declared value (₹)</label>
