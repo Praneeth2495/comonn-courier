@@ -794,7 +794,7 @@ function RosterTable({ employees, invoiceForEmail, onView, onPay }) {
           StaffPanel's hub tables had, fixed the same way: table-layout:
           fixed + a shared colgroup keeps every hub's columns identical
           regardless of its own content. */}
-      <table className="data-table" style={{ tableLayout: 'fixed', width: '100%' }}>
+      <table className="data-table" style={{ tableLayout: 'fixed', width: '100%', minWidth: 620 }}>
         <colgroup>
           <col style={{ width: '35%' }} />
           <col style={{ width: '20%' }} />
