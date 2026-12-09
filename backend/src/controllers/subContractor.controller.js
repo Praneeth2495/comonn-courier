@@ -1,4 +1,6 @@
+const crypto = require('crypto');
 const { prisma } = require('../config/db');
+const { sendEmail } = require('../services/emailService');
 
 /** GET /api/admin/sub-contractors?q=... */
 async function listSubContractors(req, res, next) {
