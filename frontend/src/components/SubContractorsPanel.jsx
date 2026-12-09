@@ -413,14 +413,14 @@ function SubContractorDetailModal({ id, mode, onClose, onChanged }) {
                 <textarea className="input" placeholder="Optional" disabled={!isEdit} rows={2} style={{ resize: 'vertical' }} value={form.notes || ''} onChange={(e) => updateField('notes', e.target.value)} />
               </div>
               {error && <div className="error-text">{error}</div>}
-              <div style={{ display: 'flex', gap: 10, marginTop: 6 }}>
-                <button type="button" className="btn btn-outline" disabled={approving} onClick={toggleApprove}>
-                  {approving ? 'Saving…' : sc.approved ? 'Unapprove' : 'Approve'}
-                </button>
-                {isEdit && (
+              {isEdit && (
+                <div style={{ display: 'flex', gap: 10, marginTop: 6 }}>
+                  <button type="button" className="btn btn-outline" disabled={approving} onClick={toggleApprove}>
+                    {approving ? 'Saving…' : sc.approved ? 'Unapprove' : 'Approve'}
+                  </button>
                   <button className="btn btn-primary" style={{ flex: 1 }} disabled={submitting}>{submitting ? 'Saving…' : 'Save changes'}</button>
-                )}
-              </div>
+                </div>
+              )}
             </form>
           </>
         )}
