@@ -1403,7 +1403,13 @@ function OrdersPanel() {
         selectedQuote: toSelectedQuote(order),
         order,
       });
-      navigate('/quote');
+      // New tab, not navigate() — so an admin editing an order doesn't lose
+      // their place in the Orders list underneath. BookingContext persists
+      // to sessionStorage (see setBooking above), and per the HTML spec a
+      // same-origin tab opened via window.open() inherits a copy of the
+      // opener's sessionStorage at the moment it opens — so /quote in the
+      // new tab picks up what was just set here with no extra wiring.
+      window.open('/quote', '_blank');
     } catch (err) {
       alert(err.response?.data?.error || 'Could not load this order for editing.');
     } finally {
