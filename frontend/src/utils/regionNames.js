@@ -37,7 +37,7 @@ export const US_STATES = {
 // is always India, so this only ever needs normalizing for display, never
 // a dropdown (unlike CA/US below, whose fuller REGION_OPTIONS_BY_COUNTRY
 // map also drives the State/Province field being a <select> at all).
-const IN_STATES = {
+export const IN_STATES = {
   AN: 'Andaman and Nicobar Islands', AP: 'Andhra Pradesh', AR: 'Arunachal Pradesh', AS: 'Assam',
   BR: 'Bihar', CH: 'Chandigarh', CG: 'Chhattisgarh', DN: 'Dadra and Nagar Haveli and Daman and Diu',
   DL: 'Delhi', GA: 'Goa', GJ: 'Gujarat', HR: 'Haryana', HP: 'Himachal Pradesh',
