@@ -286,7 +286,7 @@ function AddonFeesCard() {
               column off its own content ("Heavy-duty cardboard" vs
               "₹50,000"), so the two "Price" headers land at different x
               offsets when the cards are stacked. */}
-          <table className="data-table" style={{ tableLayout: 'fixed', width: '100%' }}>
+          <table className="data-table" style={{ tableLayout: 'fixed', width: '100%', minWidth: 440 }}>
             <colgroup>
               <col style={{ width: '55%' }} />
               <col style={{ width: '30%' }} />
@@ -381,7 +381,7 @@ function WarrantyTiersCard() {
           {/* Same fixed layout + colgroup as AddonFeesCard's table above —
               keeps both cards' "Price" column aligned at the same x offset
               regardless of each table's own content width. */}
-          <table className="data-table" style={{ tableLayout: 'fixed', width: '100%' }}>
+          <table className="data-table" style={{ tableLayout: 'fixed', width: '100%', minWidth: 440 }}>
             <colgroup>
               <col style={{ width: '55%' }} />
               <col style={{ width: '30%' }} />
@@ -469,7 +469,7 @@ function HubNotificationsCard() {
       </p>
       {!hubs ? <LoadingLogo /> : (
         <div className="table-wrap">
-          <table className="data-table" style={{ tableLayout: 'fixed', width: '100%' }}>
+          <table className="data-table" style={{ tableLayout: 'fixed', width: '100%', minWidth: 440 }}>
             <colgroup>
               <col style={{ width: '40%' }} />
               <col style={{ width: '45%' }} />
