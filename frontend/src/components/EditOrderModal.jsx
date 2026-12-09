@@ -144,21 +144,18 @@ export default function EditOrderModal({ order, onClose, onSaved }) {
       firstInvalid?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
+    if (!order.pricingPending && !selectedQuote) {
+      setError('Please choose a service — click "Recalculate price" below.');
+      return;
+    }
     setSubmitting(true);
     setError('');
     try {
       const payload = {
-        serviceCode: order.pricingPending ? undefined : order.service?.code,
+        serviceCode: order.pricingPending ? undefined : selectedQuote.service.code,
         sender: toAddressPayload(sender),
         receiver: toAddressPayload(receiver),
-        items: items.map((it) => ({
-          itemType: it.itemType,
-          actualWeightKg: Number(it.actualWeightKg) || 0,
-          lengthCm: it.lengthCm ? Number(it.lengthCm) : undefined,
-          widthCm: it.widthCm ? Number(it.widthCm) : undefined,
-          heightCm: it.heightCm ? Number(it.heightCm) : undefined,
-          quantity: Number(it.quantity) || 1,
-        })),
+        items: toQuoteItems(),
         declaredValue: Number(declaredValue) || 0,
         contentsDescription,
         pricingPending: Boolean(order.pricingPending),
