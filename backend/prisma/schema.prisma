@@ -574,11 +574,40 @@ model SubContractor {
   gst          String
   reference    String?
   notes        String?
-  createdById  String
-  createdBy    User     @relation(fields: [createdById], references: [id])
+  // Null when this row came from a public self-submission (invite link)
+  // rather than a staff member typing it in directly — see
+  // SubContractorInvite below.
+  createdById  String?
+  createdBy    User?    @relation("SubContractorCreatedBy", fields: [createdById], references: [id])
+  // A self-submitted row starts unapproved and stays invisible-as-verified
+  // until staff review it (via the Edit popup's Approve button) — this is
+  // what actually gates whether the business treats this contractor as
+  // real, regardless of who entered the data.
+  approved     Boolean   @default(false)
+  approvedAt   DateTime?
+  approvedById String?
+  approvedBy   User?     @relation("SubContractorApprovedBy", fields: [approvedById], references: [id])
+  invite       SubContractorInvite?
   createdAt    DateTime @default(now())
 
   @@index([countryCode])
+}
+
+// A one-time emailed link that lets someone outside the company (the
+// contractor themselves) fill in SubContractor's form without an account —
+// token is the only thing standing in for auth, so it's never guessable
+// and gets consumed (usedAt set) the moment a submission succeeds, same
+// one-shot shape as a password-reset token elsewhere in this codebase.
+model SubContractorInvite {
+  id              String         @id @default(uuid())
+  token           String         @unique
+  email           String
+  createdById     String
+  createdBy       User           @relation(fields: [createdById], references: [id])
+  usedAt          DateTime?
+  subContractorId String?        @unique
+  subContractor   SubContractor? @relation(fields: [subContractorId], references: [id])
+  createdAt       DateTime       @default(now())
 }
 
 // Company-owned assets (equipment, furniture, etc.) purchased over time —
