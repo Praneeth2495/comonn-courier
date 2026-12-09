@@ -1170,7 +1170,6 @@ function OrdersPanel() {
     setDueBucket((prev) => (prev === bucket ? '' : bucket));
     setPage(1);
   }
-  const navigate = useNavigate();
   const { setBooking } = useBooking();
 
   useEffect(() => {
