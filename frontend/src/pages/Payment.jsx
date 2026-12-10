@@ -457,6 +457,30 @@ export default function Payment() {
     }
   }
 
+  // Staff-only: the customer already paid cash in person (e.g. a walk-in,
+  // or mid-edit while they're still there) — distinct from handleCashPay
+  // above, which defers collection to a future pickup visit.
+  async function handleMarkCashPaidNow() {
+    setError('');
+    if (!dgAcknowledged) {
+      setError('Please acknowledge the dangerous goods declaration.');
+      return;
+    }
+    if (!otpVerified) {
+      setError('Please verify your email before paying.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const { data } = await client.post(`/payments/${order.id}/cash-paid`);
+      setBooking({ order: { ...order, ...data.order } });
+      navigate('/labels');
+    } catch (err) {
+      setError(err.response?.data?.error || 'Could not mark this order as paid.');
+      setSubmitting(false);
+    }
+  }
+
   async function pollForBalanceSuccess(providerOrderId) {
     for (let i = 0; i < 8; i++) {
       const { data } = await client.get(`/payments/${order.id}/balance`, { params: { providerOrderId } });
