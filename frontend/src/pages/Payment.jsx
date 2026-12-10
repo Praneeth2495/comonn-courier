@@ -1251,9 +1251,23 @@ export default function Payment() {
                 {error && <div className="error-text" style={{ marginTop: 12 }}>{error}</div>}
 
                 {payMethodTab === 'cash' ? (
-                  <button className="btn btn-primary block" style={{ padding: 14, marginTop: 16 }} disabled={!canPay || submitting} onClick={handleCashPay}>
-                    {submitting ? 'Confirming…' : 'Confirm — pay cash at pickup'}
-                  </button>
+                  <>
+                    <button className="btn btn-primary block" style={{ padding: 14, marginTop: 16 }} disabled={!canPay || submitting} onClick={handleCashPay}>
+                      {submitting ? 'Confirming…' : 'Confirm — pay cash at pickup'}
+                    </button>
+                    {isStaffUser && (
+                      <button
+                        type="button"
+                        className="btn btn-outline block"
+                        style={{ padding: 14, marginTop: 10 }}
+                        disabled={!canPay || submitting || pricingPending}
+                        title={pricingPending ? 'Price not yet set — not available until this order has a fixed total.' : 'Customer already paid cash in person'}
+                        onClick={handleMarkCashPaidNow}
+                      >
+                        {submitting ? 'Saving…' : '✓ Paid — collected in person'}
+                      </button>
+                    )}
+                  </>
                 ) : payMethodTab === 'split' ? (
                   <button className="btn btn-primary block" style={{ padding: 14, marginTop: 16 }} disabled={!canPay || !splitValid || submitting} onClick={handlePay}>
                     {submitting ? 'Processing…' : splitValid ? `Pay ₹${Number(splitAmount).toFixed(2)} now` : 'Enter an amount to pay now'}
