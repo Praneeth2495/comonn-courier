@@ -2792,6 +2792,7 @@ function RatesPanel() {
       <div className="dash-tabs" style={{ marginBottom: 16 }}>
         <button className={`dash-tab ${subTab === 'rates' ? 'active' : ''}`} onClick={() => setSubTab('rates')}>Pricing</button>
         <button className={`dash-tab ${subTab === 'zones' ? 'active' : ''}`} onClick={() => setSubTab('zones')}>Zones</button>
+        <button className={`dash-tab ${subTab === 'postcode-zone' ? 'active' : ''}`} onClick={() => setSubTab('postcode-zone')}>Postcode → Zone</button>
         <button className={`dash-tab ${subTab === 'airports' ? 'active' : ''}`} onClick={() => setSubTab('airports')}>Airports</button>
         <button className={`dash-tab ${subTab === 'postcodes' ? 'active' : ''}`} onClick={() => setSubTab('postcodes')}>Postcodes</button>
       </div>
