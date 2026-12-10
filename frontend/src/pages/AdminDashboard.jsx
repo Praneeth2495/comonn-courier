@@ -2882,12 +2882,8 @@ function RatesPanel() {
         </>
       )}
 
-      {subTab === 'zones' && (
-        <>
-          <ZonesCard />
-          <PostcodeZoneCard />
-        </>
-      )}
+      {subTab === 'zones' && <ZonesCard />}
+      {subTab === 'postcode-zone' && <PostcodeZoneCard />}
       {subTab === 'airports' && <AirportsCard />}
       {subTab === 'postcodes' && <PostcodeSuggestionsCard />}
     </div>
