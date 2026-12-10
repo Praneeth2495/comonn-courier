@@ -6,6 +6,7 @@ const {
   confirmPayment,
   getPaymentStatus,
   confirmCashBooking,
+  confirmCashPaidNow,
   confirmCombinedCashBooking,
   createBalanceOrder,
   confirmBalancePayment,
