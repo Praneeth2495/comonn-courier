@@ -52,7 +52,7 @@ function nextPickupDates() {
   const d = new Date();
   d.setDate(d.getDate() + 1);
   for (let i = 0; i < 7; i++) {
-    out.push(d.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' }));
+    out.push(d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }));
     d.setDate(d.getDate() + 1);
   }
   return out;
