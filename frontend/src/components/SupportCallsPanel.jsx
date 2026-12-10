@@ -9,11 +9,14 @@ import { formatDateTime } from '../utils/dateFormat';
  * ones surfaced first by the backend so staff see what needs follow-up
  * before already-resolved history. Read-only (no reply action, unlike the
  * WhatsApp inbox this mirrors) — a call already happened, there's nothing
- * to send back into it.
+ * to send back into it. Selecting a call opens its transcript in a popup
+ * (same .modal-overlay/.modal-box pattern as the WhatsApp inbox), not a
+ * second inline pane, so the list stays visible underneath.
  */
 export default function SupportCallsPanel() {
   const [calls, setCalls] = useState(null);
   const [selectedId, setSelectedId] = useState('');
+  const [q, setQ] = useState('');
 
   function load(silent) {
     client.get('/admin/support-calls').then(({ data }) => setCalls(data.calls)).catch(() => {
@@ -29,77 +32,90 @@ export default function SupportCallsPanel() {
   if (calls === null) return <LoadingLogo />;
 
   const selected = calls.find((c) => c.id === selectedId);
+  const term = q.trim().toLowerCase();
+  const visibleCalls = term
+    ? calls.filter((c) =>
+        c.callerPhone?.toLowerCase().includes(term) ||
+        c.order?.orderNumber?.toLowerCase().includes(term) ||
+        c.escalationReason?.toLowerCase().includes(term)
+      )
+    : calls;
 
   return (
     <div>
       <h1 className="h-lg" style={{ marginBottom: 4 }}>Calls</h1>
       <p className="lead" style={{ marginBottom: 16 }}>Phone calls handled by the AI voice agent — escalated ones need follow-up.</p>
 
-      <div className="wa-inbox-layout">
-        <div className="wa-inbox-list card">
-          {calls.length === 0 ? (
-            <p style={{ fontSize: 12.5, color: 'var(--slate-light)', padding: 16 }}>No calls yet.</p>
-          ) : (
-            calls.map((c) => (
-              <button
-                key={c.id}
-                className={`wa-inbox-row ${selectedId === c.id ? 'active' : ''}`}
-                onClick={() => setSelectedId(c.id)}
-              >
-                <div className="wa-inbox-row-top">
-                  <span className="wa-inbox-row-name">{c.order ? `Order ${c.order.orderNumber}` : c.callerPhone}</span>
-                  {c.status === 'ESCALATED' && <span className="wa-inbox-dot" aria-label="Needs follow-up" />}
-                </div>
-                <div className="wa-inbox-row-preview">{c.status === 'ESCALATED' ? c.escalationReason || 'Escalated' : 'Resolved'}</div>
-                <div className="wa-inbox-row-time">{formatDateTime(c.createdAt)}</div>
-              </button>
-            ))
-          )}
+      <div className="dash-toolbar">
+        <div className="search-box">
+          🔍<input placeholder="Search phone, order #, reason…" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
+      </div>
 
-        <div className="wa-inbox-thread card">
-          {!selected ? (
-            <p style={{ fontSize: 13, color: 'var(--slate-light)' }}>Select a call to view its transcript.</p>
-          ) : (
-            <>
-              <div className="wa-inbox-thread-head">
-                <div>
-                  <h3 style={{ fontSize: 15 }}>{selected.callerPhone}</h3>
-                  <span style={{ fontSize: 11.5, color: 'var(--slate-light)' }}>
-                    {formatDateTime(selected.createdAt)}
-                    {selected.durationSeconds != null ? ` · ${Math.round(selected.durationSeconds / 60)} min` : ''}
-                  </span>
-                </div>
-                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                  {selected.order && <span className="pill pill-cobalt">Order {selected.order.orderNumber}</span>}
-                  <span className={`pill ${selected.status === 'ESCALATED' ? 'pill-navy' : 'pill-success'}`}>
-                    {selected.status === 'ESCALATED' ? 'Escalated' : 'Resolved'}
-                  </span>
-                </div>
+      <div className="wa-inbox-list card">
+        {visibleCalls.length === 0 ? (
+          <p style={{ fontSize: 12.5, color: 'var(--slate-light)', padding: 16 }}>
+            {calls.length === 0 ? 'No calls yet.' : 'No calls match this search.'}
+          </p>
+        ) : (
+          visibleCalls.map((c) => (
+            <button
+              key={c.id}
+              className={`wa-inbox-row ${selectedId === c.id ? 'active' : ''}`}
+              onClick={() => setSelectedId(c.id)}
+            >
+              <div className="wa-inbox-row-top">
+                <span className="wa-inbox-row-name">{c.order ? `Order ${c.order.orderNumber}` : c.callerPhone}</span>
+                {c.status === 'ESCALATED' && <span className="wa-inbox-dot" aria-label="Needs follow-up" />}
               </div>
-              {selected.escalationReason && (
-                <p style={{ fontSize: 13, color: 'var(--slate)', margin: '10px 0', padding: '10px 14px', background: 'var(--paper)', borderRadius: 8 }}>
-                  <b>Reason:</b> {selected.escalationReason}
-                </p>
-              )}
-              <div className="wa-thread-messages" style={{ marginTop: 10 }}>
-                {(Array.isArray(selected.transcript) ? selected.transcript : []).map((turn, i) => {
-                  const text = Array.isArray(turn.content)
-                    ? turn.content.map((b) => b.text).filter(Boolean).join(' ')
-                    : typeof turn.content === 'string'
-                    ? turn.content
-                    : '';
-                  if (!text) return null;
-                  return (
-                    <div key={i} className={`wa-bubble ${turn.role === 'assistant' ? 'out' : 'in'}`}>
-                      <p>{text}</p>
-                    </div>
-                  );
-                })}
+              <div className="wa-inbox-row-preview">{c.status === 'ESCALATED' ? c.escalationReason || 'Escalated' : 'Resolved'}</div>
+              <div className="wa-inbox-row-time">{formatDateTime(c.createdAt)}</div>
+            </button>
+          ))
+        )}
+      </div>
+
+      <div className={`modal-overlay ${selectedId ? 'open' : ''}`} onClick={() => setSelectedId('')}>
+        {selected && (
+          <div className="modal-box" style={{ maxWidth: 640 }} onClick={(e) => e.stopPropagation()}>
+            <div className="wa-inbox-thread-head">
+              <div>
+                <h3 style={{ fontSize: 15 }}>{selected.callerPhone}</h3>
+                <span style={{ fontSize: 11.5, color: 'var(--slate-light)' }}>
+                  {formatDateTime(selected.createdAt)}
+                  {selected.durationSeconds != null ? ` · ${Math.round(selected.durationSeconds / 60)} min` : ''}
+                </span>
               </div>
-            </>
-          )}
-        </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                {selected.order && <span className="pill pill-cobalt">Order {selected.order.orderNumber}</span>}
+                <span className={`pill ${selected.status === 'ESCALATED' ? 'pill-navy' : 'pill-success'}`}>
+                  {selected.status === 'ESCALATED' ? 'Escalated' : 'Resolved'}
+                </span>
+                <button onClick={() => setSelectedId('')} style={{ background: 'var(--paper)', border: 'none', width: 36, height: 36, borderRadius: '50%', fontSize: 13, color: 'var(--slate)', cursor: 'pointer', flex: 'none' }}>✕</button>
+              </div>
+            </div>
+            {selected.escalationReason && (
+              <p style={{ fontSize: 13, color: 'var(--slate)', margin: '10px 0', padding: '10px 14px', background: 'var(--paper)', borderRadius: 8 }}>
+                <b>Reason:</b> {selected.escalationReason}
+              </p>
+            )}
+            <div className="wa-thread-messages" style={{ marginTop: 10 }}>
+              {(Array.isArray(selected.transcript) ? selected.transcript : []).map((turn, i) => {
+                const text = Array.isArray(turn.content)
+                  ? turn.content.map((b) => b.text).filter(Boolean).join(' ')
+                  : typeof turn.content === 'string'
+                  ? turn.content
+                  : '';
+                if (!text) return null;
+                return (
+                  <div key={i} className={`wa-bubble ${turn.role === 'assistant' ? 'out' : 'in'}`}>
+                    <p>{text}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
