@@ -994,7 +994,11 @@ body:has(.modal-overlay.open){overflow:hidden;}
 .wa-inbox-dot{width:8px;height:8px;border-radius:50%;background:var(--coral);flex:none;}
 .wa-inbox-row-preview{font-size:12px;color:var(--slate);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .wa-inbox-row-time{font-size:10.5px;color:var(--slate-light);margin-top:2px;}
-.wa-inbox-thread-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line-2);}
+/* Same sticky-inside-a-modal-box technique as .modal-header-row (see that
+   rule's comment) — this one's used inside the WhatsApp/Calls thread
+   modals instead, which keep their own border-bottom/spacing, so it's a
+   separate rule rather than just reusing that class name. */
+.wa-inbox-thread-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line-2);position:sticky;top:-28px;background:#fff;z-index:5;margin:-28px -28px 14px;padding:28px 28px 14px;}
 @media(max-width:800px){
   .wa-inbox-list{max-height:260px;}
 }
