@@ -492,6 +492,58 @@ async function confirmCashBooking(req, res, next) {
 }
 
 /**
+ * POST /api/payments/:orderId/cash-paid — ADMIN/STAFF only. Distinct from
+ * confirmCashBooking above: that one defers collection to pickup
+ * (CASH_PENDING, status stays PICKUP_CONFIRMED); this is for when the
+ * customer paid cash in person right now — e.g. a walk-in, or staff
+ * editing an order while the customer is still there — so it goes straight
+ * to PAID, the same end state a completed Razorpay payment reaches in
+ * markOrdersPaidForProviderOrder above.
+ */
+async function confirmCashPaidNow(req, res, next) {
+  try {
+    const order = await prisma.order.findUnique({ where: { id: req.params.orderId } });
+    if (!order) return res.status(404).json({ error: 'Order not found' });
+    if (!PAYABLE_STATUSES.includes(order.status)) {
+      return res.status(409).json({ error: `Order ${order.orderNumber} is not awaiting payment (status: ${order.status})` });
+    }
+    if (order.pricingPending) {
+      return res.status(409).json({ error: 'This order has no fixed price yet — use "Confirm — pay cash at pickup" instead.' });
+    }
+    if (!order.dgAcknowledged) {
+      return res.status(409).json({ error: 'Please acknowledge the dangerous goods declaration first' });
+    }
+    if (!order.otpVerifiedAt) {
+      return res.status(409).json({ error: 'Please verify your email before proceeding to payment' });
+    }
+
+    await prisma.payment.upsert({
+      where: { orderId: order.id },
+      update: { provider: 'cash', method: 'cash', amount: order.grandTotal, currency: order.currency, status: 'SUCCEEDED' },
+      create: { orderId: order.id, provider: 'cash', method: 'cash', amount: order.grandTotal, currency: order.currency, status: 'SUCCEEDED' },
+    });
+
+    const { count } = await prisma.order.updateMany({
+      where: { id: order.id, status: { in: PAYABLE_STATUSES } },
+      data: { status: 'PAID', trackingNumber: order.orderNumber },
+    });
+    if (count > 0) {
+      await prisma.trackingEvent.create({
+        data: { orderId: order.id, status: 'PAID', note: `Cash payment of ₹${Number(order.grandTotal).toFixed(2)} collected and confirmed by staff` },
+      });
+      notifyOrderStatusChange(order.id, 'PAID');
+      await awardReferralRewardIfEligible(order);
+    }
+
+    const updated = await prisma.order.findUnique({ where: { id: order.id }, include: { payment: true } });
+    res.json({ order: updated });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ error: err.message });
+    next(err);
+  }
+}
+
+/**
  * POST /api/payments/combined/cash
  * Same "several saved bookings paid together" grouping as
  * createCombinedOrder, except there's no Razorpay order to share — cash is
