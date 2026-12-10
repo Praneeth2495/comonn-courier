@@ -72,10 +72,15 @@ export default function WhatsappInboxPanel() {
   if (conversations === null) return <LoadingLogo />;
 
   const existingLabels = [...new Set(conversations.map((c) => c.label).filter(Boolean))].sort();
+  const term = q.trim().toLowerCase();
   const visibleConversations = conversations.filter((c) => {
-    if (!labelFilter) return true;
-    if (labelFilter === 'LABELLED') return Boolean(c.label);
-    return c.label === labelFilter;
+    if (labelFilter === 'LABELLED' ? !c.label : labelFilter && c.label !== labelFilter) return false;
+    if (!term) return true;
+    return (
+      c.phone.toLowerCase().includes(term) ||
+      c.customerName?.toLowerCase().includes(term) ||
+      c.lastMessage.body?.toLowerCase().includes(term)
+    );
   });
 
   return (
