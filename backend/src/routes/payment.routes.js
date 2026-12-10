@@ -24,6 +24,9 @@ router.post('/combined/cash', optionalAuth, confirmCombinedCashBooking);
 router.post('/:orderId/order', optionalAuth, createOrder);
 router.post('/:orderId/confirm', optionalAuth, confirmPayment);
 router.post('/:orderId/cash', optionalAuth, confirmCashBooking);
+// Staff asserting cash was collected in person right now, not deferred to
+// pickup — same trust level as balance-manual below.
+router.post('/:orderId/cash-paid', requireAuth, requireRole('ADMIN', 'STAFF'), confirmCashPaidNow);
 router.get('/:orderId', optionalAuth, getPaymentStatus);
 
 // Balance top-up (an already-paid order's price went up after a staff
