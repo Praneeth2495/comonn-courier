@@ -41,7 +41,7 @@ export default function Login() {
           <p className="quote" style={{ marginTop: 22 }}>&quot;Ship anywhere. Track everything. One dashboard for every order.&quot;</p>
         </div>
         <div className="auth-stats">
-          <div><b>5</b><span>Countries served</span></div>
+          <div><b>19</b><span>Countries served</span></div>
           <div><b>24/7</b><span>Support line</span></div>
           <div><b>₹1.5L</b><span>Transit warranty</span></div>
         </div>
