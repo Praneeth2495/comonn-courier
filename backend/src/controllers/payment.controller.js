@@ -742,6 +742,7 @@ module.exports = {
   handleWebhook,
   getPaymentStatus,
   confirmCashBooking,
+  confirmCashPaidNow,
   confirmCombinedCashBooking,
   createBalanceOrder,
   confirmBalancePayment,
