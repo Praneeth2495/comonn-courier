@@ -88,6 +88,12 @@ export default function WhatsappInboxPanel() {
       <h1 className="h-lg" style={{ marginBottom: 4 }}>WhatsApp</h1>
       <p className="lead" style={{ marginBottom: 16 }}>Customer replies to order notifications, and your own replies back.</p>
 
+      <div className="dash-toolbar" style={{ marginBottom: existingLabels.length > 0 ? 14 : 0 }}>
+        <div className="search-box">
+          🔍<input placeholder="Search name, phone, message…" value={q} onChange={(e) => setQ(e.target.value)} />
+        </div>
+      </div>
+
       {existingLabels.length > 0 && (
         <div className="chip-filter-row" style={{ marginBottom: 14 }}>
           <div className={`chip-filter loc ${!labelFilter ? 'active' : ''}`} onClick={() => setLabelFilter('')}>All</div>
