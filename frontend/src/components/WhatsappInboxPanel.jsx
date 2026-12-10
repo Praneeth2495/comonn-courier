@@ -17,6 +17,7 @@ export default function WhatsappInboxPanel() {
   // '' = all conversations, 'LABELLED' = any label set, or one specific
   // label string — lets staff come back later and find whatever they
   // flagged, instead of scrolling the whole inbox looking for it.
+  const [q, setQ] = useState('');
   const [labelFilter, setLabelFilter] = useState('');
   const [labelDraft, setLabelDraft] = useState('');
   const [savingLabel, setSavingLabel] = useState(false);
