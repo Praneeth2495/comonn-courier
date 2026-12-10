@@ -65,7 +65,7 @@ export default function WhatsappThread({ phone, orderId, messages, onSent }) {
 
   return (
     <div className="wa-thread">
-      <div className="wa-thread-messages">
+      <div className="wa-thread-messages" ref={messagesRef}>
         {(!messages || messages.length === 0) && (
           <p style={{ fontSize: 12.5, color: 'var(--slate-light)' }}>No messages yet.</p>
         )}
