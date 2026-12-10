@@ -23,6 +23,18 @@ export default function WhatsappThread({ phone, orderId, messages, onSent }) {
   const [body, setBody] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
+  const messagesRef = useRef(null);
+
+  // Messages render oldest-first (correct reading order), but opening a
+  // thread — or a new message arriving — should land on the most recent
+  // one, not leave the scrollable box sitting at the top showing the
+  // oldest. No dependency on `messages` itself (a new array reference each
+  // poll) — length + phone is enough to catch "thread just opened" and
+  // "a message was added" without re-scrolling on every unrelated re-render.
+  useEffect(() => {
+    const el = messagesRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [phone, messages?.length]);
 
   const lastInbound = messages?.filter((m) => m.direction === 'IN').slice(-1)[0];
   const sessionExpiresAt = lastInbound ? new Date(new Date(lastInbound.createdAt).getTime() + SESSION_WINDOW_MS) : null;
