@@ -61,6 +61,15 @@ model User {
   // 1-hour account-setup follow-up email (see accountSetupFollowup.js).
   passwordSetAt           DateTime?
   accountSetupEmailSentAt DateTime?
+  // Single-device-login enforcement for internal roles (ADMIN/STAFF/
+  // ACCOUNTS/DRIVER) — see middleware/auth.js. Null for CUSTOMER, which
+  // isn't restricted. Each login/set-password overwrites this with a fresh
+  // random value and embeds the same value in the issued JWT; requireAuth
+  // then rejects any older token whose embedded value no longer matches
+  // what's here, which is what actually logs the previous device out the
+  // next time it makes a request (JWTs are otherwise stateless and can't
+  // be revoked any other way before they expire).
+  currentSessionId        String?
   // Free-text home-region label for a DRIVER account only (e.g. "HYD") —
   // shown alongside their name in the "send to driver" picker so staff can
   // tell two same-named drivers apart. Meaningless for any other role.
