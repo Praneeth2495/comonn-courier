@@ -210,7 +210,7 @@ function CreateInvoiceModal({ direction, onClose, onCreated }) {
     try {
       const formData = new FormData();
       formData.append('direction', direction);
-      if (direction === 'PAYABLE') formData.append('staffId', staffId);
+      if (direction === 'PAYABLE') formData.append('staffName', staffName);
       formData.append('partyName', partyName);
       if (businessName) formData.append('businessName', businessName);
       formData.append('description', description);
