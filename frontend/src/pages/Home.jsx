@@ -228,6 +228,14 @@ export default function Home() {
   }
 
   function pickDestinationSuggestion(s) {
+    // Collapses the on-screen keyboard on tap, same as the origin field —
+    // the input never blurs naturally here (onMouseDown preventDefault on
+    // the suggestion button blocks it, so the list survives long enough for
+    // the click to land), so it's forced explicitly. Called first, before
+    // the state updates below: those run in the same batch and overwrite
+    // whatever the resulting onBlur's own (stale-closure) cleanup set, so
+    // the final values are always this function's, not blur's.
+    destinationInputRef.current?.blur();
     // Ireland: the input holds the customer's own full Eircode, not the
     // 3-character routing key `s.postcode` matched against — overwriting it
     // would throw away the exact-building detail they just typed.
