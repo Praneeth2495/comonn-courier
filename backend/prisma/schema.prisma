@@ -487,11 +487,13 @@ model PartyInvoice {
   // reimbursement this is) — distinct from createdById below, which is
   // whoever in Accounts actually entered the record. Required on create
   // for PAYABLE (enforced in the controller, not here, since RECEIVABLE
-  // invoices have no such concept). Salary rows already captured this via
-  // SalaryPaymentModal's own employeeUserId; this generalizes it to every
-  // Payable invoice, not just salary ones.
-  staffId          String?
-  staff            User?                 @relation("PartyInvoiceStaff", fields: [staffId], references: [id])
+  // invoices have no such concept). Free text, not a User reference —
+  // started out as a staffId FK into the roster dropdown, but switched
+  // back to a plain name field so it can cover anyone the admin wants to
+  // bill against, not just people with a login (e.g. an outside vendor's
+  // own staff, or someone not onboarded here yet). Salary rows already
+  // capture this via SalaryPaymentModal's own employeeUserId.
+  staffName        String?
   // Direct branch tag for PAYABLE entries that have no manifest/orders to
   // derive a branch from (salary being the main case — see the Payable
   // tab's Salary quick-add) — manifest-linked costs never set this, since
