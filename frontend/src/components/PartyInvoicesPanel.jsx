@@ -684,10 +684,27 @@ function SalaryPaymentModal({ invoice, prefill, onClose, onCreated }) {
   const [amount, setAmount] = useState(invoice ? String(invoice.amount) : prefill?.amount != null ? String(prefill.amount) : '');
   const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
   const [dueDate, setDueDate] = useState(() => (invoice ? toDateInputValue(invoice.dueDate) : new Date().toISOString().slice(0, 10)));
+  // Full/partial only applies to a brand-new payment — an existing
+  // invoice's own amount is just directly editable, same as before.
+  const [paymentType, setPaymentType] = useState('full');
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [showValidation, setShowValidation] = useState(false);
   const formRef = useRef(null);
+
+  // The employee's onboarding-configured monthly salary — the proration
+  // basis for a partial payment. Not the live `amount` field, since that's
+  // freely editable and would otherwise double-prorate an already-prorated
+  // value if the admin tweaks the dates again after a first calculation.
+  const monthlySalary = prefill?.amount != null ? Number(prefill.amount) : null;
+
+  useEffect(() => {
+    if (paymentType !== 'partial') return;
+    const prorated = prorateSalary(monthlySalary, fromDate, toDate);
+    if (prorated != null) setAmount(String(prorated));
+  }, [paymentType, monthlySalary, fromDate, toDate]);
 
   useEffect(() => {
     Promise.all([
