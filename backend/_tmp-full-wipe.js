@@ -50,7 +50,7 @@ async function main() {
     // then BoxBooking (cascades BoxBookingComment).
     counts.boxPayment = (await tx.boxPayment.deleteMany({})).count;
     counts.boxBooking = (await tx.boxBooking.deleteMany({})).count;
-  });
+  }, { timeout: 60000 });
 
   console.log(JSON.stringify(counts, null, 2));
 }
