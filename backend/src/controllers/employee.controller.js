@@ -181,6 +181,12 @@ function profileFieldsFromBody(body) {
     dateOfJoining: body.dateOfJoining ? new Date(body.dateOfJoining) : null,
     hubId: body.hubId?.trim() || null,
     salaryAmount: body.salaryAmount !== undefined && body.salaryAmount !== '' ? Number(body.salaryAmount) : null,
+    healthInsuranceNumber: body.healthInsuranceNumber?.trim() || null,
+    healthInsuranceProvider: body.healthInsuranceProvider?.trim() || null,
+    healthInsuranceAmountMonth: body.healthInsuranceAmountMonth !== undefined && body.healthInsuranceAmountMonth !== '' ? Number(body.healthInsuranceAmountMonth) : null,
+    termInsuranceNumber: body.termInsuranceNumber?.trim() || null,
+    termInsuranceProvider: body.termInsuranceProvider?.trim() || null,
+    termInsuranceAmountMonth: body.termInsuranceAmountMonth !== undefined && body.termInsuranceAmountMonth !== '' ? Number(body.termInsuranceAmountMonth) : null,
     ...employeeFillableFieldsFromBody(body),
   };
 }
