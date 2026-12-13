@@ -698,7 +698,10 @@ async function computeBranchCosts(branchKey, sets, window, onRow) {
 }
 
 /**
- * GET /api/admin/accounts/overview?range=today|yesterday|thisWeek|currentMonth|threeMonths|sixMonths|year&branch=<any active Hub name>
+ * GET /api/admin/accounts/overview?range=today|yesterday|thisWeek|currentMonth|threeMonths|sixMonths|year|custom&from=YYYY-MM-DD&to=YYYY-MM-DD&branch=<any active Hub name>
+ * from/to only apply (and are required) when range=custom — any other
+ * combination (missing dates, from after to, or an invalid range value)
+ * falls back to currentMonth.
  * Powers the Accounts page's Overview tab — gross/net revenue, operating
  * cost, and profit for the selected window, bucketed for the trend chart,
  * plus a revenue-by-channel/destination/hub split and a point-in-time
