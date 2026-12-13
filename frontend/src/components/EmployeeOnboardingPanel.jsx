@@ -347,7 +347,7 @@ function EmployeeFormModal({ mode, employeeId, onClose, onSaved }) {
                 <div className="field">
                   <label>Hub</label>
                   <select className="select" value={form.hubId} onChange={(e) => update('hubId', e.target.value)}>
-                    <option value="">—</option>
+                    <option value="">Unassigned</option>
                     {hubs.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
                   </select>
                 </div>
