@@ -92,7 +92,7 @@ async function login(req, res, next) {
     const valid = await bcrypt.compare(password, user.passwordHash);
     if (!valid) return res.status(401).json({ error: 'Invalid credentials' });
 
-    const token = signUserToken(user);
+    const token = await issueSessionToken(user);
     res.json({
       token,
       user: { id: user.id, email: user.email, fullName: user.fullName, role: user.role, allowedPages: user.allowedPages, allowedOrderTabs: user.allowedOrderTabs, allowedAccountsTabs: user.allowedAccountsTabs, allowedOverviewTabs: user.allowedOverviewTabs, allowedPrintLabelTabs: user.allowedPrintLabelTabs, allowedBatchScanTabs: user.allowedBatchScanTabs },
