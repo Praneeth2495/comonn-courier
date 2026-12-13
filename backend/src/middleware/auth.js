@@ -6,12 +6,33 @@ function extractBearerToken(req) {
   return header.startsWith('Bearer ') ? header.slice(7) : null;
 }
 
-function requireAuth(req, res, next) {
+// Internal roles only (see auth.controller.js's issueSessionToken, which
+// stamps these tokens with a sessionId in the first place) — a CUSTOMER
+// token never has one, so isn't subject to this check.
+const SINGLE_SESSION_ROLES = ['ADMIN', 'STAFF', 'ACCOUNTS', 'DRIVER'];
+
+// Logging in (or setting a password) anywhere overwrites User.currentSessionId
+// with a fresh value, which is what actually forces every OTHER device's
+// already-issued token to fail this check on its next request — a JWT is
+// otherwise valid until it expires regardless of a later login elsewhere,
+// so this DB read (cheap, indexed PK lookup) is the only way to revoke one
+// early. Only runs for the roles single-device applies to; a CUSTOMER
+// token skips the query entirely.
+async function checkSingleSession(payload) {
+  if (!SINGLE_SESSION_ROLES.includes(payload.role) || !payload.sessionId) return true;
+  const dbUser = await prisma.user.findUnique({ where: { id: payload.id }, select: { currentSessionId: true } });
+  return Boolean(dbUser) && dbUser.currentSessionId === payload.sessionId;
+}
+
+async function requireAuth(req, res, next) {
   const token = extractBearerToken(req);
   if (!token) return res.status(401).json({ error: 'Missing bearer token' });
 
   try {
     const payload = jwt.verify(token, process.env.JWT_SECRET);
+    if (!(await checkSingleSession(payload))) {
+      return res.status(401).json({ error: 'You\'ve been logged out because this account signed in on another device.' });
+    }
     req.user = payload; // { id, role, email }
     next();
   } catch (err) {
