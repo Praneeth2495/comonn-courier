@@ -5,7 +5,6 @@ async function main() {
   const counts = {};
 
   await prisma.$transaction(async (tx) => {
-    void 0;
     // 1. Required-FK dependents of Order — delete entirely, since every
     // order is being removed.
     counts.invoice = (await tx.invoice.deleteMany({})).count;
