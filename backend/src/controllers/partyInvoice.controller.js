@@ -261,17 +261,20 @@ async function listEmployeesForSalaryRoster(req, res, next) {
 
 /**
  * POST /api/admin/party-invoices/salary — { employeeUserId, amount,
- * month (YYYY-MM), dueDate } — the Payable tab's salary quick-add: picks
- * a staff member instead of typing a party name, and tags the invoice
- * category SALARY so it groups separately from the manifest cost
- * categories in the Accounts Overview cost breakdown. Plain PartyInvoice
- * creation under the hood (no manifestId — salaries are never
- * manifest-linked), reusing the same invoice-number sequence and PDF
- * generation as every other payable.
+ * month (YYYY-MM), dueDate, fromDate?, toDate? } — the Payable tab's salary
+ * quick-add: picks a staff member instead of typing a party name, and tags
+ * the invoice category SALARY so it groups separately from the manifest
+ * cost categories in the Accounts Overview cost breakdown. fromDate/toDate
+ * are only sent for a partial-month payment (the frontend already prorates
+ * `amount` off them before this ever gets called) — present only to label
+ * the invoice's description with the exact range paid, not re-derived or
+ * re-validated here. Plain PartyInvoice creation under the hood (no
+ * manifestId — salaries are never manifest-linked), reusing the same
+ * invoice-number sequence and PDF generation as every other payable.
  */
 async function createSalaryPayment(req, res, next) {
   try {
-    const { employeeUserId, amount, month, dueDate, hubId } = req.body;
+    const { employeeUserId, amount, month, dueDate, hubId, fromDate, toDate } = req.body;
     if (!employeeUserId || !amount || !dueDate) {
       return res.status(400).json({ error: 'employeeUserId, amount and dueDate are required' });
     }
@@ -281,6 +284,10 @@ async function createSalaryPayment(req, res, next) {
     const amountNum = Number(amount);
     const invoiceNumber = await generatePartyInvoiceNumber('PAYABLE');
     const monthLabel = month ? new Date(`${month}-01T00:00:00.000Z`).toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : null;
+    const fmtShortDate = (iso) => new Date(`${iso}T00:00:00.000Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+    const description = fromDate && toDate
+      ? `Salary (partial) — ${fmtShortDate(fromDate)} to ${fmtShortDate(toDate)}`
+      : monthLabel ? `Salary — ${monthLabel}` : 'Salary payment';
 
     const invoice = await prisma.partyInvoice.create({
       data: {
@@ -289,7 +296,7 @@ async function createSalaryPayment(req, res, next) {
         partyName: employee.fullName,
         businessName: employee.email,
         email: employee.email,
-        description: monthLabel ? `Salary — ${monthLabel}` : 'Salary payment',
+        description,
         amount: amountNum,
         gstPercent: 0,
         totalAmount: amountNum,
