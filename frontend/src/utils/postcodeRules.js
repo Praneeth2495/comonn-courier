@@ -23,14 +23,8 @@ export const POSTCODE_RULES = {
   // identify one specific building, which no suggestion list could ever
   // enumerate, so they're taken as-is rather than matched against anything.
   IE: { maxLength: 8, digitsOnly: false, suggestMinLength: 7, hint: 'Enter your full Eircode, e.g. D02 AF30' },
-  // suggestMinLength: with 4,086 Dutch postcodes, a 3-digit prefix match
-  // (the default gate below) returns a long, unhelpful list — only worth
-  // querying once the full 4-digit code is typed.
-  NL: { maxLength: 4, digitsOnly: true, suggestMinLength: 4, hint: 'Netherlands postcodes are 4 digits' },
-  // suggestMinLength: with 18,887 Swedish postcodes, a 3-digit prefix match
-  // (the default gate below) returns dozens of unhelpful rows — only worth
-  // querying once the full 5-digit code is typed.
-  SE: { maxLength: 5, digitsOnly: true, suggestMinLength: 5, hint: 'Sweden postcodes are 5 digits' },
+  NL: { maxLength: 4, digitsOnly: true, hint: 'Netherlands postcodes are 4 digits' },
+  SE: { maxLength: 5, digitsOnly: true, hint: 'Sweden postcodes are 5 digits' },
   // UAE has no real postal code system — this field is repurposed as an
   // Emirate picker instead (see the 7 PostcodeSuggestion rows seeded for
   // AE), so it must accept letters, not just digits.
