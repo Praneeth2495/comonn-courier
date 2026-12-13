@@ -211,6 +211,8 @@ const EMPTY_FORM = {
   emergencyContactName: '', emergencyContactRelation: '', emergencyContactPhone: '',
   idProofType: '', idProofNumber: '', idProofType2: '', idProofNumber2: '',
   bankAccountName: '', bankAccountNumber: '', bankIfsc: '', bankName: '',
+  healthInsuranceNumber: '', healthInsuranceProvider: '', healthInsuranceAmountMonth: '',
+  termInsuranceNumber: '', termInsuranceProvider: '', termInsuranceAmountMonth: '',
 };
 
 function EmployeeFormModal({ mode, employeeId, onClose, onSaved }) {
