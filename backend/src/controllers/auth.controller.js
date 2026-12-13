@@ -241,7 +241,7 @@ async function setPassword(req, res, next) {
       data: { usedAt: new Date() },
     });
 
-    const jwtToken = signUserToken(user);
+    const jwtToken = await issueSessionToken(user);
     res.json({
       token: jwtToken,
       user: { id: user.id, email: user.email, fullName: user.fullName, role: user.role, allowedPages: user.allowedPages, allowedOrderTabs: user.allowedOrderTabs, allowedAccountsTabs: user.allowedAccountsTabs, allowedOverviewTabs: user.allowedOverviewTabs, allowedPrintLabelTabs: user.allowedPrintLabelTabs, allowedBatchScanTabs: user.allowedBatchScanTabs },
