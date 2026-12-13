@@ -622,6 +622,7 @@ export default function Quote() {
                   onChange={handleDestinationCountryChange}
                 />
                 <input
+                  ref={destinationInputRef}
                   required
                   minLength={getPostcodeMinLength(destinationCountryCode)}
                   placeholder={getDestinationFieldLabel(destinationCountryCode)}
