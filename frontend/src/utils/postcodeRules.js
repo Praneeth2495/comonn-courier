@@ -63,12 +63,18 @@ export function isPostcodeIncomplete(raw, countryCode) {
 }
 
 // How many characters must be typed before querying for suggestions at
-// all — defaults to 3 (a reasonable narrowing point for most countries),
-// overridden per-country above where that default returns too many/useless
-// matches (see SE/NL), or where the count needs to ignore a formatting
-// space (see IE, "D02 AF30").
+// all. A digit-only postcode (AU, NZ, US, etc.) is a fixed-length code
+// shared by multiple suburbs, so a partial prefix just returns a long,
+// unhelpful list — only worth querying once the full code is typed, hence
+// defaulting to the country's own maxLength. Non-digit formats (CA/GB,
+// which store one unique postcode per address rather than per area, and
+// AE/SA/KW's free-text picker fields) fall back to a flat 3-character
+// narrowing point instead, unless overridden per-country above (see IE,
+// which needs the count to ignore a formatting space, and PT, which is
+// only worth querying once its 4-digit district prefix is typed).
 function getSuggestMinLength(countryCode) {
-  return getPostcodeRule(countryCode).suggestMinLength || 3;
+  const rule = getPostcodeRule(countryCode);
+  return rule.suggestMinLength || (rule.digitsOnly ? rule.maxLength : 3);
 }
 export function isReadyForSuggestions(raw, countryCode) {
   return raw.replace(/\s+/g, '').length >= getSuggestMinLength(countryCode);
