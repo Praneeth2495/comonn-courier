@@ -707,8 +707,12 @@ async function computeBranchCosts(branchKey, sets, window, onRow) {
  */
 async function accountsOverview(req, res, next) {
   try {
-    const rangeKey = ACCOUNTS_RANGE_KEYS.includes(req.query.range) ? req.query.range : 'currentMonth';
-    const { fromIso, toIso, window, prevWindow, granularity } = accountsWindowFor(rangeKey);
+    const isValidIsoDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
+    const customFromIso = isValidIsoDate(req.query.from) ? req.query.from : null;
+    const customToIso = isValidIsoDate(req.query.to) ? req.query.to : null;
+    const wantsCustom = req.query.range === 'custom' && customFromIso && customToIso && customFromIso <= customToIso;
+    const rangeKey = wantsCustom ? 'custom' : (ACCOUNTS_RANGE_KEYS.includes(req.query.range) ? req.query.range : 'currentMonth');
+    const { fromIso, toIso, window, prevWindow, granularity } = accountsWindowFor(rangeKey, customFromIso, customToIso);
 
     // Same "did money actually move" exclusion the Overview summary card
     // uses — DRAFT/UNFINISHED/PENDING_PAYMENT/PICKUP_CONFIRMED/CANCELLED
