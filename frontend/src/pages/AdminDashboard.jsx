@@ -1881,6 +1881,13 @@ function AccountsOverviewPanel() {
               <button key={key} className={`range-pill ${range === key ? 'active' : ''}`} onClick={() => setRange(key)}>{label}</button>
             ))}
           </div>
+          {range === 'custom' && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <input className="input" type="date" style={{ width: 150 }} value={customFrom} max={customTo} onChange={(e) => setCustomFrom(e.target.value)} />
+              <span style={{ color: 'var(--slate-light)' }}>to</span>
+              <input className="input" type="date" style={{ width: 150 }} value={customTo} min={customFrom} max={todayDateInputValue()} onChange={(e) => setCustomTo(e.target.value)} />
+            </div>
+          )}
         </div>
         <div className="acct-ov-window">{data.window.from} → {data.window.to}</div>
       </div>
