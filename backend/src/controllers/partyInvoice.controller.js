@@ -183,9 +183,9 @@ async function updateInvoice(req, res, next) {
       if (category !== undefined) data.category = VALID_CATEGORIES.includes(category) ? category : null;
       if (manifestId !== undefined) data.manifestId = manifestId || null;
       if (hubId !== undefined) data.hubId = hubId || null;
-      if (staffId !== undefined) {
-        if (!staffId) return res.status(400).json({ error: 'staffId cannot be cleared on a payable invoice' });
-        data.staffId = staffId;
+      if (staffName !== undefined) {
+        if (!staffName.trim()) return res.status(400).json({ error: 'staffName cannot be cleared on a payable invoice' });
+        data.staffName = staffName.trim();
       }
       const nextManifestId = data.manifestId !== undefined ? data.manifestId : existing.manifestId;
       const nextCategory = data.category !== undefined ? data.category : existing.category;
