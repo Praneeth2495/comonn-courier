@@ -441,6 +441,7 @@ export default function Home() {
                     onChange={handleDestinationCountryChange}
                   />
                   <input
+                    ref={destinationInputRef}
                     required
                     minLength={getPostcodeMinLength(destinationCountryCode)}
                     placeholder={getDestinationFieldLabel(destinationCountryCode)}
