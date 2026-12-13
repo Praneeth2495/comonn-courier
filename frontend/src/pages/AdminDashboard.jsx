@@ -1745,7 +1745,16 @@ const ACCOUNTS_RANGE_OPTIONS = [
   ['threeMonths', '3 Months'],
   ['sixMonths', '6 Months'],
   ['year', 'Year'],
+  ['custom', 'Custom'],
 ];
+function todayDateInputValue() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function monthStartDateInputValue() {
+  const d = monthStart(new Date());
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 // 'TOTAL' means no filter — every other option is a real, active Hub name
 // (one per India region now — see admin.controller.js's loadBranchKeys),
 // fetched fresh rather than hardcoded since the hub list isn't fixed.
