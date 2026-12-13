@@ -647,6 +647,28 @@ function EditInvoiceModal({ invoiceId, onClose, onSaved }) {
   );
 }
 
+// Prorates a monthly salary for a partial payment — days are counted
+// inclusive of both ends (1 Dec to 1 Dec is a single paid day), against
+// however many days are in the calendar month `fromIso` falls in (a range
+// crossing into a second month still prorates off the first month's length,
+// which covers the common case — a partial month at the start/end of
+// someone's employment — without needing a cross-month split).
+function daysInclusive(fromIso, toIso) {
+  const from = new Date(`${fromIso}T00:00:00Z`);
+  const to = new Date(`${toIso}T00:00:00Z`);
+  return Math.round((to - from) / 86400000) + 1;
+}
+function daysInMonthOf(iso) {
+  const [y, m] = iso.split('-').map(Number);
+  return new Date(Date.UTC(y, m, 0)).getUTCDate();
+}
+function prorateSalary(monthlySalary, fromIso, toIso) {
+  if (!monthlySalary || !fromIso || !toIso || fromIso > toIso) return null;
+  const days = daysInclusive(fromIso, toIso);
+  const total = daysInMonthOf(fromIso);
+  return Math.round((monthlySalary * days / total) * 100) / 100;
+}
+
 // Also doubles as the edit form when `invoice` is passed — the
 // employee/month fields are create-only (an existing invoice's partyName
 // etc. don't change), but hub/amount/due date are editable either way.
