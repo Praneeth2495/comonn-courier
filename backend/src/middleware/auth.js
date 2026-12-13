@@ -80,13 +80,14 @@ function requirePage(...pageKeys) {
 }
 
 /** Populates req.user if a valid token is present, but does not reject if absent. */
-function optionalAuth(req, _res, next) {
+async function optionalAuth(req, _res, next) {
   const token = extractBearerToken(req);
   if (!token) return next();
   try {
-    req.user = jwt.verify(token, process.env.JWT_SECRET);
+    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    if (await checkSingleSession(payload)) req.user = payload;
   } catch (_err) {
-    // ignore invalid token in optional mode
+    // ignore invalid (or now-superseded) token in optional mode
   }
   next();
 }
