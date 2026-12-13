@@ -234,6 +234,8 @@ export default function Home() {
     setDestinationPicked(s);
     setDestinationSuggestions([]);
     setDestinationPostcodeNotFound(false);
+    // Same reasoning as pickOriginSuggestion above.
+    setDestinationFocused(false);
   }
 
   // Home's instant-booking box is a teaser for the Book page's full form —
