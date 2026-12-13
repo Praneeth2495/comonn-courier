@@ -501,9 +501,24 @@ function istDayBoundsUtc(fromIso, toIso) {
   return { gte, lte };
 }
 
-function accountsWindowFor(rangeKey) {
+// Admin-picked from/to (inclusive, both ends) — granularity scales with the
+// span same as the trailing-window presets below (day for anything within
+// a month, isoweek up to ~6 months, month beyond that), and the "previous"
+// comparison window is an equal-length window immediately before `fromIso`,
+// same like-for-like convention as every other range.
+function customAccountsWindow(fromIso, toIso) {
+  const spanDays = Math.round((new Date(`${toIso}T00:00:00.000Z`) - new Date(`${fromIso}T00:00:00.000Z`)) / 86400000) + 1;
+  const granularity = spanDays <= 31 ? 'day' : spanDays <= 190 ? 'isoweek' : 'month';
+  const prevToIso = isoDateIst(new Date(new Date(`${fromIso}T00:00:00.000+05:30`).getTime() - 86400000));
+  const prevFromIso = isoDateIst(new Date(new Date(`${fromIso}T00:00:00.000+05:30`).getTime() - spanDays * 86400000));
+  return { fromIso, toIso, window: istDayBoundsUtc(fromIso, toIso), prevWindow: istDayBoundsUtc(prevFromIso, prevToIso), granularity };
+}
+
+function accountsWindowFor(rangeKey, customFromIso, customToIso) {
   const todayIso = isoDateIst(new Date());
   const granularity = ACCOUNTS_GRANULARITY[rangeKey];
+
+  if (rangeKey === 'custom') return customAccountsWindow(customFromIso, customToIso);
 
   if (rangeKey === 'today') {
     const yestIso = isoDateIst(daysAgo(1));
