@@ -348,6 +348,8 @@ export default function Quote() {
     setDestinationPicked(s);
     setDestinationSuggestions([]);
     setDestinationPostcodeNotFound(false);
+    // Same reasoning as pickOriginSuggestion above.
+    setDestinationFocused(false);
   }
 
   // Ireland: send the matched routing key for pricing/zone/airport
