@@ -1796,6 +1796,10 @@ const MOCK_ACCOUNTS = import.meta.env.DEV && new URLSearchParams(window.location
 function AccountsOverviewPanel() {
   const [range, setRange] = useState('currentMonth');
   const [branch, setBranch] = useState('TOTAL');
+  // Defaults to the current month-to-date so switching to "Custom" starts on
+  // an already-valid window instead of two empty/invalid date fields.
+  const [customFrom, setCustomFrom] = useState(monthStartDateInputValue);
+  const [customTo, setCustomTo] = useState(todayDateInputValue);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [hover, setHover] = useState(null); // { x, y, label, gross, cost, net, profit }
@@ -1809,6 +1813,9 @@ function AccountsOverviewPanel() {
   }, []);
 
   useEffect(() => {
+    // Custom range needs both ends filled in, in order — wait rather than
+    // fire a request the backend would just reject/fall back on anyway.
+    if (range === 'custom' && (!customFrom || !customTo || customFrom > customTo)) return;
     if (MOCK_ACCOUNTS) {
       import('./accountsOverviewMockData').then(({ buildMockAccountsOverview }) => {
         setData(buildMockAccountsOverview(range));
@@ -1818,11 +1825,13 @@ function AccountsOverviewPanel() {
     }
     setLoading(true);
     let cancelled = false;
-    client.get('/admin/accounts/overview', { params: { range, branch: branch === 'TOTAL' ? undefined : branch } }).then(({ data }) => {
+    const params = { range, branch: branch === 'TOTAL' ? undefined : branch };
+    if (range === 'custom') { params.from = customFrom; params.to = customTo; }
+    client.get('/admin/accounts/overview', { params }).then(({ data }) => {
       if (!cancelled) setData(data);
     }).finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [range, branch]);
+  }, [range, branch, customFrom, customTo]);
 
   if (!data) {
     return <div className="card" style={{ padding: 24, color: 'var(--slate)' }}>{loading ? 'Loading…' : 'Could not load the accounts overview.'}</div>;
