@@ -778,12 +778,31 @@ function SalaryPaymentModal({ invoice, prefill, onClose, onCreated }) {
                 {hubs.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
               </select>
             </div>
+            {!invoice && paymentType === 'partial' && (
+              <div style={{ display: 'flex', gap: 10 }}>
+                <div className="field" style={{ flex: 1 }}>
+                  <label>From date <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
+                  <input className="input" type="date" required max={toDate || undefined} value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
+                </div>
+                <div className="field" style={{ flex: 1 }}>
+                  <label>To date <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
+                  <input className="input" type="date" required min={fromDate || undefined} value={toDate} onChange={(e) => setToDate(e.target.value)} />
+                </div>
+              </div>
+            )}
             <div className="field">
               <label>Amount (₹) <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
               <input className="input" type="number" min="0" step="0.01" required value={amount} onChange={(e) => setAmount(e.target.value)} />
+              {!invoice && paymentType === 'partial' && (
+                <p style={{ fontSize: 11.5, color: 'var(--slate-light)', marginTop: 6 }}>
+                  {monthlySalary != null
+                    ? `Calculated from the ${monthlySalary.toLocaleString('en-IN')}/month salary on file — editable if it needs adjusting.`
+                    : 'No monthly salary on file for this employee to calculate from — enter the amount manually.'}
+                </p>
+              )}
             </div>
             <div style={{ display: 'flex', gap: 10 }}>
-              {!invoice && (
+              {!invoice && paymentType === 'full' && (
                 <div className="field" style={{ flex: 1 }}>
                   <label>Month</label>
                   <input className="input" type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
