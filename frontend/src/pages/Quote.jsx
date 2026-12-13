@@ -293,6 +293,14 @@ export default function Quote() {
     setOriginPicked(s);
     setOriginSuggestions([]);
     setOriginPostcodeNotFound(false);
+    // Tapping a suggestion doesn't actually blur the input (see the
+    // onMouseDown preventDefault below, needed so the dropdown survives
+    // long enough for the click to land) — without this, the field keeps
+    // showing the raw typed digits instead of switching to the picked
+    // suggestion's formatted display until a later real blur happens
+    // (e.g. the on-screen keyboard closing), which reads as the selection
+    // "not working" until then.
+    setOriginFocused(false);
   }
 
   // Destination postcode autocomplete — same pattern as origin, but scoped
