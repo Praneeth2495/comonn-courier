@@ -254,6 +254,10 @@ function EmployeeFormModal({ mode, employeeId, onClose, onSaved }) {
         idProofType2: p.idProofType2 || '', idProofNumber2: p.idProofNumber2 || '',
         bankAccountName: p.bankAccountName || '', bankAccountNumber: p.bankAccountNumber || '',
         bankIfsc: p.bankIfsc || '', bankName: p.bankName || '',
+        healthInsuranceNumber: p.healthInsuranceNumber || '', healthInsuranceProvider: p.healthInsuranceProvider || '',
+        healthInsuranceAmountMonth: p.healthInsuranceAmountMonth != null ? String(p.healthInsuranceAmountMonth) : '',
+        termInsuranceNumber: p.termInsuranceNumber || '', termInsuranceProvider: p.termInsuranceProvider || '',
+        termInsuranceAmountMonth: p.termInsuranceAmountMonth != null ? String(p.termInsuranceAmountMonth) : '',
       });
       setExistingIdProof(Boolean(p.hasIdProofFile));
       setExistingIdProof2(Boolean(p.hasIdProofFile2));
