@@ -6,6 +6,24 @@ const { sendEmail } = require('../services/emailService');
 const { issuePasswordSetToken, passwordSetUrl } = require('../services/accountProvisioning');
 const { ensureReferralCode, applyReferralToNewUser } = require('../services/referralService');
 
+// Internal roles only — a CUSTOMER can stay logged in on as many devices
+// as they like, same as before this existed.
+const SINGLE_SESSION_ROLES = ['ADMIN', 'STAFF', 'ACCOUNTS', 'DRIVER'];
+
+// Every place that hands back a fresh JWT after establishing identity
+// (login, set-password) goes through this instead of calling
+// signUserToken directly, so a new login/password-set always invalidates
+// whatever session that user had open elsewhere — see the
+// User.currentSessionId schema comment and middleware/auth.js for the
+// other half of this (the per-request check that actually rejects a
+// stale token).
+async function issueSessionToken(user) {
+  if (!SINGLE_SESSION_ROLES.includes(user.role)) return signUserToken(user);
+  const sessionId = crypto.randomUUID();
+  await prisma.user.update({ where: { id: user.id }, data: { currentSessionId: sessionId } });
+  return signUserToken(user, { sessionId });
+}
+
 // Shared by every place a customer picks their own password (register,
 // change-password, set-password) — guest-checkout accounts are exempt
 // since accountProvisioning.js generates those randomly, never from user
