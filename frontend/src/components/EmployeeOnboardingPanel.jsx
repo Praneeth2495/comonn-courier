@@ -436,6 +436,20 @@ function EmployeeFormModal({ mode, employeeId, onClose, onSaved }) {
               </div>
             </div>
 
+            <div className="detail-section">
+              <h4>Insurance</h4>
+              <div className="grid-2">
+                <div className="field"><label>Health insurance #</label><input className="input" value={form.healthInsuranceNumber} onChange={(e) => update('healthInsuranceNumber', e.target.value)} /></div>
+                <div className="field"><label>Health insurance provider</label><input className="input" value={form.healthInsuranceProvider} onChange={(e) => update('healthInsuranceProvider', e.target.value)} /></div>
+                <div className="field"><label>Health insurance amount/month (₹)</label><input className="input" type="number" min="0" step="0.01" value={form.healthInsuranceAmountMonth} onChange={(e) => update('healthInsuranceAmountMonth', e.target.value)} /></div>
+              </div>
+              <div className="grid-2" style={{ marginTop: 10 }}>
+                <div className="field"><label>Term insurance #</label><input className="input" value={form.termInsuranceNumber} onChange={(e) => update('termInsuranceNumber', e.target.value)} /></div>
+                <div className="field"><label>Term insurance provider</label><input className="input" value={form.termInsuranceProvider} onChange={(e) => update('termInsuranceProvider', e.target.value)} /></div>
+                <div className="field"><label>Term insurance amount/month (₹)</label><input className="input" type="number" min="0" step="0.01" value={form.termInsuranceAmountMonth} onChange={(e) => update('termInsuranceAmountMonth', e.target.value)} /></div>
+              </div>
+            </div>
+
             {mode === 'create' && (
               <p style={{ fontSize: 12.5, color: 'var(--slate)' }}>
                 A login will be created and a "set your password" link emailed to this address — you don't choose their password here.
