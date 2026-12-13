@@ -762,6 +762,15 @@ function SalaryPaymentModal({ invoice, prefill, onClose, onCreated }) {
                 </select>
               </div>
             )}
+            {!invoice && (
+              <div className="field">
+                <label>Payment</label>
+                <div className="range-pills">
+                  <button type="button" className={`range-pill ${paymentType === 'full' ? 'active' : ''}`} onClick={() => setPaymentType('full')}>Full</button>
+                  <button type="button" className={`range-pill ${paymentType === 'partial' ? 'active' : ''}`} onClick={() => setPaymentType('partial')}>Partial</button>
+                </div>
+              </div>
+            )}
             <div className="field">
               <label>Hub <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
               <select className="select" required value={hubId} onChange={(e) => setHubId(e.target.value)}>
