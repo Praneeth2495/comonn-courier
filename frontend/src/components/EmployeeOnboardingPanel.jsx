@@ -390,7 +390,7 @@ function EmployeeFormModal({ mode, employeeId, onClose, onSaved }) {
                 </div>
                 <div className="field"><label>ID number</label><input className="input" value={form.idProofNumber} onChange={(e) => update('idProofNumber', e.target.value)} /></div>
                 <div className="field" style={{ gridColumn: '1 / -1' }}>
-                  <label>Attach ID document</label>
+                  <label>Attach ID document{!existingIdProof && <span style={{ color: 'var(--danger)', fontSize: 12 }}> *</span>}</label>
                   <input className="input" type="file" accept="image/*,.pdf" required={!existingIdProof} onChange={(e) => setIdProofFile(e.target.files?.[0] || null)} />
                   {existingIdProof && !idProofFile && (
                     <button type="button" className="btn btn-outline btn-sm" style={{ marginTop: 8 }} onClick={() => downloadBlob(`/admin/employees/${employeeId}/id-proof`, 'id-proof')}>
