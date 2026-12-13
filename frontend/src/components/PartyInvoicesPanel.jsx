@@ -245,10 +245,7 @@ function CreateInvoiceModal({ direction, onClose, onCreated }) {
           {direction === 'PAYABLE' && (
             <div className="field">
               <label>Staff <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
-              <select className="select" required disabled={loadingStaff} value={staffId} onChange={(e) => setStaffId(e.target.value)}>
-                <option value="">{loadingStaff ? 'Loading…' : 'Select…'}</option>
-                {staff.map((s) => <option key={s.id} value={s.id}>{s.fullName} · {s.role}</option>)}
-              </select>
+              <input className="input" required value={staffName} onChange={(e) => setStaffName(e.target.value)} />
             </div>
           )}
           <div className="field">
