@@ -135,7 +135,6 @@ model User {
   createdMerchants         Merchant[]
   merchantInvoiceComments  MerchantInvoiceComment[]
   partyInvoicesCreated     PartyInvoice[]            @relation("PartyInvoiceCreatedBy")
-  partyInvoicesStaff       PartyInvoice[]            @relation("PartyInvoiceStaff")
   partyInvoiceComments     PartyInvoiceComment[]
   customsClientsCreated    CustomsClient[]
   subContractorsCreated    SubContractor[]          @relation("SubContractorCreatedBy")
