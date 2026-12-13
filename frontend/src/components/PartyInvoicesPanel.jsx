@@ -731,6 +731,8 @@ function SalaryPaymentModal({ invoice, prefill, onClose, onCreated }) {
     try {
       if (invoice) {
         await client.patch(`/admin/party-invoices/${invoice.id}`, { amount, dueDate, hubId: hubId || null });
+      } else if (paymentType === 'partial') {
+        await client.post('/admin/party-invoices/salary', { employeeUserId, amount, month: fromDate.slice(0, 7), fromDate, toDate, dueDate, hubId: hubId || null });
       } else {
         await client.post('/admin/party-invoices/salary', { employeeUserId, amount, month, dueDate, hubId: hubId || null });
       }
