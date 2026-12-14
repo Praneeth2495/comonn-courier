@@ -266,7 +266,16 @@ export default function Payment() {
 
   function changePickupDate(date) {
     setPickupDate(date);
-    syncAddons({ pickupDate: date });
+    // Leaving "In store" clears the hub along with it — it's only ever
+    // meaningful for that option, and leaving a stale one set would let a
+    // later switch back to "In store" skip picking one again.
+    if (date !== 'In store') setHubId('');
+    syncAddons({ pickupDate: date, ...(date !== 'In store' ? { hubId: '' } : {}) });
+  }
+
+  function changeHub(id) {
+    setHubId(id);
+    syncAddons({ hubId: id });
   }
 
   function toggleDg(checked) {
