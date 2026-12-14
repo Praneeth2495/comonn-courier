@@ -352,6 +352,31 @@ async function updateInvoiceStatus(req, res, next) {
   }
 }
 
+/**
+ * DELETE /api/admin/party-invoices/:id — ADMIN only (enforced in the route,
+ * not here — STAFF/ACCOUNTS can otherwise fully manage invoices but
+ * shouldn't be able to permanently remove one). PartyInvoiceComment rows
+ * cascade automatically; a recurring invoice's own clones (childInvoices)
+ * don't, so deleting a root of an active series is blocked with a clear
+ * message rather than a raw FK-constraint 500.
+ */
+async function deleteInvoice(req, res, next) {
+  try {
+    const existing = await prisma.partyInvoice.findUnique({ where: { id: req.params.id } });
+    if (!existing) return res.status(404).json({ error: 'Invoice not found' });
+
+    const childCount = await prisma.partyInvoice.count({ where: { parentInvoiceId: existing.id } });
+    if (childCount > 0) {
+      return res.status(409).json({ error: 'This invoice has recurring copies linked to it — turn off recurrence before deleting it.' });
+    }
+
+    await prisma.partyInvoice.delete({ where: { id: existing.id } });
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+}
+
 /** POST /api/admin/party-invoices/:id/send — emails the PDF (+ attachment if any) to invoice.email. */
 async function sendInvoiceEmail(req, res, next) {
   try {
