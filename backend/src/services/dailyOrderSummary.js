@@ -4,13 +4,21 @@ const { getIstDateParts } = require('../utils/orderNumber');
 const { parsePickupDate } = require('./driverAutoUnassign');
 const { sendTemplateMessage } = require('./whatsappService');
 
-// Same loose "calendar-date mapped to UTC midnight" convention admin
-// controller's Overview KPIs already use — see that file's isoDateIst
-// comment for why this is deliberate, not a bug.
+// Exact IST-midnight-to-IST-midnight boundaries — NOT the loose
+// UTC-midnight approximation admin.controller.js's wide trailing windows
+// use (fine there, since a ~5.5h gap is negligible across 90+ days). This
+// window is only ever a single day wide, so that same gap would silently
+// drop any order placed between IST midnight and 5:30am IST: its UTC
+// timestamp still reads as the previous UTC day, missing both yesterday's
+// window (already closed) and today's (whose UTC-literal start hasn't
+// arrived yet) — exactly what happened to order 1412114, placed at 00:46
+// IST. Same fix as admin.controller.js's istDayBoundsUtc, applied here too.
 function todayIstWindow() {
   const { year, month, day } = getIstDateParts(new Date());
   const iso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-  return { iso, gte: new Date(`${iso}T00:00:00.000Z`), lte: new Date(`${iso}T23:59:59.999Z`) };
+  const gte = new Date(`${iso}T00:00:00.000+05:30`);
+  const lte = new Date(gte.getTime() + 86400000 - 1);
+  return { iso, gte, lte };
 }
 
 // Pickup orders still awaiting collection — same status set the Pickup
