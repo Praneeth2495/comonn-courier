@@ -1134,6 +1134,7 @@ async function updateAddons(req, res, next) {
     if (pickupDate !== undefined) dataUpdate.pickupDate = pickupDate;
     if (dgAcknowledged !== undefined) dataUpdate.dgAcknowledged = Boolean(dgAcknowledged);
     if (whatsappOptIn !== undefined) dataUpdate.whatsappOptIn = Boolean(whatsappOptIn);
+    if (hubId !== undefined) dataUpdate.hubId = hubId || null;
     if (Object.keys(dataUpdate).length) await prisma.order.update({ where: { id: order.id }, data: dataUpdate });
 
     const updated = await recomputeOrderTotals(order.id);
