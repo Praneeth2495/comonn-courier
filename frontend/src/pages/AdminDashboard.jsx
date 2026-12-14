@@ -2557,8 +2557,8 @@ function AccountsPanel() {
       )}
 
       <Suspense fallback={<LoadingLogo />}>
-        {subTab === 'receivable' && canSeeAccountsTab('receivable') && <PartyInvoicesPanel direction="RECEIVABLE" />}
-        {subTab === 'payable' && canSeeAccountsTab('payable') && <PartyInvoicesPanel direction="PAYABLE" />}
+        {subTab === 'receivable' && canSeeAccountsTab('receivable') && <PartyInvoicesPanel direction="RECEIVABLE" isAdmin={isAdmin} />}
+        {subTab === 'payable' && canSeeAccountsTab('payable') && <PartyInvoicesPanel direction="PAYABLE" isAdmin={isAdmin} />}
         {subTab === 'salary' && canSeeAccountsTab('salary') && <SalaryPanel />}
         {subTab === 'assets' && hasAssetsAccess && <AssetsPanel />}
       </Suspense>
