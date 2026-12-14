@@ -1221,6 +1221,15 @@ model Order {
   loadSheetId String?
   loadSheet   LoadSheet? @relation(fields: [loadSheetId], references: [id])
 
+  // Which hub the parcel was physically dropped off at — only set (and
+  // only meaningful) when pickupDate is the literal string "In store"
+  // (see Payment.jsx's staff-only pickup date option), since there's no
+  // actual pickup to resolve a branch from otherwise. Mandatory in that
+  // case (enforced in updateAddons, not here), same "direct branch tag"
+  // reasoning as PartyInvoice.hubId.
+  hubId String?
+  hub   Hub?    @relation(fields: [hubId], references: [id])
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -1232,6 +1241,7 @@ model Order {
   @@index([manifestId])
   @@index([loadSheetId])
   @@index([airportCode])
+  @@index([hubId])
 }
 
 // A named, staff-managed grouping of destination Zones that all route
