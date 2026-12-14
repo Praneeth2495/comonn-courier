@@ -1088,8 +1088,27 @@ async function updateAddons(req, res, next) {
       return res.status(409).json({ error: 'Order is no longer awaiting payment' });
     }
 
-    const { warrantyCoverage, addons = [], pickupDate, dgAcknowledged, whatsappOptIn } = req.body;
+    const { warrantyCoverage, addons = [], pickupDate, dgAcknowledged, whatsappOptIn, hubId } = req.body;
     const totalBoxQty = order.items.reduce((sum, it) => sum + it.quantity, 0) || 1;
+
+    // "In store" (staff-only — see Payment.jsx) has no real pickup to
+    // resolve a branch from, so the hub has to be picked explicitly instead.
+    // Checked against whichever value is effective after this request (the
+    // one just submitted if given, otherwise whatever's already on the
+    // order), so toggling other fields on an already-in-store order doesn't
+    // need hubId resent every time, but it can never end up in-store with
+    // no hub at all.
+    const effectivePickupDate = pickupDate !== undefined ? pickupDate : order.pickupDate;
+    const effectiveHubId = hubId !== undefined ? hubId : order.hubId;
+    if (effectivePickupDate === 'In store' && !effectiveHubId) {
+      return res.status(400).json({ error: 'Select a hub for an in-store drop-off' });
+    }
+    if (hubId !== undefined) {
+      if (hubId) {
+        const hub = await prisma.hub.findUnique({ where: { id: hubId } });
+        if (!hub) return res.status(400).json({ error: 'Unknown hub' });
+      }
+    }
 
     const rows = [];
     if (warrantyCoverage !== undefined && warrantyCoverage !== null) {
