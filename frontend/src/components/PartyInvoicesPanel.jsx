@@ -110,6 +110,16 @@ export default function PartyInvoicesPanel({ direction, isAdmin }) {
                   <td style={{ display: 'flex', gap: 6 }}>
                     <button className="btn btn-outline btn-sm" onClick={() => setSelectedId(inv.id)}>View</button>
                     <button className="btn btn-outline btn-sm" onClick={() => setEditingId(inv.id)}>Edit</button>
+                    {isAdmin && (
+                      <button
+                        className="btn btn-outline btn-sm"
+                        style={{ color: 'var(--danger)', borderColor: 'var(--danger)' }}
+                        disabled={deletingId === inv.id}
+                        onClick={() => deleteInvoice(inv)}
+                      >
+                        {deletingId === inv.id ? '…' : 'Delete'}
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}
