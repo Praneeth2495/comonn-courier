@@ -202,6 +202,7 @@ export default function Payment() {
       setOtpSent(true);
       if (bookingOrder.otpEmail) setOtpEmail(bookingOrder.otpEmail);
       if (bookingOrder.pickupDate) setPickupDate(bookingOrder.pickupDate);
+      if (bookingOrder.hubId) setHubId(bookingOrder.hubId);
       return;
     }
     syncDefaultAddons(bookingOrder.id);
