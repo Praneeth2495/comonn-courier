@@ -458,6 +458,7 @@ module.exports = {
   getInvoice,
   updateInvoice,
   updateInvoiceStatus,
+  deleteInvoice,
   sendInvoiceEmail,
   downloadInvoicePdf,
   downloadInvoiceAttachment,
