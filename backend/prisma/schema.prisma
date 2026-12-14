@@ -1288,6 +1288,7 @@ model Hub {
   employeeProfiles EmployeeProfile[]
   loadSheetsFrom   LoadSheet[]       @relation("LoadSheetFromHub")
   loadSheetsTo     LoadSheet[]       @relation("LoadSheetToHub")
+  orders           Order[]
 }
 
 // A hub-to-hub transfer of orders (e.g. branch -> branch handover), distinct
