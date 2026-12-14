@@ -1037,6 +1037,15 @@ export default function Payment() {
                   </p>
                 )}
               </div>
+              {pickupDate === 'In store' && (
+                <div className="field" style={{ marginTop: 18 }}>
+                  <label>Hub <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
+                  <select className="select" style={{ maxWidth: 320 }} required value={hubId} onChange={(e) => changeHub(e.target.value)}>
+                    <option value="">Which hub was this dropped off at?</option>
+                    {hubs.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
+                  </select>
+                </div>
+              )}
               <div className="field" style={{ marginTop: 18 }}>
                 <label>Email verification</label>
                 <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', flexWrap: 'wrap' }}>
