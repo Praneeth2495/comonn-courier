@@ -79,6 +79,8 @@ export default function Payment() {
   const [addonPricing, setAddonPricing] = useState({});
   const [warrantyTiers, setWarrantyTiers] = useState([]);
   const [pickupDate, setPickupDate] = useState(pickupDates[0]);
+  const [hubId, setHubId] = useState('');
+  const [hubs, setHubs] = useState([]);
 
   // Showing combinedResults swaps this whole page's content in place — no
   // route change, so App.jsx's global ScrollToTop (which only fires on
