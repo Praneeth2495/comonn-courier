@@ -31,6 +31,11 @@ router.post('/salary', createSalaryPayment);
 router.get('/:id', getInvoice);
 router.patch('/:id', updateInvoice);
 router.patch('/:id/status', updateInvoiceStatus);
+// ADMIN only — narrower than every other route on this router (which the
+// top-level requireRole('ADMIN', 'STAFF', 'ACCOUNTS') above already
+// allows), since STAFF/ACCOUNTS can otherwise fully manage invoices but
+// shouldn't be able to permanently delete one.
+router.delete('/:id', requireRole('ADMIN'), deleteInvoice);
 router.post('/:id/send', sendInvoiceEmail);
 router.get('/:id/download', downloadInvoicePdf);
 router.get('/:id/attachment', downloadInvoiceAttachment);
