@@ -37,7 +37,7 @@ function statusPill(invoice) {
   return <span className="pill pill-warn">Unpaid</span>;
 }
 
-export default function PartyInvoicesPanel({ direction }) {
+export default function PartyInvoicesPanel({ direction, isAdmin }) {
   const label = direction === 'PAYABLE' ? 'Payable' : 'Receivable';
   const [invoices, setInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -46,6 +46,7 @@ export default function PartyInvoicesPanel({ direction }) {
   const [showCreate, setShowCreate] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
   const [editingId, setEditingId] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
 
   function load() {
     setLoading(true);
@@ -58,6 +59,19 @@ export default function PartyInvoicesPanel({ direction }) {
   function search(e) {
     e.preventDefault();
     load();
+  }
+
+  async function deleteInvoice(inv) {
+    if (!confirm(`Delete invoice ${inv.invoiceNumber}? This cannot be undone.`)) return;
+    setDeletingId(inv.id);
+    try {
+      await client.delete(`/admin/party-invoices/${inv.id}`);
+      load();
+    } catch (err) {
+      alert(err.response?.data?.error || 'Could not delete this invoice.');
+    } finally {
+      setDeletingId(null);
+    }
   }
 
   return (
