@@ -100,6 +100,13 @@ export default function Payment() {
     client.get('/quote/warranty-tiers').then(({ data }) => setWarrantyTiers(data.tiers)).catch(() => {});
   }, []);
 
+  // Only staff/admin/accounts ever see the "In store" pickup option (and
+  // the hub it requires) — no need to fetch the hub list for a customer.
+  useEffect(() => {
+    if (!['ADMIN', 'STAFF', 'ACCOUNTS'].includes(user?.role)) return;
+    client.get('/admin/hubs').then(({ data }) => setHubs(data.hubs.filter((h) => h.isActive))).catch(() => {});
+  }, [user?.role]);
+
   const [otpEmail, setOtpEmail] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [otpCodeInput, setOtpCodeInput] = useState('');
