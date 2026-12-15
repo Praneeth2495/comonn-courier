@@ -67,7 +67,7 @@ export default function Register() {
         isBusinessAccount,
         gstNumber: isBusinessAccount ? form.gstNumber : undefined,
         email: form.email,
-        phone: `${form.countryCode.split(' ')[1]} ${form.phoneNumber}`.trim(),
+        phone: `${phoneMeta.dial} ${form.phoneNumber}`.trim(),
         password: form.password,
         referralCode: getStoredReferralCode() || undefined,
       });
