@@ -1049,7 +1049,7 @@ async function updateOrderDetails(req, res, next) {
     if (previousTotal !== Number(updated.grandTotal)) {
       const fullOrder = await prisma.order.findUnique({
         where: { id: order.id },
-        include: { senderAddress: true, receiverAddress: true, service: true, addons: true, payment: true },
+        include: { senderAddress: true, receiverAddress: true, service: true, addons: true, payment: true, user: true },
       });
       await regenerateInvoiceIfExists(fullOrder);
     }
