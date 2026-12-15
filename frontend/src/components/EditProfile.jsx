@@ -7,6 +7,7 @@ export default function EditProfile() {
   const [fullName, setFullName] = useState(user?.fullName || '');
   const [phone, setPhone] = useState(user?.phone || '');
   const [company, setCompany] = useState(user?.company || '');
+  const [gstNumber, setGstNumber] = useState(user?.gstNumber || '');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -17,9 +18,10 @@ export default function EditProfile() {
     setSuccess(false);
     setSubmitting(true);
     try {
-      const { data } = await client.patch('/auth/me', { fullName, phone, company });
+      const wasBusinessAccount = user?.isBusinessAccount;
+      const { data } = await client.patch('/auth/me', { fullName, phone, company, gstNumber });
       updateUser(data.user);
-      setSuccess(true);
+      setSuccess(data.user.isBusinessAccount && !wasBusinessAccount ? 'business' : true);
     } catch (err) {
       setError(err.response?.data?.error || 'Could not update your profile.');
     } finally {
