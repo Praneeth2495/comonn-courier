@@ -42,12 +42,18 @@ function passwordPolicyError(password) {
 
 async function register(req, res, next) {
   try {
-    const { email, password, fullName, phone, company, referralCode } = req.body;
+    const { email, password, fullName, phone, company, isBusinessAccount, gstNumber, referralCode } = req.body;
     if (!email || !password || !fullName) {
       return res.status(400).json({ error: 'email, password and fullName are required' });
     }
     const passwordError = passwordPolicyError(password);
     if (passwordError) return res.status(400).json({ error: passwordError });
+    // Business accounts require a business name + GST in — a plain
+    // personal account never shows or needs either (see Register.jsx's
+    // account-type toggle).
+    if (isBusinessAccount && (!company?.trim() || !gstNumber?.trim())) {
+      return res.status(400).json({ error: 'Business name and GST number are required for a business account' });
+    }
 
     const normalizedEmail = email.toLowerCase().trim();
     const existing = await prisma.user.findUnique({ where: { email: normalizedEmail } });
@@ -60,7 +66,9 @@ async function register(req, res, next) {
         passwordHash,
         fullName,
         phone,
-        company,
+        company: isBusinessAccount ? company.trim() : (company || null),
+        isBusinessAccount: Boolean(isBusinessAccount),
+        gstNumber: isBusinessAccount ? gstNumber.trim() : null,
         role: 'CUSTOMER',
         // Self-registered — the password is real from the moment of
         // creation (unlike a guest-checkout account's random placeholder
