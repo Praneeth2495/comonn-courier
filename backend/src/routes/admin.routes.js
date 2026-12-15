@@ -77,5 +77,6 @@ router.get('/drivers/:id/dashboard', requirePage('orders'), admin.getDriverDashb
 router.get('/customers', requirePage('customers'), customer.listCustomers);
 router.get('/customers/:id', requirePage('customers'), customer.getCustomer);
 router.post('/customers/:id/wallet-adjust', requirePage('customers'), customer.adjustWallet);
+router.patch('/customers/:id/business', requirePage('customers'), customer.updateBusinessInfo);
 
 module.exports = router;
