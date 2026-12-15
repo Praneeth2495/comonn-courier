@@ -114,7 +114,7 @@ export default function Storage() {
           <p style={{ fontSize: 16, fontWeight: 700, color: 'var(--navy)', marginBottom: 14 }}>{confirmed.boxAddress}</p>
           <button className="btn btn-outline btn-sm" onClick={() => navigator.clipboard.writeText(confirmed.boxAddress)}>Copy address</button>
         </div>
-        <Link className="btn btn-primary block" style={{ marginTop: 22 }} to="/dashboard">Go to My Box →</Link>
+        <Link className="btn btn-primary block" style={{ marginTop: 22 }} to="/my-box">Go to My Box →</Link>
       </div>
     );
   }
