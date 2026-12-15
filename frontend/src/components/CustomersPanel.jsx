@@ -20,16 +20,18 @@ const WALLET_TXN_LABEL = {
  * admin accounts.
  */
 export default function CustomersPanel() {
+  const [subTab, setSubTab] = useState('customers');
   const [customers, setCustomers] = useState(null);
   const [q, setQ] = useState('');
   const debouncedQ = useDebouncedValue(q);
   const [selectedId, setSelectedId] = useState(null);
+  const isBusinessTab = subTab === 'businesses';
 
   function load() {
     setCustomers(null);
-    client.get('/admin/customers', { params: { q: q || undefined } }).then(({ data }) => setCustomers(data.customers)).catch(() => setCustomers([]));
+    client.get('/admin/customers', { params: { q: q || undefined, business: isBusinessTab ? 1 : undefined } }).then(({ data }) => setCustomers(data.customers)).catch(() => setCustomers([]));
   }
-  useEffect(load, [debouncedQ]);
+  useEffect(load, [debouncedQ, subTab]);
 
   function search(e) {
     e.preventDefault();
@@ -40,8 +42,13 @@ export default function CustomersPanel() {
     <div>
       <h1 className="h-lg" style={{ marginBottom: 16 }}>Customers</h1>
 
+      <div className="dash-tabs" style={{ marginBottom: 16 }}>
+        <button className={`dash-tab ${subTab === 'customers' ? 'active' : ''}`} onClick={() => { setSelectedId(null); setSubTab('customers'); }}>Customers</button>
+        <button className={`dash-tab ${subTab === 'businesses' ? 'active' : ''}`} onClick={() => { setSelectedId(null); setSubTab('businesses'); }}>Businesses</button>
+      </div>
+
       <form className="search-box" style={{ marginBottom: 16, maxWidth: 360 }} onSubmit={search}>
-        🔍<input placeholder="Search name, email, phone…" value={q} onChange={(e) => setQ(e.target.value)} />
+        🔍<input placeholder={isBusinessTab ? 'Search name, email, business, GST…' : 'Search name, email, phone…'} value={q} onChange={(e) => setQ(e.target.value)} />
       </form>
 
       {customers === null ? (
@@ -49,20 +56,27 @@ export default function CustomersPanel() {
       ) : (
         <div className="table-wrap">
           <table className="data-table">
-            <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Orders</th><th>Wallet</th><th>Joined</th></tr></thead>
+            <thead>
+              <tr>
+                <th>Name</th><th>Email</th><th>Phone</th>
+                {isBusinessTab && <><th>Business name</th><th>GST</th></>}
+                <th>Orders</th><th>Wallet</th><th>Joined</th>
+              </tr>
+            </thead>
             <tbody>
               {customers.map((c) => (
                 <tr key={c.id}>
                   <td>{c.fullName}</td>
                   <td><button className="t-oid" onClick={() => setSelectedId(c.id)}>{c.email}</button></td>
                   <td className="mono">{c.phone || '—'}</td>
+                  {isBusinessTab && <><td>{c.company || '—'}</td><td className="mono">{c.gstNumber || '—'}</td></>}
                   <td>{c._count.orders}</td>
                   <td className="mono">₹{Number(c.walletBalance).toFixed(2)}</td>
                   <td>{fmtDate(c.createdAt)}</td>
                 </tr>
               ))}
               {customers.length === 0 && (
-                <tr><td colSpan={6} style={{ textAlign: 'center', color: 'var(--slate-light)', padding: '24px 0' }}>No customers match this search.</td></tr>
+                <tr><td colSpan={isBusinessTab ? 8 : 6} style={{ textAlign: 'center', color: 'var(--slate-light)', padding: '24px 0' }}>No {isBusinessTab ? 'businesses' : 'customers'} match this search.</td></tr>
               )}
             </tbody>
           </table>
@@ -74,6 +88,7 @@ export default function CustomersPanel() {
           customerId={selectedId}
           onClose={() => setSelectedId(null)}
           onWalletChanged={load}
+          onBusinessInfoChanged={load}
         />
       )}
     </div>
