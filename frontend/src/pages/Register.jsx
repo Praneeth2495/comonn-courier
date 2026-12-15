@@ -10,9 +10,11 @@ const COUNTRY_CODES = ['🇮🇳 +91', '🇦🇺 +61', '🇨🇦 +1', '🇳🇿 
 export default function Register() {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const [isBusinessAccount, setIsBusinessAccount] = useState(false);
   const [form, setForm] = useState({
     fullName: '',
     company: '',
+    gstNumber: '',
     countryCode: COUNTRY_CODES[0],
     phoneNumber: '',
     email: '',
