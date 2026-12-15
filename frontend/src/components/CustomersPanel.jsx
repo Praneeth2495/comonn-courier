@@ -180,6 +180,39 @@ function CustomerDetailModal({ customerId, onClose, onWalletChanged, onBusinessI
               <div className="detail-row"><span className="k">People referred</span><span className="v">{data.customer.referralCount}</span></div>
             </div>
 
+            {data.customer.isBusinessAccount && (
+              <div className="card" style={{ padding: 18, marginBottom: 20 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: editingBusiness ? 12 : 0 }}>
+                  <span className="lbl">Business details</span>
+                  {!editingBusiness && <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingBusiness(true)}>Edit</button>}
+                </div>
+                {editingBusiness ? (
+                  <>
+                    <div className="grid-2">
+                      <div className="field" style={{ marginBottom: 0 }}>
+                        <label>Business name</label>
+                        <input className="input" value={businessName} onChange={(e) => setBusinessName(e.target.value)} />
+                      </div>
+                      <div className="field" style={{ marginBottom: 0 }}>
+                        <label>GST number</label>
+                        <input className="input" value={gstNumber} onChange={(e) => setGstNumber(e.target.value)} />
+                      </div>
+                    </div>
+                    {businessError && <div className="error-text" style={{ marginTop: 10 }}>{businessError}</div>}
+                    <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+                      <button type="button" className="btn btn-outline btn-sm" onClick={() => { setEditingBusiness(false); setBusinessName(data.customer.company || ''); setGstNumber(data.customer.gstNumber || ''); setBusinessError(''); }}>Cancel</button>
+                      <button type="button" className="btn btn-primary btn-sm" disabled={savingBusiness} onClick={saveBusinessInfo}>{savingBusiness ? 'Saving…' : 'Save'}</button>
+                    </div>
+                  </>
+                ) : (
+                  <div className="detail-grid" style={{ marginTop: 10 }}>
+                    <div className="detail-row"><span className="k">Business name</span><span className="v">{data.customer.company || '—'}</span></div>
+                    <div className="detail-row"><span className="k">GST number</span><span className="v mono">{data.customer.gstNumber || '—'}</span></div>
+                  </div>
+                )}
+              </div>
+            )}
+
             <div className="card" style={{ padding: 18, marginBottom: 20, background: 'var(--paper)' }}>
               <span className="lbl" style={{ display: 'block', marginBottom: 6 }}>Wallet balance</span>
               <div className="mono" style={{ fontSize: 24, fontWeight: 700, color: 'var(--navy)', marginBottom: 14 }}>₹{Number(data.customer.walletBalance).toFixed(2)}</div>
