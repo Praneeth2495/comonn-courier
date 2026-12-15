@@ -62,8 +62,6 @@ export default function RidersPanel() {
     return drivers.filter((d) => [d.fullName, d.email, d.phone, d.driverRegion].some((v) => v?.toLowerCase().includes(term)));
   }, [drivers, q]);
 
-  const selectedDriver = drivers?.find((d) => d.id === selectedId);
-
   const jobs = dashboard?.jobs || [];
   const activeJobs = jobs.filter((j) => ACTIVE_STATUSES.includes(j.status));
   const historyJobs = jobs
