@@ -2,10 +2,10 @@ import { useRef, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../api/AuthContext';
 import PasswordToggle from '../components/PasswordToggle';
+import PhoneDialSelect from '../components/PhoneDialSelect';
+import { PHONE_OPTIONS, getPhoneMeta } from '../utils/phoneCodes';
 import { passwordPolicyError, PASSWORD_HINT } from '../utils/passwordPolicy';
 import { getStoredReferralCode } from '../utils/referral';
-
-const COUNTRY_CODES = ['🇮🇳 +91', '🇦🇺 +61', '🇨🇦 +1', '🇳🇿 +64', '🇬🇧 +44', '🇺🇸 +1', '🇪🇺 +32'];
 
 export default function Register() {
   const { register } = useAuth();
@@ -15,12 +15,13 @@ export default function Register() {
     fullName: '',
     company: '',
     gstNumber: '',
-    countryCode: COUNTRY_CODES[0],
+    dialCode: 'IN',
     phoneNumber: '',
     email: '',
     password: '',
     confirmPassword: '',
   });
+  const phoneMeta = getPhoneMeta(form.dialCode);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
