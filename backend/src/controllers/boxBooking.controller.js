@@ -262,8 +262,10 @@ async function listMyBookings(req, res, next) {
  * GET /api/box-bookings/:id/invoice — customer downloads their own booking's
  * invoice PDF (admin/staff can download any). Only exists once the booking
  * has actually been paid (invoiceNumber/pdfFileUrl are set in
- * markBoxBookingPaid). Regenerates on the fly if the file went missing on
- * redeploy, same pattern as label/order invoice downloads.
+ * markBoxBookingPaid). Always regenerated from current DB fields rather
+ * than only when the file is missing — cheap/deterministic, and keeps a
+ * previously-cached PDF from going stale (e.g. a customer converting to a
+ * business account after booking, which the cached file wouldn't reflect).
  */
 async function downloadInvoice(req, res, next) {
   try {
@@ -278,7 +280,7 @@ async function downloadInvoice(req, res, next) {
     if (!booking.invoiceNumber) return res.status(404).json({ error: 'No invoice available for this booking yet' });
 
     const filePath = path.resolve(path.join(STORAGE_DIR, booking.pdfFileUrl || `${booking.invoiceNumber}.pdf`));
-    if (!fs.existsSync(filePath)) await generateBoxBookingInvoicePdf(booking);
+    await generateBoxBookingInvoicePdf(booking);
     if (req.query.inline) {
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader('Content-Disposition', `inline; filename="${path.basename(filePath)}"`);
