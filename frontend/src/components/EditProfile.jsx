@@ -31,7 +31,10 @@ export default function EditProfile() {
 
   return (
     <form onSubmit={handleSubmit} className="card" style={{ padding: 24, maxWidth: 420 }}>
-      <h3 className="h-md" style={{ marginBottom: 16 }}>Profile details</h3>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+        <h3 className="h-md">Profile details</h3>
+        {user?.isBusinessAccount && <span className="pill pill-cobalt">Business account</span>}
+      </div>
 
       <div className="field" style={{ marginBottom: 12 }}>
         <label>Full name</label>
@@ -45,13 +48,23 @@ export default function EditProfile() {
         <label>Phone</label>
         <input className="input" value={phone} onChange={(e) => setPhone(e.target.value)} />
       </div>
-      <div className="field" style={{ marginBottom: 16 }}>
-        <label>Company</label>
+      <div className="field" style={{ marginBottom: 12 }}>
+        <label>Business name</label>
         <input className="input" placeholder="Optional" value={company} onChange={(e) => setCompany(e.target.value)} />
+      </div>
+      <div className="field" style={{ marginBottom: 16 }}>
+        <label>Business GST</label>
+        <input className="input" placeholder="Optional" value={gstNumber} onChange={(e) => setGstNumber(e.target.value)} />
+        {!user?.isBusinessAccount && (
+          <p style={{ fontSize: 11.5, color: 'var(--slate-light)', marginTop: 5 }}>
+            Add both your business name and GST to register this as a business account — invoices will then show your business details.
+          </p>
+        )}
       </div>
 
       {error && <div className="error-text" style={{ marginBottom: 12 }}>{error}</div>}
-      {success && <div style={{ color: 'var(--success, green)', marginBottom: 12, fontSize: 13.5 }}>Profile updated.</div>}
+      {success === 'business' && <div style={{ color: 'var(--success, green)', marginBottom: 12, fontSize: 13.5 }}>Profile updated — this is now a business account.</div>}
+      {success === true && <div style={{ color: 'var(--success, green)', marginBottom: 12, fontSize: 13.5 }}>Profile updated.</div>}
 
       <button className="btn btn-primary" disabled={submitting}>
         {submitting ? 'Saving…' : 'Save changes'}
