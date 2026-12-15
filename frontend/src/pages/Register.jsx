@@ -120,10 +120,17 @@ export default function Register() {
           <div className="field">
             <label>Mobile <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
             <div className="input-group" style={{ width: '100%' }}>
-              <select className="flag" value={form.countryCode} onChange={(e) => update('countryCode', e.target.value)}>
-                {COUNTRY_CODES.map((c) => <option key={c}>{c}</option>)}
-              </select>
-              <input placeholder="00000 00000" required value={form.phoneNumber} onChange={(e) => update('phoneNumber', e.target.value)} />
+              <PhoneDialSelect value={form.dialCode} options={PHONE_OPTIONS} onChange={(code) => update('dialCode', code)} />
+              <input
+                placeholder={`${phoneMeta.digits} digit number`}
+                required
+                value={form.phoneNumber}
+                onChange={(e) => handlePhoneChange(e.target.value)}
+                maxLength={phoneMeta.digits}
+                inputMode="numeric"
+                pattern={`\\d{${phoneMeta.digits}}`}
+                title={`Enter exactly ${phoneMeta.digits} digits`}
+              />
             </div>
           </div>
           <div className="field">
