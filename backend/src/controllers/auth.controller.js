@@ -136,20 +136,34 @@ async function me(req, res, next) {
  */
 async function updateProfile(req, res, next) {
   try {
-    const { fullName, phone, company } = req.body;
+    const { fullName, phone, company, gstNumber } = req.body;
     if (fullName !== undefined && !fullName.trim()) {
       return res.status(400).json({ error: 'fullName cannot be empty' });
     }
+
+    const existing = await prisma.user.findUnique({ where: { id: req.user.id }, select: { company: true, gstNumber: true, isBusinessAccount: true } });
 
     const data = {};
     if (fullName !== undefined) data.fullName = fullName.trim();
     if (phone !== undefined) data.phone = phone.trim() || null;
     if (company !== undefined) data.company = company.trim() || null;
+    if (gstNumber !== undefined) data.gstNumber = gstNumber.trim() || null;
+
+    // A personal account becomes a business one the moment both a business
+    // name and GST number end up on file — one-way, same as at
+    // registration (see User.isBusinessAccount's schema comment): this
+    // never reverts an already-business account back to personal even if
+    // one field is later cleared.
+    if (!existing.isBusinessAccount) {
+      const effectiveCompany = data.company !== undefined ? data.company : existing.company;
+      const effectiveGst = data.gstNumber !== undefined ? data.gstNumber : existing.gstNumber;
+      if (effectiveCompany && effectiveGst) data.isBusinessAccount = true;
+    }
 
     const user = await prisma.user.update({
       where: { id: req.user.id },
       data,
-      select: { id: true, email: true, fullName: true, phone: true, company: true, role: true, createdAt: true },
+      select: { id: true, email: true, fullName: true, phone: true, company: true, gstNumber: true, isBusinessAccount: true, role: true, createdAt: true },
     });
     res.json({ user });
   } catch (err) {
