@@ -1,6 +1,6 @@
 const RESEND_API_URL = 'https://api.resend.com/emails';
 
-async function sendEmail({ to, subject, html, from, attachments }) {
+async function sendEmail({ to, subject, html, from, replyTo, attachments }) {
   const res = await fetch(RESEND_API_URL, {
     method: 'POST',
     headers: {
@@ -12,6 +12,12 @@ async function sendEmail({ to, subject, html, from, attachments }) {
       to: [to],
       subject,
       html,
+      // Lets a `from` address that can't actually receive mail (noreply@,
+      // alerts@ — neither has a real inbox behind it) still honestly tell
+      // the recipient "reply to this email": the reply routes here instead
+      // of bouncing, rather than every sender needing its own monitored
+      // mailbox.
+      ...(replyTo ? { reply_to: replyTo } : {}),
       ...(attachments ? { attachments } : {}),
     }),
   });
