@@ -56,12 +56,14 @@ model User {
   // For a plain customer this stays whatever legacy free-text value (if
   // any) their own profile edit put here — never required or shown.
   company                 String?
-  // Set once, at registration, by the Register.jsx "Business account"
-  // toggle — never changes afterward for that account (a customer can't
-  // convert a personal account into a business one post-signup; staff can
-  // still correct the name/GST on file via the Businesses tab). Gates
-  // whether company/gstNumber are mandatory and whether this account shows
-  // up in the admin Customers page's Businesses tab instead of Customers.
+  // Set either at registration (Register.jsx's "Business account" toggle)
+  // or later from the customer's own profile (UserDashboard.jsx) the
+  // moment both company and gstNumber end up filled in — one-way, it never
+  // reverts to false even if a field is later cleared (updateProfile).
+  // Staff can still correct the name/GST on file via the Businesses tab.
+  // Gates whether company/gstNumber are mandatory and whether this account
+  // shows up in the admin Customers page's Businesses tab instead of
+  // Customers.
   isBusinessAccount       Boolean   @default(false)
   // Mandatory alongside company when isBusinessAccount is set. Not
   // format-validated against the real GSTIN checksum — staff can correct a
