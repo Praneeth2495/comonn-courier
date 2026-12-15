@@ -95,18 +95,46 @@ export default function CustomersPanel() {
   );
 }
 
-function CustomerDetailModal({ customerId, onClose, onWalletChanged }) {
+function CustomerDetailModal({ customerId, onClose, onWalletChanged, onBusinessInfoChanged }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [businessName, setBusinessName] = useState('');
+  const [gstNumber, setGstNumber] = useState('');
+  const [editingBusiness, setEditingBusiness] = useState(false);
+  const [businessError, setBusinessError] = useState('');
+  const [savingBusiness, setSavingBusiness] = useState(false);
 
   function load() {
     setData(null);
-    client.get(`/admin/customers/${customerId}`).then(({ data }) => setData(data)).catch(() => setError('Could not load this customer.'));
+    client.get(`/admin/customers/${customerId}`).then(({ data }) => {
+      setData(data);
+      setBusinessName(data.customer.company || '');
+      setGstNumber(data.customer.gstNumber || '');
+    }).catch(() => setError('Could not load this customer.'));
   }
   useEffect(load, [customerId]);
+
+  async function saveBusinessInfo() {
+    if (!businessName.trim() || !gstNumber.trim()) {
+      setBusinessError('Business name and GST number are required.');
+      return;
+    }
+    setSavingBusiness(true);
+    setBusinessError('');
+    try {
+      await client.patch(`/admin/customers/${customerId}/business`, { company: businessName.trim(), gstNumber: gstNumber.trim() });
+      setEditingBusiness(false);
+      load();
+      onBusinessInfoChanged?.();
+    } catch (err) {
+      setBusinessError(err.response?.data?.error || 'Could not save these details.');
+    } finally {
+      setSavingBusiness(false);
+    }
+  }
 
   async function adjustWallet(sign) {
     const numeric = Number(amount);
