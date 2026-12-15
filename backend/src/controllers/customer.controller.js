@@ -135,4 +135,31 @@ async function adjustWallet(req, res, next) {
   }
 }
 
-module.exports = { listCustomers, getCustomer, adjustWallet };
+/**
+ * PATCH /api/admin/customers/:id/business — { company, gstNumber }. Lets
+ * staff/admin/accounts correct a business account's own name/GST on file
+ * (e.g. a typo at signup) — never creates/removes the business-account
+ * flag itself, only the two fields under it.
+ */
+async function updateBusinessInfo(req, res, next) {
+  try {
+    const customer = await prisma.user.findUnique({ where: { id: req.params.id } });
+    if (!customer || customer.role !== 'CUSTOMER' || !customer.isBusinessAccount) {
+      return res.status(404).json({ error: 'Business account not found' });
+    }
+    const { company, gstNumber } = req.body;
+    if (!company?.trim() || !gstNumber?.trim()) {
+      return res.status(400).json({ error: 'Business name and GST number are required' });
+    }
+    const updated = await prisma.user.update({
+      where: { id: customer.id },
+      data: { company: company.trim(), gstNumber: gstNumber.trim() },
+      select: { id: true, company: true, gstNumber: true },
+    });
+    res.json({ customer: updated });
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { listCustomers, getCustomer, adjustWallet, updateBusinessInfo };
