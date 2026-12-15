@@ -1,17 +1,37 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import client from '../api/client';
 import LoadingLogo from './LoadingLogo';
 import { fmtTime } from '../utils/attendanceFormat';
 import { STATUS_LABEL, ACTIVE_STATUSES, formatAddress, isoDate, completionDate } from '../utils/driverJobs';
+
+function groupByRegion(items) {
+  const groups = new Map();
+  for (const item of items) {
+    const key = item.driverRegion || 'Unassigned';
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(item);
+  }
+  return [...groups.entries()].sort(([a], [b]) => {
+    if (a === 'Unassigned') return 1;
+    if (b === 'Unassigned') return -1;
+    return a.localeCompare(b);
+  });
+}
 
 /**
  * Admin/Staff-facing view into a single rider's dashboard — active jobs,
  * job history, and last known location. Read-only: status changes still
  * only happen from the rider's own app (DriverDashboard.jsx), this is just
  * for dispatch/oversight so staff don't need the rider's phone in hand.
+ *
+ * The rider picker used to be a single <select> — with riders now spread
+ * across every region, that meant scrolling a long flat list to find one.
+ * This is the same directory pattern StaffPanel's Directory tab already
+ * uses (grouped table + search), rather than a new pattern of its own.
  */
 export default function RidersPanel() {
   const [drivers, setDrivers] = useState(null);
+  const [q, setQ] = useState('');
   const [selectedId, setSelectedId] = useState('');
   const [dashboard, setDashboard] = useState(null);
   const [loadingDashboard, setLoadingDashboard] = useState(false);
@@ -35,6 +55,15 @@ export default function RidersPanel() {
       .finally(() => setLoadingDashboard(false));
   }, [selectedId]);
 
+  const filteredDrivers = useMemo(() => {
+    if (!drivers) return [];
+    const term = q.trim().toLowerCase();
+    if (!term) return drivers;
+    return drivers.filter((d) => [d.fullName, d.email, d.phone, d.driverRegion].some((v) => v?.toLowerCase().includes(term)));
+  }, [drivers, q]);
+
+  const selectedDriver = drivers?.find((d) => d.id === selectedId);
+
   const jobs = dashboard?.jobs || [];
   const activeJobs = jobs.filter((j) => ACTIVE_STATUSES.includes(j.status));
   const historyJobs = jobs
@@ -55,50 +84,78 @@ export default function RidersPanel() {
       <h1 className="h-lg" style={{ marginBottom: 4 }}>Riders</h1>
       <p className="lead" style={{ marginBottom: 16 }}>Pick a rider to see their active jobs, job history, and last known location.</p>
 
-      <div className="card date-toolbar riders-toolbar" style={{ marginBottom: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 14 }}>
-        <div className="riders-toolbar-fields" style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 12.5, color: 'var(--slate)', fontWeight: 600 }}>Rider</span>
-          {drivers === null ? (
-            <span style={{ fontSize: 13, color: 'var(--slate-light)' }}>Loading riders…</span>
-          ) : (
-            <select className="select" style={{ maxWidth: 280 }} value={selectedId} onChange={(e) => setSelectedId(e.target.value)}>
-              <option value="">Select a rider…</option>
-              {drivers.map((d) => (
-                <option key={d.id} value={d.id}>{d.fullName}{d.driverRegion ? ` (${d.driverRegion})` : ''}</option>
-              ))}
-            </select>
-          )}
-          {selectedId && (
-            <>
+      <form className="search-box" style={{ marginBottom: 16, maxWidth: 360 }} onSubmit={(e) => e.preventDefault()}>
+        🔍<input placeholder="Search name, email, phone, region…" value={q} onChange={(e) => setQ(e.target.value)} />
+      </form>
+
+      {drivers === null ? (
+        <LoadingLogo />
+      ) : filteredDrivers.length === 0 ? (
+        <p style={{ fontSize: 12.5, color: 'var(--slate-light)', textAlign: 'center', padding: '24px 0' }}>No riders match this search.</p>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 28 }}>
+          {groupByRegion(filteredDrivers).map(([region, regionDrivers]) => (
+            <div key={region} className="card" style={{ padding: '18px 20px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+                <h3 style={{ fontSize: 14, color: 'var(--navy)' }}>{region}</h3>
+                <span className="pill pill-cobalt">{regionDrivers.length} rider{regionDrivers.length === 1 ? '' : 's'}</span>
+              </div>
+              <div className="table-wrap">
+                <table className="data-table" style={{ tableLayout: 'fixed', width: '100%', minWidth: 520 }}>
+                  <colgroup>
+                    <col style={{ width: '34%' }} />
+                    <col style={{ width: '36%' }} />
+                    <col style={{ width: '20%' }} />
+                    <col style={{ width: '10%' }} />
+                  </colgroup>
+                  <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th></th></tr></thead>
+                  <tbody>
+                    {regionDrivers.map((d) => (
+                      <tr key={d.id} style={{ background: d.id === selectedId ? 'var(--paper)' : undefined }}>
+                        <td><button className="t-oid" onClick={() => setSelectedId(d.id)}>{d.fullName}</button></td>
+                        <td style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.email || '—'}</td>
+                        <td className="mono">{d.phone || '—'}</td>
+                        <td>
+                          <button className="btn btn-outline btn-sm" onClick={() => setSelectedId(d.id)}>
+                            {d.id === selectedId ? 'Viewing' : 'View'}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {error && <div className="error-text" style={{ marginBottom: 14 }}>{error}</div>}
+
+      {!selectedId ? null : loadingDashboard ? (
+        <LoadingLogo />
+      ) : dashboard ? (
+        <>
+          <div className="card date-toolbar riders-toolbar" style={{ marginBottom: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 14 }}>
+            <div className="riders-toolbar-fields" style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
               <span style={{ fontSize: 12.5, color: 'var(--slate)', fontWeight: 600 }}>History from</span>
               <input className="input" type="date" value={fromDate} max={toDate || undefined} onChange={(e) => setFromDate(toDate && e.target.value > toDate ? toDate : e.target.value)} />
               <span style={{ fontSize: 12.5, color: 'var(--slate)' }}>to</span>
               <input className="input" type="date" value={toDate} min={fromDate || undefined} onChange={(e) => setToDate(fromDate && e.target.value < fromDate ? fromDate : e.target.value)} />
               {(fromDate || toDate) && <button type="button" className="btn btn-outline btn-sm" onClick={() => { setFromDate(''); setToDate(''); }}>Clear</button>}
-            </>
-          )}
-        </div>
-        {selectedId && dashboard && (
-          <div className="riders-toolbar-count">
-            <span className="lbl" style={{ display: 'block', marginBottom: 2 }}>Orders in this selection</span>
-            <span style={{ fontSize: 22, fontWeight: 700, color: 'var(--navy)' }}>{historyJobs.length}</span>
+            </div>
+            <div className="riders-toolbar-count">
+              <span className="lbl" style={{ display: 'block', marginBottom: 2 }}>Orders in this selection</span>
+              <span style={{ fontSize: 22, fontWeight: 700, color: 'var(--navy)' }}>{historyJobs.length}</span>
+            </div>
           </div>
-        )}
-      </div>
 
-      {error && <div className="error-text" style={{ marginBottom: 14 }}>{error}</div>}
-
-      {!selectedId ? (
-        <p className="lead">No rider selected.</p>
-      ) : loadingDashboard ? (
-        <LoadingLogo />
-      ) : dashboard ? (
-        <>
           <div className="card riders-header" style={{ padding: 20, marginBottom: 20 }}>
             <div className="riders-header-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
               <div>
                 <h3 style={{ fontSize: 16 }}>{dashboard.driver.fullName}</h3>
                 <div style={{ fontSize: 12.5, color: 'var(--slate-light)' }}>{dashboard.driver.email}{dashboard.driver.phone ? ` · ${dashboard.driver.phone}` : ''}</div>
+                <button type="button" className="btn btn-outline btn-sm" style={{ marginTop: 10 }} onClick={() => setSelectedId('')}>← Back to all riders</button>
               </div>
               <div className="riders-header-loc">
                 <span className="lbl" style={{ display: 'block', marginBottom: 4 }}>Last known location</span>
