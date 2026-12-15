@@ -106,6 +106,11 @@ async function sendReceiverBookingNotification(order) {
     await sendEmail({
       to,
       from: process.env.EMAIL_FROM_ALERTS || 'Comonn Alerts <alerts@comonn.in>',
+      // alerts@ has no real inbox behind it — this email's own copy invites
+      // a reply ("reply to this email or contact us"), so route any actual
+      // reply to the real monitored support inbox instead of letting it
+      // bounce.
+      replyTo: 'support@comonn.in',
       subject: `A parcel is on its way to you — Order ${order.orderNumber}`,
       html: renderReceiverNotificationHtml(order),
     });
