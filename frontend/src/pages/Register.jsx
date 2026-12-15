@@ -81,16 +81,33 @@ export default function Register() {
         <h2 className="h-lg" style={{ marginBottom: 6 }}>Create your account</h2>
         <p className="lead" style={{ marginBottom: 26 }}>Takes less than a minute — no credit card required.</p>
 
-        <div className="grid-2">
+        <div className="field">
+          <label>Account type</label>
+          <div className="range-pills">
+            <button type="button" className={`range-pill ${!isBusinessAccount ? 'active' : ''}`} onClick={() => setIsBusinessAccount(false)}>Personal</button>
+            <button type="button" className={`range-pill ${isBusinessAccount ? 'active' : ''}`} onClick={() => setIsBusinessAccount(true)}>Business</button>
+          </div>
+        </div>
+
+        <div className="grid-2" style={{ marginTop: 14 }}>
           <div className="field">
             <label>Full Name <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
             <input className="input" placeholder="Full name" required value={form.fullName} onChange={(e) => update('fullName', e.target.value)} />
           </div>
           <div className="field">
-            <label>Business Name</label>
-            <input className="input" placeholder="Optional" value={form.company} onChange={(e) => update('company', e.target.value)} />
+            <label>Business Name {isBusinessAccount && <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span>}</label>
+            <input className="input" placeholder={isBusinessAccount ? '' : 'Optional'} required={isBusinessAccount} value={form.company} onChange={(e) => update('company', e.target.value)} />
           </div>
         </div>
+
+        {isBusinessAccount && (
+          <div className="grid-2" style={{ marginTop: 14 }}>
+            <div className="field">
+              <label>Business GST <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
+              <input className="input" required value={form.gstNumber} onChange={(e) => update('gstNumber', e.target.value)} />
+            </div>
+          </div>
+        )}
 
         <div className="grid-2" style={{ marginTop: 14 }}>
           <div className="field">
