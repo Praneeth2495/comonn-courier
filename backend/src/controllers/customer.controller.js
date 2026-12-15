@@ -1,22 +1,28 @@
 const { prisma } = require('../config/db');
 
 /**
- * GET /api/admin/customers?q=search — ADMIN & STAFF (gated by requirePage
- * ('customers'), a page key deliberately separate from the ADMIN-only
- * "Users" tab — this never exposes staff/admin accounts or role controls,
- * only customer accounts, their orders, and wallet.
+ * GET /api/admin/customers?q=search&business=1 — ADMIN & STAFF (gated by
+ * requirePage('customers'), a page key deliberately separate from the
+ * ADMIN-only "Users" tab — this never exposes staff/admin accounts or role
+ * controls, only customer accounts, their orders, and wallet.
+ * business=1 switches to the Businesses tab's listing (isBusinessAccount
+ * accounts only) instead of the default Customers tab (everyone else) —
+ * every CUSTOMER shows up in exactly one of the two, never both.
  */
 async function listCustomers(req, res, next) {
   try {
     const q = (req.query.q || '').trim();
+    const isBusinessTab = req.query.business === '1';
     const where = {
       role: 'CUSTOMER',
+      isBusinessAccount: isBusinessTab,
       ...(q
         ? {
             OR: [
               { fullName: { contains: q, mode: 'insensitive' } },
               { email: { contains: q, mode: 'insensitive' } },
               { phone: { contains: q, mode: 'insensitive' } },
+              ...(isBusinessTab ? [{ company: { contains: q, mode: 'insensitive' } }, { gstNumber: { contains: q, mode: 'insensitive' } }] : []),
             ],
           }
         : {}),
@@ -25,7 +31,7 @@ async function listCustomers(req, res, next) {
       where,
       select: {
         id: true, fullName: true, email: true, phone: true, walletBalance: true, referralCode: true,
-        createdAt: true, isActive: true,
+        createdAt: true, isActive: true, company: true, gstNumber: true,
         _count: { select: { orders: true } },
       },
       orderBy: { createdAt: 'desc' },
