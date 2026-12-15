@@ -61,11 +61,13 @@ async function generateInvoicePdf(order) {
     doc.y = Math.max(doc.y, colTop + 100);
     doc.moveDown(1);
 
-    // Business name + GSTIN — only ever set for a business account (see
+    // Name/Business name/GSTIN — only ever set for a business account (see
     // User.isBusinessAccount in Register.jsx), never shown for a plain
     // customer invoice.
     if (order.user?.isBusinessAccount) {
-      doc.font('Helvetica-Bold').fontSize(9).text('Business Name  ', 50, doc.y, { continued: true });
+      doc.font('Helvetica-Bold').fontSize(9).text('Name  ', 50, doc.y, { continued: true });
+      doc.font('Helvetica').text(sanitizePdfText(order.user.fullName || ''));
+      doc.font('Helvetica-Bold').text('Business Name  ', 50, doc.y, { continued: true });
       doc.font('Helvetica').text(sanitizePdfText(order.user.company || ''));
       doc.font('Helvetica-Bold').text('GSTIN  ', 50, doc.y, { continued: true });
       doc.font('Helvetica').text(sanitizePdfText(order.user.gstNumber || ''));
