@@ -83,10 +83,10 @@ export default function Register() {
 
         <div className="field">
           <label>Account type</label>
-          <div className="range-pills">
-            <button type="button" className={`range-pill ${!isBusinessAccount ? 'active' : ''}`} onClick={() => setIsBusinessAccount(false)}>Personal</button>
-            <button type="button" className={`range-pill ${isBusinessAccount ? 'active' : ''}`} onClick={() => setIsBusinessAccount(true)}>Business</button>
-          </div>
+          <select className="select" value={isBusinessAccount ? 'business' : 'personal'} onChange={(e) => setIsBusinessAccount(e.target.value === 'business')}>
+            <option value="personal">Personal</option>
+            <option value="business">Business</option>
+          </select>
         </div>
 
         <div className="grid-2" style={{ marginTop: 14 }}>
