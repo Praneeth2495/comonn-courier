@@ -59,6 +59,8 @@ export default function Register() {
       await register({
         fullName: form.fullName,
         company: form.company,
+        isBusinessAccount,
+        gstNumber: isBusinessAccount ? form.gstNumber : undefined,
         email: form.email,
         phone: `${form.countryCode.split(' ')[1]} ${form.phoneNumber}`.trim(),
         password: form.password,
