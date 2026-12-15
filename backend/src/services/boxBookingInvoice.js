@@ -50,6 +50,16 @@ async function generateBoxBookingInvoicePdf(booking) {
     doc.y = Math.max(doc.y, partyTop + 70);
     doc.moveDown(1);
 
+    if (booking.customer?.isBusinessAccount) {
+      doc.font('Helvetica-Bold').fontSize(9).text('Name  ', 50, doc.y, { continued: true });
+      doc.font('Helvetica').text(sanitizePdfText(booking.customer.fullName || ''));
+      doc.font('Helvetica-Bold').text('Business Name  ', 50, doc.y, { continued: true });
+      doc.font('Helvetica').text(sanitizePdfText(booking.customer.company || ''));
+      doc.font('Helvetica-Bold').text('GSTIN  ', 50, doc.y, { continued: true });
+      doc.font('Helvetica').text(sanitizePdfText(booking.customer.gstNumber || ''));
+      doc.moveDown(1);
+    }
+
     doc.moveTo(50, doc.y).lineTo(545, doc.y).stroke();
     doc.moveDown(0.5);
 
