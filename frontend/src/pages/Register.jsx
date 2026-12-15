@@ -33,6 +33,10 @@ export default function Register() {
     setForm((f) => ({ ...f, [field]: value }));
   }
 
+  function handlePhoneChange(value) {
+    update('phoneNumber', value.replace(/\D/g, '').slice(0, phoneMeta.digits));
+  }
+
   async function submit(e) {
     e.preventDefault();
     setError('');
