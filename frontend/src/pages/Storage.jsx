@@ -46,6 +46,10 @@ export default function Storage() {
     client.get('/box-bookings/sizes').then(({ data }) => setSizes(data.sizes)).catch(() => setSizes([]));
   }, []);
 
+  useEffect(() => {
+    if (confirmed) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [confirmed]);
+
   const selectedSize = sizes?.find((s) => s.id === selectedSizeId);
   const amount = selectedSize ? Math.round((Number(selectedSize.monthlyRate) / 30) * days * 100) / 100 : 0;
 
