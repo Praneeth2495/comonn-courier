@@ -189,7 +189,7 @@ export function SiteHeader({ onOpenAccount }) {
   return (
     <header className="site-header">
       <div className="row">
-        <MobileNavMenu links={links} />
+        <MobileNavMenu links={orderForMobile(links)} />
         <Link to="/" className="brand">
           <img className="logo-img lg" src={logoFull} alt="Comonn" width="640" height="108" />
         </Link>
