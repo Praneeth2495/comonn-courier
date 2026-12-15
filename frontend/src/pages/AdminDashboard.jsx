@@ -3654,13 +3654,15 @@ function UsersPanel() {
                 </td>
                 <td>
                   {u.role === 'STAFF' ? (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                      {(staffZones[u.id] || []).length === 0 ? (
-                        <span style={{ fontSize: 12, color: 'var(--slate-light)' }}>None assigned</span>
-                      ) : (
-                        (staffZones[u.id] || []).map((z) => <span key={z.id} className="pill pill-navy" style={{ fontSize: 11 }}>{z.code}</span>)
-                      )}
-                      <button className="btn btn-outline btn-sm" onClick={() => setEditingStaffZones({ id: u.id, fullName: u.fullName })}>Edit</button>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <div className="pill-row-scroll">
+                        {(staffZones[u.id] || []).length === 0 ? (
+                          <span style={{ fontSize: 12, color: 'var(--slate-light)' }}>None assigned</span>
+                        ) : (
+                          (staffZones[u.id] || []).map((z) => <span key={z.id} className="pill pill-navy" style={{ fontSize: 11 }}>{z.code}</span>)
+                        )}
+                      </div>
+                      <button className="btn btn-outline btn-sm" style={{ flexShrink: 0 }} onClick={() => setEditingStaffZones({ id: u.id, fullName: u.fullName })}>Edit</button>
                     </div>
                   ) : (
                     <span style={{ color: 'var(--slate-light)' }}>—</span>
@@ -3668,13 +3670,15 @@ function UsersPanel() {
                 </td>
                 <td>
                   {u.role === 'STAFF' ? (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                      {(staffRegions[u.id] || []).length === 0 ? (
-                        <span style={{ fontSize: 12, color: 'var(--slate-light)' }}>None assigned</span>
-                      ) : (
-                        (staffRegions[u.id] || []).map((r) => <span key={r.id} className="pill pill-cobalt" style={{ fontSize: 11 }}>{regionPillLabel(r)}</span>)
-                      )}
-                      <button className="btn btn-outline btn-sm" onClick={() => setEditingStaffRegions({ id: u.id, fullName: u.fullName })}>Edit</button>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <div className="pill-row-scroll">
+                        {(staffRegions[u.id] || []).length === 0 ? (
+                          <span style={{ fontSize: 12, color: 'var(--slate-light)' }}>None assigned</span>
+                        ) : (
+                          (staffRegions[u.id] || []).map((r) => <span key={r.id} className="pill pill-cobalt" style={{ fontSize: 11 }}>{regionPillLabel(r)}</span>)
+                        )}
+                      </div>
+                      <button className="btn btn-outline btn-sm" style={{ flexShrink: 0 }} onClick={() => setEditingStaffRegions({ id: u.id, fullName: u.fullName })}>Edit</button>
                     </div>
                   ) : (
                     <span style={{ color: 'var(--slate-light)' }}>—</span>
