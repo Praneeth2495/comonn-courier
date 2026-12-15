@@ -94,10 +94,12 @@ export default function Register() {
             <label>Full Name <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
             <input className="input" placeholder="Full name" required value={form.fullName} onChange={(e) => update('fullName', e.target.value)} />
           </div>
-          <div className="field">
-            <label>Business Name {isBusinessAccount && <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span>}</label>
-            <input className="input" placeholder={isBusinessAccount ? '' : 'Optional'} required={isBusinessAccount} value={form.company} onChange={(e) => update('company', e.target.value)} />
-          </div>
+          {isBusinessAccount && (
+            <div className="field">
+              <label>Business Name <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
+              <input className="input" required value={form.company} onChange={(e) => update('company', e.target.value)} />
+            </div>
+          )}
         </div>
 
         {isBusinessAccount && (
