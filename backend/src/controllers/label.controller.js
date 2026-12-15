@@ -283,6 +283,10 @@ async function sendBookingConfirmationEmail(order, to) {
     await sendEmail({
       to,
       from: process.env.EMAIL_FROM_NOREPLY || 'Comonn <noreply@comonn.in>',
+      // Same reasoning as sendReceiverBookingNotification above — noreply@
+      // is a no-reply address by name, but this email's own copy says
+      // "Reply to this email or contact us at support@comonn.in".
+      replyTo: 'support@comonn.in',
       subject: `Booking confirmed — Order ${order.orderNumber}`,
       html: renderBookingConfirmationHtml(order),
     });
