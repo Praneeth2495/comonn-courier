@@ -49,7 +49,7 @@ async function getCustomer(req, res, next) {
     const customerRecord = await prisma.user.findUnique({
       where: { id: req.params.id },
       select: {
-        id: true, fullName: true, email: true, phone: true, company: true, walletBalance: true,
+        id: true, fullName: true, email: true, phone: true, company: true, gstNumber: true, isBusinessAccount: true, walletBalance: true,
         referralCode: true, createdAt: true, isActive: true, role: true,
         referredBy: { select: { id: true, fullName: true, email: true } },
       },
