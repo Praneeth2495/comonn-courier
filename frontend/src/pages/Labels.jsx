@@ -58,11 +58,13 @@ export default function Labels() {
         <div style={{ textAlign: 'center', marginBottom: 8 }}>
           <span className="pill pill-success" style={{ marginBottom: 14 }}>✓ Booking confirmed</span>
           <h2 className="h-lg" style={{ marginTop: 10 }}>
-            {pricingPending ? 'Your pickup is booked' : 'Download your shipping labels'}
+            {pricingPending ? 'Your pickup is booked' : cashPending ? 'Order confirmed' : 'Download your shipping labels'}
           </h2>
           <p className="lead" style={{ marginTop: 8 }}>
             {pricingPending
               ? "We'll weigh and price your shipment at pickup — no label to print yet."
+              : cashPending
+              ? 'No payment has been taken yet — here are your booking details.'
               : 'Print and attach these to each package before pickup.'}
           </p>
         </div>
