@@ -26,7 +26,11 @@ const {
 } = require('../controllers/order.controller');
 
 // Prevents OTP-spam abuse (each call sends a real email / checks a guess).
-const otpLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 5 });
+// Keyed by order id, not IP — express-rate-limit's default IP key meant
+// staff processing several walk-in bookings from the same office network
+// shared one global 5-per-15-min budget across every customer's order, so
+// one order's retries could silently block an unrelated order's OTP send.
+const otpLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 5, keyGenerator: (req) => req.params.id });
 
 // Guest checkout allowed — optionalAuth attaches req.user if logged in
 router.post('/', optionalAuth, createOrder);
