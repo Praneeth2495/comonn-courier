@@ -142,14 +142,17 @@ function createCallSession(ws) {
   }
 
   function speak(text, languageCode) {
+    let chunkCount = 0;
     const tts = createTtsStream({
       languageCode: languageCode || 'en-IN',
       sampleRate,
       onAudioChunk: (base64Pcm) => {
+        chunkCount += 1;
+        if (chunkCount === 1) console.log(`voiceAgent: first audio chunk ready (call=${callSid}, wsState=${ws.readyState}, streamSid=${streamSid})`);
         if (ws.readyState !== ws.OPEN) return;
         ws.send(JSON.stringify({ event: 'media', stream_sid: streamSid, media: { payload: base64Pcm } }));
       },
-      onDone: () => tts.close(),
+      onDone: () => { console.log(`voiceAgent: done speaking (call=${callSid}, chunksSent=${chunkCount})`); tts.close(); },
       onError: (err) => console.error(`voiceAgent: TTS error (call=${callSid}):`, err.message),
     });
     console.log(`voiceAgent: speaking (call=${callSid}, chars=${text.length}, lang=${languageCode || 'en-IN'})`);
