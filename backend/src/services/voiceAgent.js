@@ -202,6 +202,7 @@ function createCallSession(ws) {
       sttStream = createSttStream({
         sampleRate,
         onFinal: (text, lang) => {
+          console.log(`voiceAgent: STT final (call=${callSid}, lang=${lang}): "${text}"`);
           if (text?.trim()) runAgentTurn(text.trim(), lang).catch((err) => console.error(`voiceAgent: agent turn failed (call=${callSid}):`, err.message));
         },
         onError: (err) => console.error(`voiceAgent: STT error (call=${callSid}):`, err.message),
@@ -216,6 +217,7 @@ function createCallSession(ws) {
     } else if (msg.event === 'media') {
       sttStream?.sendAudio(msg.media.payload);
     } else if (msg.event === 'stop') {
+      console.log(`voiceAgent: received "stop" event (call=${callSid})`);
       await finish();
     }
   }
