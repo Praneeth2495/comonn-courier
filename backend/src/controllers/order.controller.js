@@ -1045,14 +1045,18 @@ async function updateOrderDetails(req, res, next) {
     // The invoice PDF (if this order already has one) was generated with
     // the pre-edit pricing — ensureInvoice (label.controller.js) only ever
     // regenerates when the file is missing from disk, not when the price
-    // has simply changed, so it needs to be forced here.
+    // has simply changed, so it needs to be forced here. Also covers
+    // generating a label for any package(s) a staff edit just added to an
+    // already-labeled order — silently, no customer email, just another
+    // document attached to the order for staff to print.
+    const fullOrder = await prisma.order.findUnique({
+      where: { id: order.id },
+      include: { senderAddress: true, receiverAddress: true, service: true, addons: true, payment: true, user: true, items: true, labels: true },
+    });
     if (previousTotal !== Number(updated.grandTotal)) {
-      const fullOrder = await prisma.order.findUnique({
-        where: { id: order.id },
-        include: { senderAddress: true, receiverAddress: true, service: true, addons: true, payment: true, user: true },
-      });
       await regenerateInvoiceIfExists(fullOrder);
     }
+    await generateLabelsForNewPackages(fullOrder);
 
     const amountPaid = totalPaidForOrder(order);
     const balance = round2(Number(updated.grandTotal) - amountPaid);
