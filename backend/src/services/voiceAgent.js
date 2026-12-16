@@ -244,7 +244,10 @@ function attachVoiceWebSocketServer(httpServer) {
       }
       session.handleEvent(msg).catch((err) => console.error('voiceAgent: event handling failed:', err.message));
     });
-    ws.on('close', () => session.finish().catch(() => {}));
+    ws.on('close', (code, reason) => {
+      console.log(`voiceAgent: WebSocket connection closed (code=${code}, reason=${reason?.toString() || ''})`);
+      session.finish().catch(() => {});
+    });
   });
   console.log('Voice agent WebSocket server attached at /voice/stream');
 }
