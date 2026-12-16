@@ -152,6 +152,7 @@ function createCallSession(ws) {
       onDone: () => tts.close(),
       onError: (err) => console.error(`voiceAgent: TTS error (call=${callSid}):`, err.message),
     });
+    console.log(`voiceAgent: speaking (call=${callSid}, chars=${text.length}, lang=${languageCode || 'en-IN'})`);
     tts.speak(text);
   }
 
