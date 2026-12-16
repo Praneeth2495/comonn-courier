@@ -183,12 +183,15 @@ function createCallSession(ws) {
   }
 
   async function handleEvent(msg) {
-    if (msg.event === 'start') {
+    if (msg.event === 'connected') {
+      console.log('voiceAgent: received "connected" event');
+    } else if (msg.event === 'start') {
       callSid = msg.start.call_sid;
       callerPhone = msg.start.from;
       streamSid = msg.start.stream_sid;
       sampleRate = Number(msg.start.media_format?.sample_rate) || 8000;
       startedAt = Date.now();
+      console.log(`voiceAgent: call started (call=${callSid}, caller=${callerPhone}, streamSid=${streamSid}, sampleRate=${sampleRate})`);
       endTimer = setTimeout(() => {
         speak("I'm not able to finish resolving this right now — I've noted everything down and a member of our team will follow up with you shortly. Thank you for calling.", 'en-IN');
         escalated = true;
