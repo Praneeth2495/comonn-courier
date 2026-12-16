@@ -172,6 +172,34 @@ function buildPackages(order) {
   return packages;
 }
 
+/**
+ * Adds a Label row (+ PDF) for any package(s) beyond what the order
+ * already has a label for — called from updateOrderDetails
+ * (order.controller.js) after a staff edit adds item(s)/quantity to an
+ * order that's already past the original label-generation step. Existing
+ * labels are left untouched; if the order has no labels yet at all, there's
+ * nothing to "add" to — its first full set gets generated the normal way
+ * once the customer/staff actually visits the Labels page. No email goes
+ * out here — these are just extra pieces to print and attach in person.
+ */
+async function generateLabelsForNewPackages(order) {
+  const existingCount = order.labels.length;
+  if (existingCount === 0) return [];
+  const packages = buildPackages(order);
+  if (packages.length <= existingCount) return [];
+  const totalPackages = packages.length;
+  return Promise.all(
+    packages.slice(existingCount).map(async (pkg, offset) => {
+      const packageIndex = existingCount + offset + 1;
+      const barcodeValue = totalPackages > 1 ? `${order.trackingNumber}-${packageIndex}` : order.trackingNumber;
+      const { fileName } = await generateLabelPdf(order, { packageIndex, totalPackages, item: pkg, barcodeValue });
+      return prisma.label.create({
+        data: { orderId: order.id, packageIndex, itemType: pkg.itemType, fileUrl: fileName, barcodeValue },
+      });
+    })
+  );
+}
+
 async function emailLabelsAndInvoice(order, labels, invoice) {
   if (!order.otpEmail) return;
   try {
