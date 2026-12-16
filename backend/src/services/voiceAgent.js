@@ -228,12 +228,18 @@ function createCallSession(ws) {
 function attachVoiceWebSocketServer(httpServer) {
   const wss = new WebSocketServer({ server: httpServer, path: '/voice/stream' });
   wss.on('connection', (ws) => {
+    console.log('voiceAgent: WebSocket connection opened');
     const session = createCallSession(ws);
     ws.on('message', (raw) => {
       let msg;
       try {
         msg = JSON.parse(raw.toString());
       } catch {
+        // Logged, not silently dropped — a non-JSON frame here (e.g. the
+        // bidirectional applet sending something other than what the
+        // unidirectional one does) would otherwise look identical to a
+        // perfectly quiet, working connection.
+        console.error(`voiceAgent: received non-JSON frame (${raw.length} bytes):`, raw.toString().slice(0, 200));
         return;
       }
       session.handleEvent(msg).catch((err) => console.error('voiceAgent: event handling failed:', err.message));
