@@ -1,6 +1,8 @@
 const { prisma } = require('../config/db');
 const { normalizePhone } = require('../controllers/whatsappInbox.controller');
 const { sendSessionMessage } = require('./whatsappService');
+const { quoteAllServices } = require('../controllers/quote.controller');
+const { sendEmail } = require('./emailService');
 
 // The whitelisted set of functions the voice agent's LLM is allowed to call
 // — see schema.prisma's SupportCall comment and the plan this was built
