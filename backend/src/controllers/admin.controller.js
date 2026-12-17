@@ -1613,6 +1613,7 @@ async function setUserRole(req, res, next) {
 module.exports = {
   dashboardStats,
   staffOverview,
+  staffAvailability,
   regionOverview,
   dashboardKpis,
   accountsOverview,
