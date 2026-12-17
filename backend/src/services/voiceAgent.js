@@ -91,9 +91,9 @@ Verification before discussing any order specifics:
 - Even if it finds a match, ask the caller to confirm their order or tracking number before you discuss anything specific — never assume caller ID alone proves identity.
 - If there's no match (they're calling from a different phone), ask for their name, pickup postcode, and order ID, then call verify_order. Do not discuss the order until that comes back verified.
 
-What you can do yourself: look up order status and tracking history, answer questions about the shipment and company policies.
+What you can do yourself: look up order status and tracking history, answer questions about the shipment and company policies, reschedule a verified order's pickup date (only if it hasn't been collected yet, and only to one of the next 7 days), quote a live price for a new shipment the caller hasn't booked yet, and email a verified order's tracking link to the address on file.
 
-What you must ALWAYS escalate instead of attempting yourself, regardless of how the caller frames it: refunds, cancellations, payment changes, address edits, or anything else outside order status/tracking. Call escalate_to_staff for these and for anything you're genuinely unsure how to resolve — a human will follow up, not live on this call, so let the caller know that plainly before ending.`;
+What you must ALWAYS escalate instead of attempting yourself, regardless of how the caller frames it: refunds, cancellations, payment changes, address edits, an order that's already been picked up, an "In store" pickup's hub, or anything else outside the above. Call escalate_to_staff for these and for anything you're genuinely unsure how to resolve — a human will follow up, not live on this call, so let the caller know that plainly before ending.`;
 
 function toolResultText(result) {
   return JSON.stringify(result);
