@@ -272,4 +272,4 @@ async function escalateToStaff({ orderId, reason, summary }) {
   return { escalated: true, reason, summary };
 }
 
-module.exports = { lookupOrdersByPhone, verifyOrder, getOrderStatus, escalateToStaff };
+module.exports = { lookupOrdersByPhone, verifyOrder, getOrderStatus, escalateToStaff, reschedulePickupDate, getShippingQuote, sendTrackingLink };
