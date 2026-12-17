@@ -24,6 +24,26 @@ async function checkSingleSession(payload) {
   return Boolean(dbUser) && dbUser.currentSessionId === payload.sessionId;
 }
 
+// Throttles the lastSeenAt write below — an internal user's dashboard
+// polls several endpoints every ~30s, so without this every one of those
+// would otherwise issue its own UPDATE. Process-local (resets on deploy),
+// which only means a just-restarted server re-writes once per user on
+// their first request after — harmless, not worth persisting anywhere.
+const LAST_SEEN_THROTTLE_MS = 60 * 1000;
+const lastSeenWrittenAt = new Map();
+
+// Fire-and-forget, internal roles only (see staffAvailability in
+// admin.controller.js) — a CUSTOMER's browsing the storefront isn't
+// "staff availability" and shouldn't cost a write on every request.
+function touchLastSeen(userId, role) {
+  if (!['ADMIN', 'STAFF', 'ACCOUNTS', 'DRIVER'].includes(role)) return;
+  const now = Date.now();
+  const last = lastSeenWrittenAt.get(userId) || 0;
+  if (now - last < LAST_SEEN_THROTTLE_MS) return;
+  lastSeenWrittenAt.set(userId, now);
+  prisma.user.update({ where: { id: userId }, data: { lastSeenAt: new Date() } }).catch(() => {});
+}
+
 async function requireAuth(req, res, next) {
   const token = extractBearerToken(req);
   if (!token) return res.status(401).json({ error: 'Missing bearer token' });
@@ -34,6 +54,7 @@ async function requireAuth(req, res, next) {
       return res.status(401).json({ error: 'You\'ve been logged out because this account signed in on another device.' });
     }
     req.user = payload; // { id, role, email }
+    touchLastSeen(payload.id, payload.role);
     next();
   } catch (err) {
     return res.status(401).json({ error: 'Invalid or expired token' });
