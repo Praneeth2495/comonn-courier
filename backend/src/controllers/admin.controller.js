@@ -162,6 +162,41 @@ async function staffOverview(req, res, next) {
   }
 }
 
+// Minutes since a user's lastSeenAt (itself updated on every authenticated
+// request, see middleware/auth.js's touchLastSeen) within which they count
+// as "available" — a little over the ~30s dashboard poll interval plus the
+// 60s write-throttle window, so a tab left open and actually in use never
+// flickers offline between polls.
+const AVAILABLE_WINDOW_MS = 3 * 60 * 1000;
+
+/**
+ * GET /api/admin/staff-availability — ADMIN-only. Who's actively using the
+ * site right now (STAFF/ACCOUNTS, the two desk-based internal roles),
+ * split into available (green dot) vs. not, the latter sorted most-recent
+ * first so "who just left" is easy to spot. Purely derived from request
+ * activity (lastSeenAt) — not a real presence socket, so idle-but-open
+ * tabs eventually read as offline same as a closed one.
+ */
+async function staffAvailability(req, res, next) {
+  try {
+    const users = await prisma.user.findMany({
+      where: { role: { in: ['STAFF', 'ACCOUNTS'] } },
+      select: { id: true, fullName: true, email: true, role: true, lastSeenAt: true },
+      orderBy: { fullName: 'asc' },
+    });
+    const cutoff = Date.now() - AVAILABLE_WINDOW_MS;
+    const available = [];
+    const unavailable = [];
+    for (const u of users) {
+      (u.lastSeenAt && u.lastSeenAt.getTime() >= cutoff ? available : unavailable).push(u);
+    }
+    unavailable.sort((a, b) => (b.lastSeenAt?.getTime() || 0) - (a.lastSeenAt?.getTime() || 0));
+    res.json({ available, unavailable });
+  } catch (err) {
+    next(err);
+  }
+}
+
 /**
  * GET /api/admin/dashboard/regions — one row per active Hub (every real
  * operating region, whether or not a staff member is currently assigned to
