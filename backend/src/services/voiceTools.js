@@ -203,9 +203,9 @@ async function reschedulePickupDate(orderId, newDateIso) {
  * enough for a verbal estimate; the real quote at booking time still
  * re-prices authoritatively either way.
  */
-async function getShippingQuote({ destinationCountryCode, destinationPostcode, weightKg }) {
+async function getShippingQuote({ originPostcode, destinationCountryCode, destinationPostcode, weightKg }) {
   const items = [{ itemType: 'Box', actualWeightKg: Number(weightKg), quantity: 1 }];
-  const quotes = await quoteAllServices({ destinationCountryCode, destinationPostcode, items, declaredValue: 0 });
+  const quotes = await quoteAllServices({ destinationCountryCode, destinationPostcode, items, declaredValue: 0, originPostcode });
   if (quotes.length === 0) return { error: 'No service available for that destination/weight.' };
   return {
     quotes: quotes.map((q) => ({
