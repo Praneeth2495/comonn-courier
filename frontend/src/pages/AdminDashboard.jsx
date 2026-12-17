@@ -684,6 +684,88 @@ function RegionOverviewTable({ fromDate, toDate }) {
   );
 }
 
+// "2 minutes ago" / "Yesterday at 4:05 PM" style — only used for the
+// staff-availability last-seen column, short enough not to need a
+// dedicated util module elsewhere yet.
+function timeAgo(iso) {
+  const d = new Date(iso);
+  const diffMs = Date.now() - d.getTime();
+  const mins = Math.floor(diffMs / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins} min${mins === 1 ? '' : 's'} ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ago`;
+  const days = Math.floor(hours / 24);
+  if (days === 1) return `Yesterday at ${d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}`;
+  if (days < 7) return `${days} days ago`;
+  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+}
+
+// ADMIN-only — see /admin/staff-availability. "Available" = made an
+// authenticated request within the last few minutes (lastSeenAt, touched
+// on every request — see middleware/auth.js), not a real presence socket,
+// so this is "actively using the site right now", not "clocked in".
+function AvailabilityTable() {
+  const [data, setData] = useState(null);
+
+  useEffect(() => {
+    function load(silent) {
+      if (!silent) setData(null);
+      client.get('/admin/staff-availability').then(({ data }) => setData(data));
+    }
+    load();
+    const interval = setInterval(() => load(true), 30 * 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  if (!data) return <LoadingLogo />;
+
+  return (
+    <div className="table-wrap">
+      <table className="data-table">
+        <thead><tr><th>Name</th><th>Role</th><th>Status</th><th>Last seen</th></tr></thead>
+        <tbody>
+          {data.available.map((u) => (
+            <tr key={u.id}>
+              <td>
+                {u.fullName}
+                <div style={{ fontSize: 11, color: 'var(--slate-light)' }}>{u.email}</div>
+              </td>
+              <td>{u.role === 'STAFF' ? 'Staff' : 'Accounts'}</td>
+              <td>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <span style={{ width: 9, height: 9, borderRadius: '50%', background: 'var(--success)', display: 'inline-block' }} />
+                  Available
+                </span>
+              </td>
+              <td style={{ color: 'var(--slate-light)' }}>Active now</td>
+            </tr>
+          ))}
+          {data.unavailable.map((u) => (
+            <tr key={u.id}>
+              <td>
+                {u.fullName}
+                <div style={{ fontSize: 11, color: 'var(--slate-light)' }}>{u.email}</div>
+              </td>
+              <td>{u.role === 'STAFF' ? 'Staff' : 'Accounts'}</td>
+              <td>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--slate-light)' }}>
+                  <span style={{ width: 9, height: 9, borderRadius: '50%', background: 'var(--line-2)', display: 'inline-block' }} />
+                  Offline
+                </span>
+              </td>
+              <td style={{ color: 'var(--slate-light)' }}>{u.lastSeenAt ? timeAgo(u.lastSeenAt) : 'Never'}</td>
+            </tr>
+          ))}
+          {data.available.length === 0 && data.unavailable.length === 0 && (
+            <tr><td colSpan={4} style={{ textAlign: 'center', color: 'var(--slate-light)', padding: '24px 0' }}>No staff or accounts users yet.</td></tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function Stat({ label, value }) {
   return (
     <div className="stat-card">
