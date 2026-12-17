@@ -240,6 +240,7 @@ function Overview() {
 
       {subTab === 'staff' && canSeeStaffTab && <StaffOverviewTable fromDate={fromDate} toDate={toDate} />}
       {subTab === 'region' && canSeeRegionTab && <RegionOverviewTable fromDate={fromDate} toDate={toDate} />}
+      {subTab === 'availability' && canSeeAvailabilityTab && <AvailabilityTable />}
     </div>
   );
 }
