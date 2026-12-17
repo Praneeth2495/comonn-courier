@@ -210,15 +210,18 @@ function Overview() {
           <button className={`dash-tab ${subTab === 'summary' ? 'active' : ''}`} onClick={() => setSubTab('summary')}>Summary</button>
           {canSeeStaffTab && <button className={`dash-tab ${subTab === 'staff' ? 'active' : ''}`} onClick={() => setSubTab('staff')}>Staff overview</button>}
           {canSeeRegionTab && <button className={`dash-tab ${subTab === 'region' ? 'active' : ''}`} onClick={() => setSubTab('region')}>Hub overview</button>}
+          {canSeeAvailabilityTab && <button className={`dash-tab ${subTab === 'availability' ? 'active' : ''}`} onClick={() => setSubTab('availability')}>Availability</button>}
         </div>
       )}
 
-      <div className="card date-toolbar" style={{ marginBottom: 16, display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
-        <span style={{ fontSize: 12.5, color: 'var(--slate)', fontWeight: 600 }}>Showing bookings from</span>
-        <input className="input" type="date" value={fromDate} max={toDate} onChange={(e) => setFromDate(e.target.value > toDate ? toDate : e.target.value)} />
-        <span style={{ fontSize: 12.5, color: 'var(--slate)' }}>to</span>
-        <input className="input" type="date" value={toDate} min={fromDate} onChange={(e) => setToDate(e.target.value < fromDate ? fromDate : e.target.value)} />
-      </div>
+      {subTab !== 'availability' && (
+        <div className="card date-toolbar" style={{ marginBottom: 16, display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
+          <span style={{ fontSize: 12.5, color: 'var(--slate)', fontWeight: 600 }}>Showing bookings from</span>
+          <input className="input" type="date" value={fromDate} max={toDate} onChange={(e) => setFromDate(e.target.value > toDate ? toDate : e.target.value)} />
+          <span style={{ fontSize: 12.5, color: 'var(--slate)' }}>to</span>
+          <input className="input" type="date" value={toDate} min={fromDate} onChange={(e) => setToDate(e.target.value < fromDate ? fromDate : e.target.value)} />
+        </div>
+      )}
 
       {subTab === 'summary' && (
         !data ? <LoadingLogo /> : (
