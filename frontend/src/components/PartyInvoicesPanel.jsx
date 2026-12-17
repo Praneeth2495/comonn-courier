@@ -275,10 +275,12 @@ function CreateInvoiceModal({ direction, onClose, onCreated }) {
               <input className="input" required value={staffName} onChange={(e) => setStaffName(e.target.value)} />
             </div>
           )}
-          <div className="field">
-            <label>Name <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
-            <input className="input" required value={partyName} onChange={(e) => setPartyName(e.target.value)} />
-          </div>
+          {direction !== 'PAYABLE' && (
+            <div className="field">
+              <label>Name <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
+              <input className="input" required value={partyName} onChange={(e) => setPartyName(e.target.value)} />
+            </div>
+          )}
           <div className="field">
             <label>Business name</label>
             <input className="input" placeholder="Optional" value={businessName} onChange={(e) => setBusinessName(e.target.value)} />
