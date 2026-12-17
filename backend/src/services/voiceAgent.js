@@ -50,6 +50,38 @@ const TOOL_DEFINITIONS = [
       required: ['reason', 'summary'],
     },
   },
+  {
+    name: 'reschedule_pickup_date',
+    description:
+      "Change a verified order's pickup date, only if it hasn't been collected yet. newDate must be one of the next 7 days (YYYY-MM-DD) — if the caller's requested date isn't in that window, this returns the valid options so you can offer them instead. Never use this for an 'In store' / hub drop-off order — escalate those.",
+    input_schema: {
+      type: 'object',
+      properties: {
+        orderId: { type: 'string' },
+        newDate: { type: 'string', description: 'YYYY-MM-DD, within the next 7 days.' },
+      },
+      required: ['orderId', 'newDate'],
+    },
+  },
+  {
+    name: 'get_shipping_quote',
+    description:
+      "Live price estimate for a NEW shipment the caller hasn't booked yet — not for an existing order. Give the destination country/postcode and parcel weight; returns a price per service (Economy/Express). Dimensions aren't needed, just weight.",
+    input_schema: {
+      type: 'object',
+      properties: {
+        destinationCountryCode: { type: 'string', description: 'ISO 2-letter country code, e.g. AU, US, GB.' },
+        destinationPostcode: { type: 'string' },
+        weightKg: { type: 'number' },
+      },
+      required: ['destinationCountryCode', 'destinationPostcode', 'weightKg'],
+    },
+  },
+  {
+    name: 'send_tracking_link',
+    description: "Emails the tracking link for a verified order to the email address already on file for it. Tell the caller it's going to their email, not WhatsApp/SMS.",
+    input_schema: { type: 'object', properties: { orderId: { type: 'string' } }, required: ['orderId'] },
+  },
 ];
 
 const SYSTEM_PROMPT = `You are Comonn Courier's phone support agent, speaking with a real customer by voice. Keep every reply short and natural for speech — a sentence or two, not a written paragraph. Respond in whichever language the customer just spoke (English, Hindi, or Telugu, including mid-sentence mixes of these) — match them, don't force English.
