@@ -88,6 +88,14 @@ model User {
   // next time it makes a request (JWTs are otherwise stateless and can't
   // be revoked any other way before they expire).
   currentSessionId        String?
+  // Updated (throttled to roughly once a minute, see middleware/auth.js's
+  // requireAuth) on every authenticated request — drives the Overview
+  // page's admin-only staff-availability table (green dot = updated within
+  // the last few minutes). Purely activity-derived, not a real presence
+  // socket — "online" here means "made an API call recently", so a staff
+  // member who's logged in but idle on an open tab eventually reads as
+  // offline, same as actually closing the tab.
+  lastSeenAt              DateTime?
   // Free-text home-region label for a DRIVER account only (e.g. "HYD") —
   // shown alongside their name in the "send to driver" picker so staff can
   // tell two same-named drivers apart. Meaningless for any other role.
