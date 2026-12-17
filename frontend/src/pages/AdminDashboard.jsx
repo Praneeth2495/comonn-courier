@@ -1831,6 +1831,11 @@ function monthStart(d) { return new Date(d.getFullYear(), d.getMonth(), 1); }
 function monthEnd(d) { return new Date(d.getFullYear(), d.getMonth() + 1, 0); }
 
 // ---------------- Accounts → Overview (P&L) ----------------
+// 'custom' deliberately isn't one of these — it has its own button
+// (ACCOUNTS_RANGE_OPTIONS is just the dropdown's options) rather than
+// living in the same list, so picking "Custom" doesn't require scanning
+// past every preset range to find it, and the dropdown always reads as a
+// preset, never "Custom" with no date fields visible yet.
 const ACCOUNTS_RANGE_OPTIONS = [
   ['today', 'Today'],
   ['yesterday', 'Yesterday'],
@@ -1839,7 +1844,6 @@ const ACCOUNTS_RANGE_OPTIONS = [
   ['threeMonths', '3 Months'],
   ['sixMonths', '6 Months'],
   ['year', 'Year'],
-  ['custom', 'Custom'],
 ];
 function todayDateInputValue() {
   const d = new Date();
