@@ -1385,7 +1385,7 @@ function OrdersPanel() {
     const params = {
       format,
       q: q || undefined,
-      scope: tab === 'pickup' ? 'pickup' : undefined,
+      scope: tab === 'pickup' ? 'pickup' : tab === 'unconfirmed' ? 'unconfirmed' : undefined,
       originState: tab === 'pickup' ? originState || undefined : undefined,
       originRegion: tab === 'pickup' ? originRegion || undefined : undefined,
       destinationCountryCode: tab === 'delivery' ? deliveryCountry || undefined : undefined,
