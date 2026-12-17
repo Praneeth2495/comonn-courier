@@ -71,6 +71,19 @@ function createTtsStream({ languageCode, sampleRate = 8000, onAudioChunk, onDone
     headers: { 'API-SUBSCRIPTION-KEY': SARVAM_API_KEY },
   });
 
+  // speak() is called synchronously right after this returns (see
+  // voiceAgent.js), but the WS handshake is async — without this buffer,
+  // calling speak() before 'open' fires silently no-ops (ws.readyState is
+  // still CONNECTING), dropping the utterance with no error, no audio, and
+  // no done event. Queuing here and flushing once connected fixes that.
+  let open = false;
+  let pendingText = null;
+
+  function sendText(text) {
+    ws.send(JSON.stringify({ type: 'text', data: { text } }));
+    ws.send(JSON.stringify({ type: 'flush' }));
+  }
+
   ws.on('open', () => {
     ws.send(
       JSON.stringify({
@@ -83,6 +96,12 @@ function createTtsStream({ languageCode, sampleRate = 8000, onAudioChunk, onDone
         },
       })
     );
+    open = true;
+    if (pendingText !== null) {
+      const text = pendingText;
+      pendingText = null;
+      sendText(text);
+    }
   });
   ws.on('message', (raw) => {
     let msg;
@@ -101,9 +120,11 @@ function createTtsStream({ languageCode, sampleRate = 8000, onAudioChunk, onDone
 
   return {
     speak(text) {
-      if (ws.readyState !== WebSocket.OPEN) return;
-      ws.send(JSON.stringify({ type: 'text', data: { text } }));
-      ws.send(JSON.stringify({ type: 'flush' }));
+      if (open && ws.readyState === WebSocket.OPEN) {
+        sendText(text);
+      } else {
+        pendingText = text;
+      }
     },
     close() {
       ws.close();
