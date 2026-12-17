@@ -183,7 +183,11 @@ function Overview() {
   const allowedOverviewTabs = user?.allowedOverviewTabs || [];
   const canSeeStaffTab = isAdminViewer || allowedOverviewTabs.includes('staff');
   const canSeeRegionTab = isAdminViewer || allowedOverviewTabs.includes('region');
-  const canSeeBreakdown = canSeeStaffTab || canSeeRegionTab;
+  // Admin-only, not grantable to STAFF/ACCOUNTS via allowedOverviewTabs
+  // like the two tabs above — seeing who else is logged in right now is
+  // an admin-level concern, not something to delegate per-user.
+  const canSeeAvailabilityTab = isAdminViewer;
+  const canSeeBreakdown = canSeeStaffTab || canSeeRegionTab || canSeeAvailabilityTab;
 
   useEffect(() => {
     function load(silent) {
