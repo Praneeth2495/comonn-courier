@@ -235,7 +235,10 @@ function CreateInvoiceModal({ direction, onClose, onCreated }) {
       const formData = new FormData();
       formData.append('direction', direction);
       if (direction === 'PAYABLE') formData.append('staffName', staffName);
-      formData.append('partyName', partyName);
+      // Payable has no separate Name field in the UI (removed — Staff
+      // already names the payee) — partyName is still required server-side,
+      // so it's just set to the same value here, not surfaced to the user.
+      formData.append('partyName', direction === 'PAYABLE' ? staffName : partyName);
       if (businessName) formData.append('businessName', businessName);
       formData.append('description', description);
       formData.append('amount', amount);
