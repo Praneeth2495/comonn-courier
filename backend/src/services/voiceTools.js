@@ -119,26 +119,32 @@ async function getOrderStatus(orderId) {
   };
 }
 
-// Matches the pickup-date selector's own display format exactly (see
+// Matches the pickup-date selector's own display format (see
 // nextPickupDates() in Payment.jsx) — the two must stay in sync, since
 // loadsheet/pickup-tab code (parsePickupDateStr) parses this string back
-// into a real date assuming that exact "Weekday, D Month" shape.
+// into a real date assuming that exact "Weekday, D Month" shape. Formatted
+// with an explicit timeZone:'UTC' because `d` here is a pure calendar-math
+// vehicle (built from IST y/m/d via Date.UTC), not a real instant — reading
+// it back with the server's own local timezone (which may be anything,
+// not IST) would silently shift the weekday/date, same class of bug
+// dailyOrderSummary.js's todayIstWindow() had before it was fixed.
+const PICKUP_DATE_DISPLAY_FORMAT = new Intl.DateTimeFormat('en-IN', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' });
 function formatPickupDateDisplay(date) {
-  return date.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+  return PICKUP_DATE_DISPLAY_FORMAT.format(date);
 }
 
 // Same 7-day window the website's own pickup-date dropdown offers
-// (tomorrow through +7 days) — kept in sync deliberately, so the agent
-// never offers a date a customer couldn't have picked themselves on the
-// site.
+// (tomorrow through +7 days), anchored to IST regardless of the server
+// process's own local timezone — see getIstDateParts's own comment for why
+// that can't be assumed to be IST.
 function nextPickupDateOptions() {
+  const today = getIstDateParts(new Date());
+  const istToday = new Date(Date.UTC(today.year, today.month - 1, today.day));
   const out = [];
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  d.setDate(d.getDate() + 1);
-  for (let i = 0; i < 7; i++) {
-    out.push({ iso: new Date(d).toISOString().slice(0, 10), display: formatPickupDateDisplay(d) });
-    d.setDate(d.getDate() + 1);
+  for (let i = 1; i <= 7; i++) {
+    const d = new Date(istToday);
+    d.setUTCDate(d.getUTCDate() + i);
+    out.push({ iso: d.toISOString().slice(0, 10), display: formatPickupDateDisplay(d) });
   }
   return out;
 }
