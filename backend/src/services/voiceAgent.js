@@ -66,15 +66,16 @@ const TOOL_DEFINITIONS = [
   {
     name: 'get_shipping_quote',
     description:
-      "Live price estimate for a NEW shipment the caller hasn't booked yet — not for an existing order. Give the destination country/postcode and parcel weight; returns a price per service (Economy/Express). Dimensions aren't needed, just weight.",
+      "Live price estimate for a NEW shipment the caller hasn't booked yet — not for an existing order. Pricing is zone-based from India, so you need BOTH the pickup (origin) postcode in India and the destination country/postcode, plus parcel weight. Returns a price per service (Economy/Express). Dimensions aren't needed, just weight.",
     input_schema: {
       type: 'object',
       properties: {
+        originPostcode: { type: 'string', description: 'Indian pickup postcode, 6 digits.' },
         destinationCountryCode: { type: 'string', description: 'ISO 2-letter country code, e.g. AU, US, GB.' },
         destinationPostcode: { type: 'string' },
         weightKg: { type: 'number' },
       },
-      required: ['destinationCountryCode', 'destinationPostcode', 'weightKg'],
+      required: ['originPostcode', 'destinationCountryCode', 'destinationPostcode', 'weightKg'],
     },
   },
   {
