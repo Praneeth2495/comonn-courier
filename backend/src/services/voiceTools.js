@@ -118,6 +118,130 @@ async function getOrderStatus(orderId) {
   };
 }
 
+// Matches the pickup-date selector's own display format exactly (see
+// nextPickupDates() in Payment.jsx) — the two must stay in sync, since
+// loadsheet/pickup-tab code (parsePickupDateStr) parses this string back
+// into a real date assuming that exact "Weekday, D Month" shape.
+function formatPickupDateDisplay(date) {
+  return date.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+// Same 7-day window the website's own pickup-date dropdown offers
+// (tomorrow through +7 days) — kept in sync deliberately, so the agent
+// never offers a date a customer couldn't have picked themselves on the
+// site.
+function nextPickupDateOptions() {
+  const out = [];
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() + 1);
+  for (let i = 0; i < 7; i++) {
+    out.push({ iso: new Date(d).toISOString().slice(0, 10), display: formatPickupDateDisplay(d) });
+    d.setDate(d.getDate() + 1);
+  }
+  return out;
+}
+
+// Once a parcel is physically collected (pickedUpAt set) or the order is
+// otherwise done/cancelled, "pickup date" is no longer a meaningful thing
+// to change — same real-world gate label.controller.js's cashPending
+// branch uses (a timestamp, not just the status label, since a
+// PICKUP_CONFIRMED order can already be picked up — see the loadsheet
+// handoff rule in AdminDashboard.jsx).
+function canReschedulePickup(order) {
+  return !order.pickedUpAt && !['CANCELLED', 'UNFINISHED'].includes(order.status);
+}
+
+/**
+ * Reschedules a verified order's pickup date to one of the next 7 days —
+ * the same window and display format the booking site's own pickup-date
+ * dropdown offers, so nothing downstream (loadsheet due-date parsing,
+ * admin pickup-tab sorting) needs to treat an agent-set date any
+ * differently from one a customer picked themselves on the site. Never
+ * touches "In store" pickups (hub-based, meaningless over a phone call)
+ * or an order that's already been collected.
+ */
+async function reschedulePickupDate(orderId, newDateIso) {
+  const order = await prisma.order.findUnique({ where: { id: orderId } });
+  if (!order) return { error: 'No such order' };
+  if (!canReschedulePickup(order)) {
+    return { error: 'This order has already been picked up (or is cancelled) — the pickup date can no longer be changed.' };
+  }
+  const options = nextPickupDateOptions();
+  const match = options.find((o) => o.iso === newDateIso);
+  if (!match) {
+    return { error: 'Not a valid pickup date.', validOptions: options.map((o) => ({ date: o.iso, display: o.display })) };
+  }
+
+  const previousPickupDate = order.pickupDate;
+  await prisma.$transaction([
+    prisma.order.update({ where: { id: order.id }, data: { pickupDate: match.display } }),
+    prisma.trackingEvent.create({
+      data: {
+        orderId: order.id,
+        status: order.status,
+        note: `Pickup date changed via phone support — from "${previousPickupDate || 'unset'}" to "${match.display}"`,
+      },
+    }),
+  ]);
+  return { success: true, newPickupDate: match.display };
+}
+
+/**
+ * Live price for a new, not-yet-booked shipment — same pricing engine and
+ * service list (Economy/Express) the public Quote page uses, reused
+ * directly rather than reimplemented, so a phone quote and a website quote
+ * can never silently drift apart. Dimensions aren't collected over a call
+ * (chargeable weight falls back to actual weight, volumetric = 0) — close
+ * enough for a verbal estimate; the real quote at booking time still
+ * re-prices authoritatively either way.
+ */
+async function getShippingQuote({ destinationCountryCode, destinationPostcode, weightKg }) {
+  const items = [{ itemType: 'Box', actualWeightKg: Number(weightKg), quantity: 1 }];
+  const quotes = await quoteAllServices({ destinationCountryCode, destinationPostcode, items, declaredValue: 0 });
+  if (quotes.length === 0) return { error: 'No service available for that destination/weight.' };
+  return {
+    quotes: quotes.map((q) => ({
+      service: q.service.name,
+      transitDays: q.service.transitDays,
+      chargeableWeightKg: q.weight.chargeableWeightKg,
+      grandTotal: q.pricing.grandTotal,
+      currency: q.pricing.currency,
+    })),
+  };
+}
+
+// Same frontend origin every other backend-generated comonn.in link uses
+// (see pendingOrderReminder.js) — kept here too rather than importing that
+// module, since it pulls in unrelated reminder-scheduling code.
+const CLIENT_ORIGIN = (process.env.CLIENT_ORIGIN || 'https://www.comonn.in').split(',')[0].trim();
+
+/**
+ * Emails the tracking link for a verified order to whichever address is on
+ * file for it — not sent over WhatsApp, deliberately: a freeform WhatsApp
+ * message only delivers within an existing 24h session window (see
+ * escalateToStaff's own comment below), which an inbound phone caller has
+ * usually never opened, so it would silently fail to send most of the
+ * time. Email has no such window.
+ */
+async function sendTrackingLink(orderId) {
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    select: { trackingNumber: true, orderNumber: true, otpEmail: true, senderAddress: { select: { email: true } } },
+  });
+  if (!order) return { error: 'No such order' };
+  if (!order.trackingNumber) return { error: 'This order does not have a tracking number yet.' };
+  const to = order.otpEmail || order.senderAddress?.email;
+  if (!to) return { error: 'No email address on file for this order.' };
+
+  await sendEmail({
+    to,
+    subject: `Track your order ${order.orderNumber}`,
+    html: `<p>Here's your tracking link for order <b>${order.orderNumber}</b>:</p><p><a href="${CLIENT_ORIGIN}/track?id=${order.trackingNumber}">${CLIENT_ORIGIN}/track?id=${order.trackingNumber}</a></p>`,
+  });
+  return { sent: true, to };
+}
+
 // Admin's own WhatsApp number — same env var orderNotifications.js already
 // uses for the "new order placed" alert. Best-effort only: a freeform
 // WhatsApp session message can only be sent within 24h of the admin's own
