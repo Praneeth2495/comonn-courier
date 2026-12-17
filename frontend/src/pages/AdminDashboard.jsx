@@ -1970,20 +1970,20 @@ function AccountsOverviewPanel() {
   return (
     <div>
       <div className="acct-ov-head">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+        <div className="acct-ov-filters">
           <select className="select" style={{ width: 160 }} value={branch} onChange={(e) => setBranch(e.target.value)}>
             {branchOptions.map((b) => <option key={b.key} value={b.key}>{b.label}</option>)}
           </select>
-          <div className="range-pills">
-            {ACCOUNTS_RANGE_OPTIONS.map(([key, label]) => (
-              <button key={key} className={`range-pill ${range === key ? 'active' : ''}`} onClick={() => setRange(key)}>{label}</button>
-            ))}
-          </div>
+          <select className="select acct-range-select" value={range === 'custom' ? '' : range} onChange={(e) => setRange(e.target.value)}>
+            {range === 'custom' && <option value="" disabled hidden>Custom range</option>}
+            {ACCOUNTS_RANGE_OPTIONS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          </select>
+          <button type="button" className={`btn btn-outline btn-sm ${range === 'custom' ? 'active' : ''}`} onClick={() => setRange('custom')}>+ Custom</button>
           {range === 'custom' && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <input className="input" type="date" style={{ width: 150 }} value={customFrom} max={customTo} onChange={(e) => setCustomFrom(e.target.value)} />
+            <div className="acct-custom-range">
+              <input className="input" type="date" value={customFrom} max={customTo} onChange={(e) => setCustomFrom(e.target.value)} />
               <span style={{ color: 'var(--slate-light)' }}>to</span>
-              <input className="input" type="date" style={{ width: 150 }} value={customTo} min={customFrom} max={todayDateInputValue()} onChange={(e) => setCustomTo(e.target.value)} />
+              <input className="input" type="date" value={customTo} min={customFrom} max={todayDateInputValue()} onChange={(e) => setCustomTo(e.target.value)} />
             </div>
           )}
         </div>
