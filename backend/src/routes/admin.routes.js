@@ -8,6 +8,7 @@ router.use(requireAuth, requireRole('ADMIN', 'STAFF', 'ACCOUNTS'));
 
 router.get('/dashboard', admin.dashboardStats);
 router.get('/dashboard/staff', admin.staffOverview);
+router.get('/staff-availability', requireRole('ADMIN'), admin.staffAvailability);
 router.get('/dashboard/regions', admin.regionOverview);
 router.get('/dashboard/kpis', admin.dashboardKpis);
 
