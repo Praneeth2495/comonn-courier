@@ -109,6 +109,12 @@ async function runToolCall(name, input) {
       return getOrderStatus(input.orderId);
     case 'escalate_to_staff':
       return escalateToStaff(input);
+    case 'reschedule_pickup_date':
+      return reschedulePickupDate(input.orderId, input.newDate);
+    case 'get_shipping_quote':
+      return getShippingQuote(input);
+    case 'send_tracking_link':
+      return sendTrackingLink(input.orderId);
     default:
       return { error: `Unknown tool ${name}` };
   }
