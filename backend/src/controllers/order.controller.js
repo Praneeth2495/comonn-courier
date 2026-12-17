@@ -252,6 +252,15 @@ async function buildOrdersWhere(req) {
       select: { state: true, region: true },
     });
     andConditions.push({ senderAddress: { OR: await resolveOriginFilters(assignments) } });
+  } else if (req.user.role === 'STAFF' && scope === 'unconfirmed') {
+    // Unconfirmed orders (UNFINISHED/CANCELLED) are leads/abandoned
+    // bookings that never got far enough to have a meaningful
+    // origin/destination assignment to check against — same reasoning as
+    // Bookings' 'all' exemption below, just reached via a different query
+    // shape (plain status=, not notStatus=) since Unconfirmed is itself a
+    // status filter. Exempt from both the pickup-region and zone
+    // restrictions so every STAFF member sees every unconfirmed order
+    // regardless of their own zone/region assignments.
   } else if (req.user.role === 'STAFF' && !notStatus) {
     // Admin-controlled zone visibility: STAFF only ever see orders in zones
     // they've been individually assigned, regardless of what zoneCode
