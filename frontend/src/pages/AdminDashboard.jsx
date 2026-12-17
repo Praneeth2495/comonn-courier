@@ -1334,7 +1334,11 @@ function OrdersPanel() {
       // already-fetched full set for display (see displayOrders below).
       page: tab === 'pickup' ? 1 : page,
       pageSize: tab === 'pickup' ? PICKUP_FETCH_ALL_SIZE : pageSize,
-      scope: tab === 'pickup' ? 'pickup' : undefined,
+      // 'unconfirmed' tells the backend to skip STAFF zone/region
+      // restriction for this tab specifically (see buildOrdersWhere) —
+      // every unconfirmed order should show for every staff member,
+      // regardless of destination zone or pickup-region assignment.
+      scope: tab === 'pickup' ? 'pickup' : tab === 'unconfirmed' ? 'unconfirmed' : undefined,
       originState: tab === 'pickup' ? originState || undefined : undefined,
       originRegion: tab === 'pickup' ? originRegion || undefined : undefined,
       destinationCountryCode: tab === 'delivery' ? deliveryCountry || undefined : undefined,
