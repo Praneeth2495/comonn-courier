@@ -139,6 +139,8 @@ function createCallSession(ws) {
   let sttStream = null;
   let endTimer = null;
   let ended = false;
+  let lastFinalText = null;
+  let lastFinalAt = 0;
   // Serializes every call into runAgentTurn (the initial greeting, each STT
   // final, and the timeout wrap-up) onto one chain — without this, a caller
   // speaking again before the agent's previous turn finished generating/
