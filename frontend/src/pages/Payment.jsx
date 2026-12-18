@@ -1179,6 +1179,8 @@ export default function Payment() {
                         ? "No payment happens now — the order is confirmed for pickup and the total is collected in cash when our courier arrives."
                         : payMethodTab === 'split'
                         ? 'Pay part of the total now, the rest in cash when our courier arrives at pickup.'
+                        : payMethodTab === 'upi' && payableSavedBookings.length === 0
+                        ? 'Scan the QR with any UPI app and pay directly — then enter the reference number below so we can confirm it.'
                         : `You'll enter your ${payMethodTab === 'card' ? 'card' : 'UPI'} details securely in Razorpay's checkout window — Comonn never stores your payment details.`}
                     </p>
                     {payMethodTab === 'split' && (
