@@ -290,9 +290,32 @@ function createCallSession(ws) {
 
       sttStream = createSttStream({
         sampleRate,
+        // Partial transcripts arrive well before a "final" — using them to
+        // detect the caller talking over the agent, rather than waiting for
+        // a final, is what makes the cut-off actually feel immediate instead
+        // of letting the agent finish its sentence first.
+        onPartial: (text) => {
+          if (agentSpeaking && text?.trim()) {
+            console.log(`voiceAgent: barge-in detected (call=${callSid}), stopping agent audio`);
+            interruptAgent();
+          }
+        },
         onFinal: (text, lang) => {
-          console.log(`voiceAgent: STT final (call=${callSid}, lang=${lang}): "${text}"`);
-          if (text?.trim()) enqueueTurn(text.trim(), lang);
+          const trimmed = text?.trim();
+          console.log(`voiceAgent: STT final (call=${callSid}, lang=${lang}): "${trimmed}"`);
+          if (!trimmed) return;
+          const now = Date.now();
+          // Sarvam occasionally emits two "final" events for what's really
+          // one utterance — without this guard the agent processes (and
+          // answers) the same thing twice in a row, e.g. confirming "date is
+          // set" back to back.
+          if (trimmed.toLowerCase() === lastFinalText && now - lastFinalAt < 4000) {
+            console.log(`voiceAgent: ignoring duplicate STT final (call=${callSid})`);
+            return;
+          }
+          lastFinalText = trimmed.toLowerCase();
+          lastFinalAt = now;
+          enqueueTurn(trimmed, lang);
         },
         onError: (err) => console.error(`voiceAgent: STT error (call=${callSid}):`, err.message),
       });
