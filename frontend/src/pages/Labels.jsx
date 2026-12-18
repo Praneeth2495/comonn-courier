@@ -104,7 +104,9 @@ export default function Labels() {
               <div className="addr-block"><div className="lbl">Order</div><p>{order.orderNumber}</p></div>
             </div>
             <p style={{ fontSize: 13.5, color: 'var(--slate)', lineHeight: 1.6 }}>
-              Your order is confirmed for pickup — ₹{Number(order.grandTotal).toFixed(2)} will be collected in cash when our courier arrives. Shipping labels and your invoice will be available here once that payment is confirmed.
+              {pendingPaymentMethod === 'upi_qr'
+                ? "Your order is confirmed for pickup — we're verifying your UPI payment against our bank statement. Shipping labels and your invoice will be available here once that's confirmed."
+                : `Your order is confirmed for pickup — ₹${Number(order.grandTotal).toFixed(2)} will be collected in cash when our courier arrives. Shipping labels and your invoice will be available here once that payment is confirmed.`}
             </p>
           </div>
         )}
