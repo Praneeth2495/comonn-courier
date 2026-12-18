@@ -96,6 +96,31 @@ async function markOrdersPaidForProviderOrder(providerOrderId, extra = {}) {
  * fully-vs-partially-paid branch) and returns it for the frontend to open
  * with Razorpay Checkout.
  */
+// Opt-in wallet balance, applied at most once per order — a repeat call
+// (page reload, retrying Checkout, switching payment-method tabs) must
+// never debit the wallet twice, so once Order.walletAmountUsed is set,
+// that's final regardless of which payment method ends up being used.
+// Shared by createOrder (Razorpay) and confirmUpiQrPayment (company QR) so
+// the two payment methods can never compute/deduct this differently.
+async function applyWalletIfRequested(order, useWallet) {
+  let walletAmountUsed = Number(order.walletAmountUsed || 0);
+  if (useWallet && walletAmountUsed === 0 && order.userId) {
+    const walletUser = await prisma.user.findUnique({ where: { id: order.userId }, select: { walletBalance: true } });
+    const available = Number(walletUser?.walletBalance || 0);
+    if (available > 0) {
+      walletAmountUsed = round2(Math.min(available, Number(order.grandTotal)));
+      await prisma.$transaction([
+        prisma.user.update({ where: { id: order.userId }, data: { walletBalance: { decrement: walletAmountUsed } } }),
+        prisma.walletTransaction.create({
+          data: { userId: order.userId, amount: -walletAmountUsed, type: 'ORDER_PAYMENT', note: `Applied to order ${order.orderNumber}`, orderId: order.id },
+        }),
+        prisma.order.update({ where: { id: order.id }, data: { walletAmountUsed } }),
+      ]);
+    }
+  }
+  return { walletAmountUsed, remainingAmount: round2(Number(order.grandTotal) - walletAmountUsed) };
+}
+
 async function createOrder(req, res, next) {
   try {
     const { useWallet, splitAmount } = req.body;
@@ -114,26 +139,7 @@ async function createOrder(req, res, next) {
       return res.status(409).json({ error: 'Please verify your email before proceeding to payment' });
     }
 
-    // Opt-in wallet balance, applied at most once per order — a repeat call
-    // (page reload, retrying Checkout) must never debit the wallet twice,
-    // so once walletAmountUsed is set on the order, that's final.
-    let walletAmountUsed = Number(order.walletAmountUsed || 0);
-    if (useWallet && walletAmountUsed === 0 && order.userId) {
-      const walletUser = await prisma.user.findUnique({ where: { id: order.userId }, select: { walletBalance: true } });
-      const available = Number(walletUser?.walletBalance || 0);
-      if (available > 0) {
-        walletAmountUsed = round2(Math.min(available, Number(order.grandTotal)));
-        await prisma.$transaction([
-          prisma.user.update({ where: { id: order.userId }, data: { walletBalance: { decrement: walletAmountUsed } } }),
-          prisma.walletTransaction.create({
-            data: { userId: order.userId, amount: -walletAmountUsed, type: 'ORDER_PAYMENT', note: `Applied to order ${order.orderNumber}`, orderId: order.id },
-          }),
-          prisma.order.update({ where: { id: order.id }, data: { walletAmountUsed } }),
-        ]);
-      }
-    }
-
-    const remainingAmount = round2(Number(order.grandTotal) - walletAmountUsed);
+    const { walletAmountUsed, remainingAmount } = await applyWalletIfRequested(order, useWallet);
 
     // "Split" payment-method tab: customer pays only part of the remaining
     // amount online now, the rest in cash at pickup. Any value strictly
