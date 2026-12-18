@@ -528,6 +528,7 @@ export default function Payment() {
     try {
       const formData = new FormData();
       formData.append('referenceId', upiReferenceId.trim());
+      formData.append('useWallet', String(useWallet));
       if (upiAttachment) formData.append('attachment', upiAttachment);
       const { data } = await client.post(`/payments/${order.id}/upi-qr`, formData, { headers: { 'Content-Type': 'multipart/form-data' } });
       setBooking({ order: { ...order, ...data.order } });
