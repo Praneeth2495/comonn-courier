@@ -194,20 +194,49 @@ function createCallSession(ws) {
     }
   }
 
+  // Barge-in: Exotel's "clear" event stops playback at its next 20ms frame
+  // and discards every media frame already sent before it (confirmed
+  // against https://developer.exotel.com/docs/agentstream/websocket-protocol).
+  // agentSpeaking/stopCurrentAudio track whichever TTS stream is currently
+  // (or most recently) producing audio, so a caller talking over the agent
+  // — or the agent starting a new utterance — can always cut it off cleanly
+  // instead of continuing to play over them or overlapping two utterances.
+  let agentSpeaking = false;
+  let stopCurrentAudio = null;
+
+  function interruptAgent() {
+    if (!agentSpeaking) return;
+    stopCurrentAudio?.();
+    if (streamSid && ws.readyState === ws.OPEN) {
+      ws.send(JSON.stringify({ event: 'clear', stream_sid: streamSid }));
+    }
+    agentSpeaking = false;
+    stopCurrentAudio = null;
+  }
+
   function speak(text, languageCode) {
+    interruptAgent(); // a new utterance always supersedes whatever's still playing
     let chunkCount = 0;
+    let interrupted = false;
     const tts = createTtsStream({
       languageCode: languageCode || 'en-IN',
       sampleRate,
       onAudioChunk: (base64Pcm) => {
+        if (interrupted) return;
         chunkCount += 1;
         if (chunkCount === 1) console.log(`voiceAgent: first audio chunk ready (call=${callSid}, wsState=${ws.readyState}, streamSid=${streamSid})`);
         if (ws.readyState !== ws.OPEN) return;
         ws.send(JSON.stringify({ event: 'media', stream_sid: streamSid, media: { payload: base64Pcm } }));
       },
-      onDone: () => { console.log(`voiceAgent: done speaking (call=${callSid}, chunksSent=${chunkCount})`); tts.close(); },
+      onDone: () => {
+        console.log(`voiceAgent: done speaking (call=${callSid}, chunksSent=${chunkCount}, interrupted=${interrupted})`);
+        tts.close();
+        if (!interrupted) agentSpeaking = false;
+      },
       onError: (err) => console.error(`voiceAgent: TTS error (call=${callSid}):`, err.message),
     });
+    stopCurrentAudio = () => { interrupted = true; tts.close(); };
+    agentSpeaking = true;
     console.log(`voiceAgent: speaking (call=${callSid}, chars=${text.length}, lang=${languageCode || 'en-IN'})`);
     tts.speak(text);
   }
