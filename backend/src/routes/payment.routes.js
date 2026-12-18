@@ -31,6 +31,15 @@ router.post('/:orderId/cash', optionalAuth, confirmCashBooking);
 // Staff asserting cash was collected in person right now, not deferred to
 // pickup — same trust level as balance-manual below.
 router.post('/:orderId/cash-paid', requireAuth, requireRole('ADMIN', 'STAFF'), confirmCashPaidNow);
+
+// Company's own UPI QR — customer scans, pays, then submits a reference
+// number here as proof; staff verify against the bank statement separately
+// (no webhook exists for this, unlike Razorpay).
+router.get('/:orderId/upi-qr', optionalAuth, getUpiQrInfo);
+router.post('/:orderId/upi-qr', optionalAuth, confirmUpiQrPayment);
+router.post('/:orderId/upi-qr/verify', requireAuth, requireRole('ADMIN', 'STAFF', 'ACCOUNTS'), confirmUpiQrPaidVerified);
+router.get('/:orderId/upi-qr/attachment', requireAuth, requireRole('ADMIN', 'STAFF', 'ACCOUNTS'), downloadUpiAttachment);
+
 router.get('/:orderId', optionalAuth, getPaymentStatus);
 
 // Balance top-up (an already-paid order's price went up after a staff
