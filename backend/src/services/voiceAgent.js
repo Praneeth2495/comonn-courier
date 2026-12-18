@@ -247,13 +247,16 @@ function createCallSession(ws) {
       console.log(`voiceAgent: call started (call=${callSid}, caller=${callerPhone}, streamSid=${streamSid}, sampleRate=${sampleRate})`);
       endTimer = setTimeout(() => {
         // Chained like every other turn — if a real turn is still mid-flight
-        // when the timer fires, this waits its turn instead of talking over it.
+        // when the timer fires, this waits its turn instead of talking over
+        // it. finish() then waits 3s after THIS speak() actually happens
+        // (not 3s after the timer fired), so the wrap-up message still gets
+        // time to play out even if it had to wait behind an in-flight turn.
         turnChain = turnChain.then(() => {
           speak("I'm not able to finish resolving this right now — I've noted everything down and a member of our team will follow up with you shortly. Thank you for calling.", 'en-IN');
           escalated = true;
           escalationReason = escalationReason || 'Call duration limit reached';
         });
-        setTimeout(finish, 3000);
+        turnChain.then(() => new Promise((resolve) => setTimeout(resolve, 3000))).then(finish);
       }, MAX_CALL_DURATION_MS);
 
       sttStream = createSttStream({
