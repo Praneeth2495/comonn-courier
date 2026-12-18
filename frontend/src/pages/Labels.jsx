@@ -33,6 +33,7 @@ export default function Labels() {
           setEmailedTo(data.emailedTo);
         } else if (data.cashPending) {
           setCashPending(true);
+          setPendingPaymentMethod(data.paymentMethod);
         } else {
           setLabels(data.labels);
           setInvoice(data.invoice);
