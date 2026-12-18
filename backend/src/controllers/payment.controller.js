@@ -579,11 +579,26 @@ async function getUpiQrInfo(req, res, next) {
       return res.status(409).json({ error: 'This order has no fixed price yet — use cash at pickup instead.' });
     }
 
-    const amount = Number(order.grandTotal).toFixed(2);
-    const upiUri = `upi://pay?pa=${encodeURIComponent(COMPANY_UPI_VPA)}&pn=${encodeURIComponent(COMPANY_UPI_PAYEE_NAME)}&am=${amount}&cu=${order.currency}&tn=${encodeURIComponent(`Order ${order.orderNumber}`)}`;
-    const qrDataUrl = await QRCode.toDataURL(upiUri, { margin: 1, width: 280 });
+    // Read-only preview of what wallet balance would leave owing — never
+    // actually deducts (that only happens for real in confirmUpiQrPayment,
+    // at the moment the customer actually submits payment, same timing
+    // createOrder's Razorpay path uses). If walletAmountUsed is already
+    // set from an earlier attempt (e.g. the customer toggled "use wallet"
+    // on the card/UPI Razorpay tab, then switched to this tab), that
+    // committed amount is used as-is — it can't be un-deducted.
+    const alreadyApplied = Number(order.walletAmountUsed || 0);
+    let previewWalletAmount = alreadyApplied;
+    if (req.query.useWallet === 'true' && alreadyApplied === 0 && order.userId) {
+      const walletUser = await prisma.user.findUnique({ where: { id: order.userId }, select: { walletBalance: true } });
+      previewWalletAmount = round2(Math.min(Number(walletUser?.walletBalance || 0), Number(order.grandTotal)));
+    }
+    const remainingAmount = round2(Number(order.grandTotal) - previewWalletAmount);
 
-    res.json({ vpa: COMPANY_UPI_VPA, payeeName: COMPANY_UPI_PAYEE_NAME, amount: Number(amount), currency: order.currency, qrDataUrl });
+    const amount = remainingAmount.toFixed(2);
+    const upiUri = `upi://pay?pa=${encodeURIComponent(COMPANY_UPI_VPA)}&pn=${encodeURIComponent(COMPANY_UPI_PAYEE_NAME)}&am=${amount}&cu=${order.currency}&tn=${encodeURIComponent(`Order ${order.orderNumber}`)}`;
+    const qrDataUrl = remainingAmount > 0 ? await QRCode.toDataURL(upiUri, { margin: 1, width: 280 }) : null;
+
+    res.json({ vpa: COMPANY_UPI_VPA, payeeName: COMPANY_UPI_PAYEE_NAME, amount: Number(amount), walletAmountUsed: previewWalletAmount, currency: order.currency, qrDataUrl });
   } catch (err) {
     next(err);
   }
