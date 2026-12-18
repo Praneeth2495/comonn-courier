@@ -1534,6 +1534,12 @@ enum PaymentStatus {
   FAILED
   REFUNDED
   CASH_PENDING // cash booking confirmed, amount to be collected at pickup
+  // Customer scanned the company's own UPI QR and submitted a reference
+  // number as proof of payment — there's no webhook/API for this (unlike
+  // Razorpay), so it sits here until staff cross-check the bank statement
+  // and verify it via confirmUpiQrPaidVerified, the same deferred-trust
+  // model CASH_PENDING already uses for walk-ins.
+  UPI_PENDING
 }
 
 model Payment {
@@ -1546,8 +1552,16 @@ model Payment {
   amount            Decimal       @db.Decimal(10, 2)
   currency          String        @default("INR")
   status            PaymentStatus @default(REQUIRES_PAYMENT)
-  method            String? // "card" | "paypal" | ...
+  method            String? // "card" | "paypal" | "cash" | "upi_qr" | ...
   rawWebhookPayload Json?
+  // UPI-QR-only: the UTR/reference number the customer typed in as proof
+  // of having paid, plus an optional screenshot — staff check these
+  // against the real bank statement before calling confirmUpiQrPaidVerified.
+  // Never populated for any other payment method.
+  referenceId       String?
+  attachmentName    String?
+  attachmentMime    String?
+  attachmentData    Bytes?
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
 
