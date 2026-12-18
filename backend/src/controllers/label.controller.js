@@ -399,7 +399,7 @@ async function generateLabel(req, res, next) {
       // lookup as the branches below.
       const accountInfo = await ensureCustomerAccount(order);
       const accountUser = accountInfo?.user || order.user;
-      return res.json({ cashPending: true, hasPassword: Boolean(accountUser?.passwordSetAt) });
+      return res.json({ cashPending: true, paymentMethod: order.payment.method, hasPassword: Boolean(accountUser?.passwordSetAt) });
     }
 
     if (order.labels.length > 0) {
