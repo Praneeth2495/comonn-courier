@@ -1,3 +1,5 @@
+const multer = require('multer');
+const QRCode = require('qrcode');
 const { prisma } = require('../config/db');
 const {
   createOrder: createRazorpayOrder,
@@ -9,6 +11,14 @@ const { round2, totalPaidForOrder } = require('../services/pricingEngine');
 const { notifyOrderStatusChange } = require('../services/orderNotifications');
 const { markBoxBookingPaid } = require('./boxBooking.controller');
 const { awardReferralRewardIfEligible } = require('../services/referralService');
+
+const uploadUpiProof = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } }).single('attachment');
+
+// The company's own current-account UPI handle — a real bank account
+// identifier, kept out of source control deliberately (set as a Railway
+// variable, same as RAZORPAY_KEY_ID etc.), not hardcoded here.
+const COMPANY_UPI_VPA = process.env.COMPANY_UPI_VPA;
+const COMPANY_UPI_PAYEE_NAME = process.env.COMPANY_UPI_PAYEE_NAME || 'COMONN';
 
 /**
  * Idempotent: Razorpay retries webhooks at-least-once, and the client-side
