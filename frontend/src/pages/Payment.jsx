@@ -499,11 +499,11 @@ export default function Payment() {
     if (payMethodTab !== 'upi' || payableSavedBookings.length > 0 || pricingPending) return;
     setUpiQrInfo(null);
     setUpiQrError('');
-    client.get(`/payments/${order.id}/upi-qr`)
+    client.get(`/payments/${order.id}/upi-qr`, { params: { useWallet } })
       .then(({ data }) => setUpiQrInfo(data))
       .catch((err) => setUpiQrError(err.response?.data?.error || 'Could not load the payment QR.'));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [payMethodTab, order.id]);
+  }, [payMethodTab, order.id, useWallet]);
 
   // Customer scanned the company's own QR, paid in their own UPI app, and
   // is now submitting the reference/UTR number as proof — no webhook exists
