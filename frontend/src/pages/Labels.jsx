@@ -15,6 +15,7 @@ export default function Labels() {
   const [emailedTo, setEmailedTo] = useState(null);
   const [pricingPending, setPricingPending] = useState(false);
   const [cashPending, setCashPending] = useState(false);
+  const [pendingPaymentMethod, setPendingPaymentMethod] = useState(null); // 'cash' | 'upi_qr'
   const [hasPassword, setHasPassword] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
