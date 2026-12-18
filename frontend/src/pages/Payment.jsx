@@ -1365,6 +1365,47 @@ export default function Payment() {
                   <button className="btn btn-primary block" style={{ padding: 14, marginTop: 16 }} disabled={!canPay || !splitValid || submitting} onClick={handlePay}>
                     {submitting ? 'Processing…' : splitValid ? `Pay ₹${Number(splitAmount).toFixed(2)} now` : 'Enter an amount to pay now'}
                   </button>
+                ) : payMethodTab === 'upi' ? (
+                  <div>
+                    {upiQrError ? (
+                      <div className="error-text">{upiQrError}</div>
+                    ) : !upiQrInfo ? (
+                      <p style={{ fontSize: 13, color: 'var(--slate-light)', textAlign: 'center' }}>Loading QR…</p>
+                    ) : upiQrInfo.amount <= 0 ? (
+                      <button className="btn btn-primary block" style={{ padding: 14 }} disabled={!canPay || upiSubmitting} onClick={handleUpiQrSubmit}>
+                        {upiSubmitting ? 'Processing…' : 'Pay with wallet balance'}
+                      </button>
+                    ) : (
+                      <>
+                        <div style={{ textAlign: 'center', marginBottom: 14 }}>
+                          <img src={upiQrInfo.qrDataUrl} alt="UPI payment QR code" width={180} height={180} style={{ borderRadius: 10, border: '1px solid var(--line-2)' }} />
+                          <p style={{ fontSize: 13, fontWeight: 700, marginTop: 8 }}>₹{upiQrInfo.amount.toFixed(2)}</p>
+                          <p style={{ fontSize: 12, color: 'var(--slate-light)' }}>
+                            Scan with any UPI app, or pay to <span className="mono">{upiQrInfo.vpa}</span>
+                          </p>
+                        </div>
+                        <div className="field">
+                          <label>UPI reference / UTR number <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
+                          <input className="input" required placeholder="e.g. 123456789012" value={upiReferenceId} onChange={(e) => setUpiReferenceId(e.target.value)} />
+                        </div>
+                        <div className="field" style={{ marginTop: 10 }}>
+                          <label>Payment screenshot (optional)</label>
+                          <input className="input" type="file" accept="image/*" onChange={(e) => setUpiAttachment(e.target.files?.[0] || null)} />
+                        </div>
+                        <button
+                          className="btn btn-primary block"
+                          style={{ padding: 14, marginTop: 14 }}
+                          disabled={!canPay || upiSubmitting || !upiReferenceId.trim()}
+                          onClick={handleUpiQrSubmit}
+                        >
+                          {upiSubmitting ? 'Submitting…' : "I've paid — submit for verification"}
+                        </button>
+                        <p style={{ fontSize: 11.5, color: 'var(--slate-light)', marginTop: 8 }}>
+                          We'll confirm your payment against our bank statement and update this order shortly.
+                        </p>
+                      </>
+                    )}
+                  </div>
                 ) : (
                   <button className="btn btn-primary block" style={{ padding: 14, marginTop: 16 }} disabled={!canPay || submitting} onClick={handlePay}>
                     {submitting ? 'Processing…' : payableTotal <= 0 ? 'Pay with wallet balance' : `Pay ₹${payableTotal.toFixed(2)} now`}
