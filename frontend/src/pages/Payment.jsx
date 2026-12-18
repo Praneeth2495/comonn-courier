@@ -492,6 +492,52 @@ export default function Payment() {
     }
   }
 
+  // Fetches the QR + amount the instant the UPI tab is selected (not
+  // eagerly on page load) — avoids generating a QR nobody's going to look at
+  // for every single visit to this page.
+  useEffect(() => {
+    if (payMethodTab !== 'upi' || payableSavedBookings.length > 0 || pricingPending) return;
+    setUpiQrInfo(null);
+    setUpiQrError('');
+    client.get(`/payments/${order.id}/upi-qr`)
+      .then(({ data }) => setUpiQrInfo(data))
+      .catch((err) => setUpiQrError(err.response?.data?.error || 'Could not load the payment QR.'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [payMethodTab, order.id]);
+
+  // Customer scanned the company's own QR, paid in their own UPI app, and
+  // is now submitting the reference/UTR number as proof — no webhook exists
+  // for this (unlike Razorpay), so staff verify it against the bank
+  // statement separately before it counts as actually paid (see
+  // confirmUpiQrPaidVerified, payment.controller.js).
+  async function handleUpiQrSubmit() {
+    setError('');
+    if (!dgAcknowledged) {
+      setError('Please acknowledge the dangerous goods declaration.');
+      return;
+    }
+    if (!otpVerified) {
+      setError('Please verify your email before paying.');
+      return;
+    }
+    if (!upiReferenceId.trim()) {
+      setError('Enter the UPI reference/UTR number from your payment app.');
+      return;
+    }
+    setUpiSubmitting(true);
+    try {
+      const formData = new FormData();
+      formData.append('referenceId', upiReferenceId.trim());
+      if (upiAttachment) formData.append('attachment', upiAttachment);
+      const { data } = await client.post(`/payments/${order.id}/upi-qr`, formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+      setBooking({ order: { ...order, ...data.order } });
+      navigate('/labels');
+    } catch (err) {
+      setError(err.response?.data?.error || 'Could not submit this payment for verification.');
+      setUpiSubmitting(false);
+    }
+  }
+
   // Staff-only: the customer already paid cash in person (e.g. a walk-in,
   // or mid-edit while they're still there) — distinct from handleCashPay
   // above, which defers collection to a future pickup visit.
