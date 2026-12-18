@@ -381,13 +381,15 @@ async function generateLabel(req, res, next) {
       return res.json({ pricingPending: true, emailedTo, hasPassword: Boolean(accountUser?.passwordSetAt) });
     }
 
-    // Customer chose Cash as the payment method (a normally-priced order,
-    // not pricingPending — see confirmOrderCash in payment.controller.js):
-    // no label/invoice until the order is actually marked PAID (staff
-    // confirming cash was collected at pickup via the status dropdown).
-    // Printing a label for a shipment nobody's paid for yet defeats the
-    // point of offering cash as an option.
-    if (order.payment?.method === 'cash' && order.status !== 'PAID') {
+    // Customer chose Cash, or paid via the company's own UPI QR (a
+    // normally-priced order, not pricingPending — see confirmOrderCash /
+    // confirmUpiQrPayment in payment.controller.js): no label/invoice until
+    // the order is actually marked PAID — for cash, staff confirming
+    // collection at pickup; for UPI QR, staff verifying the referenceId
+    // against the bank statement (confirmUpiQrPaidVerified). Printing a
+    // label before either of those defeats the whole point: a UPI
+    // reference number a customer typed in is unverified claims, not proof.
+    if (['cash', 'upi_qr'].includes(order.payment?.method) && order.status !== 'PAID') {
       // Was hardcoded to false — but a cash booking sits in this branch
       // from the moment it's confirmed (status is PICKUP_CONFIRMED, not
       // PAID, until staff later marks the cash as actually collected),
