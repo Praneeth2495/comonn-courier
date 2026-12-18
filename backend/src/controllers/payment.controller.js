@@ -635,14 +635,33 @@ async function confirmUpiQrPayment(req, res, next) {
         return res.status(409).json({ error: 'Please verify your email before proceeding to payment' });
       }
 
+      // Real wallet deduction happens here, not in getUpiQrInfo's preview —
+      // same "deduct at the moment payment is actually committed" timing
+      // createOrder uses for Razorpay.
+      const { remainingAmount } = await applyWalletIfRequested(order, req.body.useWallet === 'true');
+      if (remainingAmount <= 0) {
+        const { count: walletCount } = await prisma.order.updateMany({
+          where: { id: order.id, status: { in: PAYABLE_STATUSES } },
+          data: { status: 'PAID', trackingNumber: order.orderNumber },
+        });
+        if (walletCount > 0) {
+          await prisma.trackingEvent.create({ data: { orderId: order.id, status: 'PAID', note: 'Paid in full using wallet balance' } });
+          notifyOrderStatusChange(order.id, 'PAID');
+          const paidOrder = await prisma.order.findUnique({ where: { id: order.id } });
+          await awardReferralRewardIfEligible(paidOrder);
+        }
+        const updated = await prisma.order.findUnique({ where: { id: order.id }, include: { payment: true } });
+        return res.json({ order: updated });
+      }
+
       await prisma.payment.upsert({
         where: { orderId: order.id },
         update: {
-          provider: 'upi_qr', method: 'upi_qr', amount: order.grandTotal, currency: order.currency, status: 'UPI_PENDING',
+          provider: 'upi_qr', method: 'upi_qr', amount: remainingAmount, currency: order.currency, status: 'UPI_PENDING',
           referenceId, attachmentName: req.file?.originalname || null, attachmentMime: req.file?.mimetype || null, attachmentData: req.file?.buffer || null,
         },
         create: {
-          orderId: order.id, provider: 'upi_qr', method: 'upi_qr', amount: order.grandTotal, currency: order.currency, status: 'UPI_PENDING',
+          orderId: order.id, provider: 'upi_qr', method: 'upi_qr', amount: remainingAmount, currency: order.currency, status: 'UPI_PENDING',
           referenceId, attachmentName: req.file?.originalname || null, attachmentMime: req.file?.mimetype || null, attachmentData: req.file?.buffer || null,
         },
       });
@@ -653,7 +672,7 @@ async function confirmUpiQrPayment(req, res, next) {
       });
       if (count > 0) {
         await prisma.trackingEvent.create({
-          data: { orderId: order.id, status: 'PICKUP_CONFIRMED', note: `UPI payment submitted for verification — ref ${referenceId}` },
+          data: { orderId: order.id, status: 'PICKUP_CONFIRMED', note: `UPI payment of ₹${remainingAmount.toFixed(2)} submitted for verification — ref ${referenceId}` },
         });
         notifyOrderStatusChange(order.id, 'PICKUP_CONFIRMED');
       }
