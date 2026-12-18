@@ -554,6 +554,148 @@ async function confirmCashPaidNow(req, res, next) {
 }
 
 /**
+ * GET /api/payments/:orderId/upi-qr — the QR + VPA to show on the Payment
+ * page's UPI tab. Amount is baked into the QR (am= param) so the customer's
+ * UPI app pre-fills it — same reasoning as a Razorpay Checkout amount being
+ * fixed, not editable. Needs a known price, same as confirmCashPaidNow's
+ * own pricingPending gate — nothing to put on a QR for an unpriced pickup
+ * booking.
+ */
+async function getUpiQrInfo(req, res, next) {
+  try {
+    if (!COMPANY_UPI_VPA) return res.status(500).json({ error: 'UPI payments are not configured yet.' });
+    const order = await prisma.order.findUnique({ where: { id: req.params.orderId } });
+    if (!order) return res.status(404).json({ error: 'Order not found' });
+    if (!PAYABLE_STATUSES.includes(order.status)) {
+      return res.status(409).json({ error: `Order ${order.orderNumber} is not awaiting payment (status: ${order.status})` });
+    }
+    if (order.pricingPending) {
+      return res.status(409).json({ error: 'This order has no fixed price yet — use cash at pickup instead.' });
+    }
+
+    const amount = Number(order.grandTotal).toFixed(2);
+    const upiUri = `upi://pay?pa=${encodeURIComponent(COMPANY_UPI_VPA)}&pn=${encodeURIComponent(COMPANY_UPI_PAYEE_NAME)}&am=${amount}&cu=${order.currency}&tn=${encodeURIComponent(`Order ${order.orderNumber}`)}`;
+    const qrDataUrl = await QRCode.toDataURL(upiUri, { margin: 1, width: 280 });
+
+    res.json({ vpa: COMPANY_UPI_VPA, payeeName: COMPANY_UPI_PAYEE_NAME, amount: Number(amount), currency: order.currency, qrDataUrl });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
+ * POST /api/payments/:orderId/upi-qr (multipart/form-data: referenceId
+ * required, `attachment` file optional) — customer submits proof of having
+ * already paid via the QR above. Leaves the order in the exact same
+ * PICKUP_CONFIRMED / "awaiting verification" state confirmOrderCash does
+ * for a cash booking — Payment.status UPI_PENDING (not SUCCEEDED) is what
+ * actually gates it, not the order status, so staff still have to verify
+ * via confirmUpiQrPaidVerified below before anything treats this as paid.
+ */
+async function confirmUpiQrPayment(req, res, next) {
+  uploadUpiProof(req, res, async (uploadErr) => {
+    if (uploadErr) return res.status(400).json({ error: uploadErr.message });
+    try {
+      const referenceId = req.body.referenceId?.trim();
+      if (!referenceId) return res.status(400).json({ error: 'A UPI reference/UTR number is required.' });
+
+      const order = await prisma.order.findUnique({ where: { id: req.params.orderId } });
+      if (!order) return res.status(404).json({ error: 'Order not found' });
+      if (!PAYABLE_STATUSES.includes(order.status)) {
+        return res.status(409).json({ error: `Order ${order.orderNumber} is not awaiting payment (status: ${order.status})` });
+      }
+      if (order.pricingPending) {
+        return res.status(409).json({ error: 'This order has no fixed price yet — use cash at pickup instead.' });
+      }
+      if (!order.dgAcknowledged) {
+        return res.status(409).json({ error: `Please acknowledge the dangerous goods declaration for order ${order.orderNumber} first` });
+      }
+      if (!order.otpVerifiedAt) {
+        return res.status(409).json({ error: 'Please verify your email before proceeding to payment' });
+      }
+
+      await prisma.payment.upsert({
+        where: { orderId: order.id },
+        update: {
+          provider: 'upi_qr', method: 'upi_qr', amount: order.grandTotal, currency: order.currency, status: 'UPI_PENDING',
+          referenceId, attachmentName: req.file?.originalname || null, attachmentMime: req.file?.mimetype || null, attachmentData: req.file?.buffer || null,
+        },
+        create: {
+          orderId: order.id, provider: 'upi_qr', method: 'upi_qr', amount: order.grandTotal, currency: order.currency, status: 'UPI_PENDING',
+          referenceId, attachmentName: req.file?.originalname || null, attachmentMime: req.file?.mimetype || null, attachmentData: req.file?.buffer || null,
+        },
+      });
+
+      const { count } = await prisma.order.updateMany({
+        where: { id: order.id, status: { in: PAYABLE_STATUSES } },
+        data: { status: 'PICKUP_CONFIRMED', trackingNumber: order.orderNumber },
+      });
+      if (count > 0) {
+        await prisma.trackingEvent.create({
+          data: { orderId: order.id, status: 'PICKUP_CONFIRMED', note: `UPI payment submitted for verification — ref ${referenceId}` },
+        });
+        notifyOrderStatusChange(order.id, 'PICKUP_CONFIRMED');
+      }
+
+      const updated = await prisma.order.findUnique({ where: { id: order.id }, include: { payment: true } });
+      res.json({ order: updated });
+    } catch (err) {
+      next(err);
+    }
+  });
+}
+
+/**
+ * POST /api/payments/:orderId/upi-qr/verify — ADMIN/STAFF/ACCOUNTS only.
+ * Staff checked the referenceId (+ screenshot, if any) against the real
+ * bank statement and confirm the money actually arrived — only then does
+ * this flip to PAID, same end state a completed Razorpay payment or
+ * confirmCashPaidNow reaches. Gated on Payment.status itself (not just
+ * order.status) so this can't be called twice and double-award a referral.
+ */
+async function confirmUpiQrPaidVerified(req, res, next) {
+  try {
+    const order = await prisma.order.findUnique({ where: { id: req.params.orderId }, include: { payment: true } });
+    if (!order) return res.status(404).json({ error: 'Order not found' });
+    if (order.payment?.method !== 'upi_qr' || order.payment?.status !== 'UPI_PENDING') {
+      return res.status(409).json({ error: 'This order has no UPI payment awaiting verification.' });
+    }
+
+    await prisma.payment.update({ where: { orderId: order.id }, data: { status: 'SUCCEEDED' } });
+
+    const { count } = await prisma.order.updateMany({
+      where: { id: order.id, status: { not: 'PAID' } },
+      data: { status: 'PAID' },
+    });
+    if (count > 0) {
+      await prisma.trackingEvent.create({
+        data: { orderId: order.id, status: 'PAID', note: `UPI payment of ₹${Number(order.payment.amount).toFixed(2)} verified by staff (ref ${order.payment.referenceId})` },
+      });
+      notifyOrderStatusChange(order.id, 'PAID');
+      await awardReferralRewardIfEligible(order);
+    }
+
+    const updated = await prisma.order.findUnique({ where: { id: order.id }, include: { payment: true } });
+    res.json({ order: updated });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/** GET /api/payments/:orderId/upi-qr/attachment — ADMIN/STAFF/ACCOUNTS only, the screenshot a customer attached as payment proof. */
+async function downloadUpiAttachment(req, res, next) {
+  try {
+    const payment = await prisma.payment.findUnique({ where: { orderId: req.params.orderId } });
+    if (!payment?.attachmentData) return res.status(404).json({ error: 'No attachment on this payment' });
+    res.setHeader('Content-Type', payment.attachmentMime || 'application/octet-stream');
+    res.setHeader('Content-Disposition', `inline; filename="${payment.attachmentName || 'payment-proof'}"`);
+    res.send(payment.attachmentData);
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
  * POST /api/payments/combined/cash
  * Same "several saved bookings paid together" grouping as
  * createCombinedOrder, except there's no Razorpay order to share — cash is
