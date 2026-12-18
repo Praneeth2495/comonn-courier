@@ -246,9 +246,13 @@ function createCallSession(ws) {
       startedAt = Date.now();
       console.log(`voiceAgent: call started (call=${callSid}, caller=${callerPhone}, streamSid=${streamSid}, sampleRate=${sampleRate})`);
       endTimer = setTimeout(() => {
-        speak("I'm not able to finish resolving this right now — I've noted everything down and a member of our team will follow up with you shortly. Thank you for calling.", 'en-IN');
-        escalated = true;
-        escalationReason = escalationReason || 'Call duration limit reached';
+        // Chained like every other turn — if a real turn is still mid-flight
+        // when the timer fires, this waits its turn instead of talking over it.
+        turnChain = turnChain.then(() => {
+          speak("I'm not able to finish resolving this right now — I've noted everything down and a member of our team will follow up with you shortly. Thank you for calling.", 'en-IN');
+          escalated = true;
+          escalationReason = escalationReason || 'Call duration limit reached';
+        });
         setTimeout(finish, 3000);
       }, MAX_CALL_DURATION_MS);
 
@@ -256,17 +260,14 @@ function createCallSession(ws) {
         sampleRate,
         onFinal: (text, lang) => {
           console.log(`voiceAgent: STT final (call=${callSid}, lang=${lang}): "${text}"`);
-          if (text?.trim()) runAgentTurn(text.trim(), lang).catch((err) => console.error(`voiceAgent: agent turn failed (call=${callSid}):`, err.message));
+          if (text?.trim()) enqueueTurn(text.trim(), lang);
         },
         onError: (err) => console.error(`voiceAgent: STT error (call=${callSid}):`, err.message),
       });
 
       // First turn: greet and kick off caller-ID lookup without waiting for
       // the caller to speak first — mirrors answering the phone naturally.
-      runAgentTurn(
-        `[Call started. Caller's phone number is ${callerPhone}. Greet them briefly and look up their orders.]`,
-        'en-IN'
-      ).catch((err) => console.error(`voiceAgent: initial turn failed (call=${callSid}):`, err.message));
+      enqueueTurn(`[Call started. Caller's phone number is ${callerPhone}. Greet them briefly and look up their orders.]`, 'en-IN');
     } else if (msg.event === 'media') {
       sttStream?.sendAudio(msg.media.payload);
     } else if (msg.event === 'stop') {
