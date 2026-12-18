@@ -128,6 +128,15 @@ export default function Payment() {
   const [sendLinkStatus, setSendLinkStatus] = useState('');
   const [paymentJustConfirmed, setPaymentJustConfirmed] = useState(false);
 
+  // Direct-to-our-own-account UPI (company QR), single order only — not
+  // offered on the combined multi-booking screen, where one QR/reference
+  // couldn't map cleanly to several orders at once.
+  const [upiQrInfo, setUpiQrInfo] = useState(null);
+  const [upiQrError, setUpiQrError] = useState('');
+  const [upiReferenceId, setUpiReferenceId] = useState('');
+  const [upiAttachment, setUpiAttachment] = useState(null);
+  const [upiSubmitting, setUpiSubmitting] = useState(false);
+
   // Balance top-up (an already-paid order's price went up after a staff
   // edit) — see the !PAYABLE_STATUSES.includes(order.status) branch below.
   const [balanceSubmitting, setBalanceSubmitting] = useState(false);
