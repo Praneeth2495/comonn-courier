@@ -139,6 +139,20 @@ function createCallSession(ws) {
   let sttStream = null;
   let endTimer = null;
   let ended = false;
+  // Serializes every call into runAgentTurn (the initial greeting, each STT
+  // final, and the timeout wrap-up) onto one chain — without this, a caller
+  // speaking again before the agent's previous turn finished generating/
+  // speaking (or Sarvam emitting two "final" events for what's really one
+  // utterance) would start a second overlapping runAgentTurn, and the two
+  // turns' speak() calls would send audio to the same WebSocket at once —
+  // "the agent speaking two different responses at the same time".
+  let turnChain = Promise.resolve();
+  function enqueueTurn(text, lang) {
+    turnChain = turnChain
+      .then(() => runAgentTurn(text, lang))
+      .catch((err) => console.error(`voiceAgent: agent turn failed (call=${callSid}):`, err.message));
+    return turnChain;
+  }
 
   async function runAgentTurn(callerText, callerLang) {
     messages.push({ role: 'user', content: callerText });
