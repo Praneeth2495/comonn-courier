@@ -564,12 +564,18 @@ function createCallSession(ws) {
           // Sarvam occasionally emits two "final" events for what's really
           // one utterance — without this guard the agent processes (and
           // answers) the same thing twice in a row, e.g. confirming "date is
-          // set" back to back.
-          if (trimmed.toLowerCase() === lastFinalText && now - lastFinalAt < 4000) {
+          // set" back to back. Normalized (punctuation/whitespace stripped,
+          // not just lowercased) because the two finals for one real
+          // utterance don't always come back byte-identical — e.g. "for new
+          // order say one" vs "For new order, say one." would otherwise slip
+          // past an exact-match check as two different things said, each
+          // firing its own full reply.
+          const normalized = trimmed.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+          if (normalized === lastFinalText && now - lastFinalAt < 4000) {
             console.log(`voiceAgent: ignoring duplicate STT final (call=${callSid})`);
             return;
           }
-          lastFinalText = trimmed.toLowerCase();
+          lastFinalText = normalized;
           lastFinalAt = now;
 
           // Pre-conversation menu: the caller responded, so stop waiting on
