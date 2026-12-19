@@ -174,6 +174,12 @@ const TOOL_DEFINITIONS = [
     description: "Emails the tracking link for a verified order to the email address already on file for it. Tell the caller it's going to their email, not WhatsApp/SMS.",
     input_schema: { type: 'object', properties: { orderId: { type: 'string' } }, required: ['orderId'] },
   },
+  {
+    name: 'send_labels_invoice',
+    description:
+      "Emails the shipping label(s) and invoice for a verified order to the email address already on file — only for an order that's already been paid for; if it returns an error saying payment/pricing isn't confirmed yet, tell the caller that plainly rather than escalating. Generates them now if this is the caller's first time asking (nothing printed yet). Tell the caller it's going to their email.",
+    input_schema: { type: 'object', properties: { orderId: { type: 'string' } }, required: ['orderId'] },
+  },
 ];
 
 const SYSTEM_PROMPT = `You are Comonn Courier's phone support agent, speaking with a real customer by voice. Keep every reply short and natural for speech — a sentence or two, not a written paragraph. Respond in whichever language the customer just spoke (English, Hindi, or Telugu, including mid-sentence mixes of these) — match them, don't force English.
