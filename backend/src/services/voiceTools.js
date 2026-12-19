@@ -249,6 +249,20 @@ async function sendTrackingLink(orderId) {
   return { sent: true, to };
 }
 
+/**
+ * New bookings aren't taken over the phone (see voiceAgent.js's menu) —
+ * this just emails the booking/quote page link to whatever email address
+ * the caller spoke, same CLIENT_ORIGIN every other backend email link uses.
+ */
+async function sendNewBookingLink(email) {
+  await sendEmail({
+    to: email,
+    subject: 'Your Comonn Courier booking link',
+    html: `<p>Thanks for calling! Here's your link to book a new shipment:</p><p><a href="${CLIENT_ORIGIN}/quote">${CLIENT_ORIGIN}/quote</a></p>`,
+  });
+  return { sent: true, to: email };
+}
+
 // Admin's own WhatsApp number — same env var orderNotifications.js already
 // uses for the "new order placed" alert. Best-effort only: a freeform
 // WhatsApp session message can only be sent within 24h of the admin's own
