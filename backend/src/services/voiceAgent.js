@@ -2,7 +2,7 @@ const { WebSocketServer } = require('ws');
 const Anthropic = require('@anthropic-ai/sdk');
 const { prisma } = require('../config/db');
 const { createSttStream, createTtsStream } = require('./sarvamClient');
-const { lookupOrdersByPhone, verifyOrder, getOrderStatus, escalateToStaff, reschedulePickupDate, getShippingQuote, sendTrackingLink } = require('./voiceTools');
+const { lookupOrdersByPhone, verifyOrder, getOrderStatus, escalateToStaff, reschedulePickupDate, getShippingQuote, sendTrackingLink, sendNewBookingLink } = require('./voiceTools');
 
 // Exotel AgentStream's WebSocket protocol — confirmed against
 // https://developer.exotel.com/docs/agentstream/websocket-protocol.
