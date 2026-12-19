@@ -365,9 +365,13 @@ function createCallSession(ws) {
     return `Is this call about your order, number ${matchedOrder.orderNumber}? Say 1 for yes, or 2 for no.`;
   }
 
+  // 8s was too tight in practice — a caller still deciding between options
+  // (or just slow to start talking) would get cut off and re-prompted
+  // before they'd even answered, reading as "repeats without listening."
+  const IVR_SILENCE_TIMEOUT_MS = 14000;
   function armIvrTimeout() {
     clearTimeout(ivrTimeoutTimer);
-    ivrTimeoutTimer = setTimeout(handleIvrTimeout, 8000);
+    ivrTimeoutTimer = setTimeout(handleIvrTimeout, IVR_SILENCE_TIMEOUT_MS);
   }
 
   function repromptOrEscalate(promptFn) {
