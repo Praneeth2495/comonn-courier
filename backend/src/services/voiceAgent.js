@@ -458,6 +458,7 @@ function createCallSession(ws) {
     if (ended) return;
     ended = true;
     clearTimeout(endTimer);
+    clearTimeout(ivrTimeoutTimer);
     sttStream?.close();
     try {
       await prisma.supportCall.create({
