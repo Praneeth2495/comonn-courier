@@ -109,6 +109,17 @@ function MobileNavMenu({ links }) {
 
   useClickOutside(ref, () => setOpen(false));
 
+  // The dropdown is `position:absolute` inside the `.site-header`'s
+  // `position:sticky` — without this, scrolling with the menu open leaves
+  // it visibly stuck to the top of the viewport instead of closing, since
+  // nothing else here reacts to scroll.
+  useEffect(() => {
+    if (!open) return;
+    const close = () => setOpen(false);
+    window.addEventListener('scroll', close, { passive: true });
+    return () => window.removeEventListener('scroll', close);
+  }, [open]);
+
   return (
     <div ref={ref} className="mobile-nav-toggle" style={{ position: 'relative' }}>
       <button
