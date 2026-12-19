@@ -2,6 +2,7 @@ const { prisma } = require('../config/db');
 const { normalizePhone } = require('../controllers/whatsappInbox.controller');
 const { sendSessionMessage } = require('./whatsappService');
 const { quoteAllServices } = require('../controllers/quote.controller');
+const { emailLabelsAndInvoiceForOrder } = require('../controllers/label.controller');
 const { sendEmail } = require('./emailService');
 const { getIstDateParts } = require('../utils/sequenceCounter');
 
