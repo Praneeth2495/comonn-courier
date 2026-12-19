@@ -585,7 +585,7 @@ function createCallSession(ws) {
       });
       const lookupPromise = lookupOrdersByPhone(callerPhone)
         .then((result) => {
-          messages.push({ role: 'user', content: `[System note: lookup_orders_by_phone result for ${callerPhone}: ${JSON.stringify(result)}]` });
+          lookupResultNote = `[System note: lookup_orders_by_phone result for ${callerPhone}: ${JSON.stringify(result)}]`;
           matchedOrder = result.orders?.[0] || null;
         })
         .catch((err) => {
