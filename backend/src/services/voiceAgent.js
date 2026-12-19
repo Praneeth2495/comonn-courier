@@ -287,10 +287,21 @@ function createCallSession(ws) {
     stopCurrentAudio = null;
   }
 
-  function speak(text, languageCode) {
+  function speak(text, languageCode, onComplete) {
     interruptAgent(); // a new utterance always supersedes whatever's still playing
     let chunkCount = 0;
     let interrupted = false;
+    let completed = false;
+    // Fires exactly once regardless of how this utterance ends — naturally,
+    // cut off by a barge-in/new speak(), or a TTS error — so callers of
+    // speak() (e.g. the IVR menu sequencing below) can always chain the
+    // next step onto "whenever this stopped talking" without worrying about
+    // which of those three ways it happened, or it firing twice.
+    function complete() {
+      if (completed) return;
+      completed = true;
+      onComplete?.();
+    }
     const tts = createTtsStream({
       languageCode: languageCode || 'en-IN',
       sampleRate,
@@ -305,13 +316,142 @@ function createCallSession(ws) {
         console.log(`voiceAgent: done speaking (call=${callSid}, chunksSent=${chunkCount}, interrupted=${interrupted})`);
         tts.close();
         if (!interrupted) agentSpeaking = false;
+        complete();
       },
-      onError: (err) => console.error(`voiceAgent: TTS error (call=${callSid}):`, err.message),
+      onError: (err) => {
+        console.error(`voiceAgent: TTS error (call=${callSid}):`, err.message);
+        complete();
+      },
     });
-    stopCurrentAudio = () => { interrupted = true; tts.close(); };
+    stopCurrentAudio = () => { interrupted = true; tts.close(); complete(); };
     agentSpeaking = true;
     console.log(`voiceAgent: speaking (call=${callSid}, chars=${text.length}, lang=${languageCode || 'en-IN'})`);
     tts.speak(text);
+  }
+
+  // --- Pre-conversation spoken menu ---------------------------------------
+  // Runs once per call, before the caller ever reaches the free-form LLM
+  // conversation. See presentMenu() for the entry point (called once the
+  // greeting has played AND the background phone lookup has resolved).
+
+  function orderConfirmPrompt() {
+    return `Is this call about your order, number ${matchedOrder.orderNumber}? Say 1 for yes, or 2 for no.`;
+  }
+
+  function armIvrTimeout() {
+    clearTimeout(ivrTimeoutTimer);
+    ivrTimeoutTimer = setTimeout(handleIvrTimeout, 8000);
+  }
+
+  function repromptOrEscalate(promptFn) {
+    if (ended) return;
+    menuRetries += 1;
+    if (menuRetries > 2) {
+      operatorEscalate('No clear response to the phone menu after repeated attempts');
+      return;
+    }
+    promptFn();
+  }
+
+  function handleIvrTimeout() {
+    if (ended) return;
+    if (ivrState === 'ORDER_CONFIRM') repromptOrEscalate(promptOrderConfirm);
+    else if (ivrState === 'MAIN_MENU') repromptOrEscalate(promptMainMenu);
+    else if (ivrState === 'NEW_ORDER_EMAIL') repromptOrEscalate(promptForEmail);
+  }
+
+  function promptOrderConfirm() {
+    speak(orderConfirmPrompt(), 'en-IN', armIvrTimeout);
+  }
+
+  function promptMainMenu() {
+    speak(MAIN_MENU_PROMPT, 'en-IN', armIvrTimeout);
+  }
+
+  function promptForEmail() {
+    speak("We don't take new bookings over the phone — please tell me your email address and I'll send you a booking link right away.", 'en-IN', armIvrTimeout);
+  }
+
+  function presentMenu() {
+    if (ended) return;
+    menuRetries = 0;
+    if (matchedOrder) {
+      ivrState = 'ORDER_CONFIRM';
+      promptOrderConfirm();
+    } else {
+      ivrState = 'MAIN_MENU';
+      promptMainMenu();
+    }
+  }
+
+  // Caller said "1"/"2"/(for the main menu)"3" — advance the menu. Anything
+  // else (choice === null, i.e. classifySpokenChoice couldn't tell) falls
+  // through to a reprompt via the caller.
+  function handleMenuChoice(choice) {
+    if (ended) return;
+    if (ivrState === 'ORDER_CONFIRM') {
+      if (choice === '1') {
+        ivrState = 'CONVERSATION';
+        enqueueTurn(
+          `[Caller confirmed this call is about order ${matchedOrder.orderNumber} (${matchedOrder.orderId}). Proceed with verification as usual before discussing specifics, then help them.]`,
+          'en-IN'
+        );
+      } else if (choice === '2') {
+        menuRetries = 0;
+        ivrState = 'MAIN_MENU';
+        promptMainMenu();
+      } else {
+        repromptOrEscalate(promptOrderConfirm);
+      }
+    } else if (ivrState === 'MAIN_MENU') {
+      if (choice === '1') {
+        menuRetries = 0;
+        ivrState = 'NEW_ORDER_EMAIL';
+        promptForEmail();
+      } else if (choice === '2') {
+        ivrState = 'CONVERSATION';
+        enqueueTurn(
+          '[Caller chose "existing order" from the menu. Ask them for their order or tracking number (and verify as usual) before discussing specifics.]',
+          'en-IN'
+        );
+      } else if (choice === '3') {
+        operatorEscalate('Customer asked to speak with an operator (phone menu)');
+      } else {
+        repromptOrEscalate(promptMainMenu);
+      }
+    }
+  }
+
+  async function handleSpokenEmail(text) {
+    const email = await extractEmailFromSpeech(text);
+    if (ended) return;
+    if (!email) {
+      repromptOrEscalate(() => speak(RETRY_EMAIL_PROMPT, 'en-IN', armIvrTimeout));
+      return;
+    }
+    try {
+      await sendNewBookingLink(email);
+      if (ended) return;
+      ivrState = 'ENDING';
+      speak(`Great — I've sent a booking link to ${email}. Thanks for calling Comonn Courier!`, 'en-IN', () => setTimeout(finish, 2000));
+    } catch (err) {
+      console.error(`voiceAgent: failed to send new-booking link (call=${callSid}):`, err.message);
+      operatorEscalate('Failed to send the new-booking email link');
+    }
+  }
+
+  function operatorEscalate(reason) {
+    if (ended) return;
+    clearTimeout(ivrTimeoutTimer);
+    ivrState = 'ENDING';
+    escalated = true;
+    escalationReason = reason;
+    escalateToStaff({
+      orderId: matchedOrder?.orderId,
+      reason,
+      summary: 'Caller requested a human operator via the phone menu, or the menu could not get a clear response.',
+    }).catch((err) => console.error(`voiceAgent: escalateToStaff failed (call=${callSid}):`, err.message));
+    speak("Sure — I'll arrange for one of our team to call you back shortly. Thank you for calling.", 'en-IN', () => setTimeout(finish, 2000));
   }
 
   async function finish() {
