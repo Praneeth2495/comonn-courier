@@ -107,16 +107,17 @@ const TOOL_DEFINITIONS = [
   {
     name: 'verify_order',
     description:
-      "Confirm a caller-claimed order actually belongs to them, using the sender's name and pickup postcode. Required before discussing order specifics if lookup_orders_by_phone found no match (caller is on a different phone than what's on file).",
+      "Confirm a caller-claimed order actually belongs to them, using the sender's name. Call this only after the order ID itself has already been confirmed to exist (via get_order_status) — required before discussing order specifics if lookup_orders_by_phone found no match (caller is on a different phone than what's on file).",
     input_schema: {
       type: 'object',
-      properties: { orderId: { type: 'string' }, name: { type: 'string' }, postcode: { type: 'string' } },
-      required: ['orderId', 'name', 'postcode'],
+      properties: { orderId: { type: 'string' }, name: { type: 'string' } },
+      required: ['orderId', 'name'],
     },
   },
   {
     name: 'get_order_status',
-    description: 'Get the current status and tracking history for a verified order.',
+    description:
+      "Get the current status and tracking history for an order. Also doubles as the order-ID existence check in the verification flow — call it with just the order ID first; if it errors, the ID is wrong and the caller should double-check it. Its result isn't itself proof of ownership, so don't say any of these details aloud until verify_order has separately confirmed the caller's identity.",
     input_schema: { type: 'object', properties: { orderId: { type: 'string' } }, required: ['orderId'] },
   },
   {
