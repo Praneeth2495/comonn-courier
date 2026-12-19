@@ -27,14 +27,34 @@ const MAIN_MENU_PROMPT = 'For a new order, say 1. For an existing order, say 2. 
 const RETRY_EMAIL_PROMPT = "Sorry, I didn't catch a valid email address — could you say it again? For example, name at gmail dot com.";
 const EMAIL_REGEX = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
 
+// Matches a bare digit or English number word for 1/2/3, case-insensitive,
+// at a word boundary — checked before ever calling the LLM classifier below.
+// Confirmed via direct testing that the LLM call alone is NOT reliable here:
+// asked to classify the single capitalized word "Two" (exactly what Sarvam's
+// STT produces — it capitalizes the first word of every transcript) against
+// the menu prompt, it answered "1" every time, while lowercase "two" and
+// "One" both classified correctly. A caller saying "two" to the menu was
+// therefore being silently routed to the wrong branch. This flow is three
+// fixed, known options (not open-ended language understanding), so a plain
+// keyword match is both more reliable and removes an LLM round trip for the
+// overwhelming majority of real replies.
+const CHOICE_WORD_PATTERN = /\b(1|2|3|one|two|three)\b/i;
+const CHOICE_WORD_TO_DIGIT = { '1': '1', '2': '2', '3': '3', one: '1', two: '2', three: '3' };
+function quickExtractChoice(text) {
+  const match = text.match(CHOICE_WORD_PATTERN);
+  return match ? CHOICE_WORD_TO_DIGIT[match[1].toLowerCase()] : null;
+}
+
 /**
- * Classifies a spoken reply to a 1/2/3 menu prompt via a small, cheap Claude
- * call rather than a hand-built per-language number-word matcher — the
- * caller may answer in English, Hindi, Telugu, just a digit, or a mix, and
- * letting the model read intent directly is far more robust than a keyword
- * list would be. Returns '1' | '2' | '3' | null.
+ * Classifies a spoken reply to a 1/2/3 menu prompt — a quick deterministic
+ * keyword match first (see quickExtractChoice), falling back to a small,
+ * cheap Claude call only when that finds nothing (e.g. the caller answered
+ * in Hindi/Telugu, or phrased it in a way with no literal "1"/"one" in it).
+ * Returns '1' | '2' | '3' | null.
  */
 async function classifySpokenChoice(text, promptText) {
+  const quick = quickExtractChoice(text);
+  if (quick) return quick;
   try {
     const response = await anthropic.messages.create({
       model: MODEL,
