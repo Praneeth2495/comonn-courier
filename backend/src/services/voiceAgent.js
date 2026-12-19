@@ -18,6 +18,66 @@ const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 // round trip — see its use in handleEvent's "start" branch.
 const INITIAL_GREETING = 'Hi, thanks for calling Comonn Courier! How can I help you today?';
 
+// Before the caller talks to the agent freely, a short spoken menu routes
+// them: confirm a caller-ID-matched order (if any), then new-vs-existing-
+// order vs operator. Spoken "say 1/2/3" rather than keypad DTMF — no
+// keypad-encryption account config to worry about, and it reuses the exact
+// same STT pipeline already in place instead of a second input channel.
+const MAIN_MENU_PROMPT = 'For a new order, say 1. For an existing order, say 2. To speak with an operator, say 3.';
+const RETRY_EMAIL_PROMPT = "Sorry, I didn't catch a valid email address — could you say it again? For example, name at gmail dot com.";
+const EMAIL_REGEX = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
+
+/**
+ * Classifies a spoken reply to a 1/2/3 menu prompt via a small, cheap Claude
+ * call rather than a hand-built per-language number-word matcher — the
+ * caller may answer in English, Hindi, Telugu, just a digit, or a mix, and
+ * letting the model read intent directly is far more robust than a keyword
+ * list would be. Returns '1' | '2' | '3' | null.
+ */
+async function classifySpokenChoice(text, promptText) {
+  try {
+    const response = await anthropic.messages.create({
+      model: MODEL,
+      max_tokens: 10,
+      system: `The caller was just asked: "${promptText}" They replied in their own words — possibly English, Hindi, or Telugu, or just a number. Respond with ONLY one of: 1, 2, 3, or NONE if their reply doesn't clearly pick one of those options.`,
+      messages: [{ role: 'user', content: text }],
+    });
+    const out = response.content.find((b) => b.type === 'text')?.text?.trim();
+    return ['1', '2', '3'].includes(out) ? out : null;
+  } catch (err) {
+    console.error('voiceAgent: classifySpokenChoice LLM call failed:', err.message);
+    return null;
+  }
+}
+
+/**
+ * Pulls an email address out of a spoken transcript. Tries a plain regex
+ * first (Sarvam's STT sometimes already assembles "name@example.com"
+ * directly); falls back to a cheap Claude call to normalize spoken forms
+ * like "john dot smith at gmail dot com" — far more reliable than a
+ * hand-rolled "dot"/"at" word-replacement parser across languages/accents.
+ */
+async function extractEmailFromSpeech(text) {
+  const directMatch = text.match(EMAIL_REGEX);
+  if (directMatch) return directMatch[0].toLowerCase();
+  try {
+    const response = await anthropic.messages.create({
+      model: MODEL,
+      max_tokens: 50,
+      system:
+        'The user will give you a transcript of someone speaking their email address aloud (it may use words like "at" and "dot" instead of symbols, and may contain transcription errors). Respond with ONLY the email address in standard form (e.g. name@example.com), nothing else. If you cannot confidently determine a valid email address, respond with exactly: NONE',
+      messages: [{ role: 'user', content: text }],
+    });
+    const out = response.content.find((b) => b.type === 'text')?.text?.trim();
+    if (!out || out === 'NONE') return null;
+    const match = out.match(EMAIL_REGEX);
+    return match ? match[0].toLowerCase() : null;
+  } catch (err) {
+    console.error('voiceAgent: extractEmailFromSpeech LLM call failed:', err.message);
+    return null;
+  }
+}
+
 const TOOL_DEFINITIONS = [
   {
     name: 'lookup_orders_by_phone',
