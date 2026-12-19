@@ -417,6 +417,7 @@ function createCallSession(ws) {
         );
       } else if (choice === '2') {
         menuRetries = 0;
+        matchedOrder = null; // caller said this call isn't about that order — don't keep tagging it onto later escalations
         ivrState = 'MAIN_MENU';
         promptMainMenu();
       } else {
