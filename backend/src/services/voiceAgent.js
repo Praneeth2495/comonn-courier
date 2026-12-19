@@ -553,17 +553,25 @@ function createCallSession(ws) {
       // through the LLM — that previously meant two sequential Claude calls
       // (one to decide to call lookup_orders_by_phone, one to generate the
       // greeting text itself) before any audio played, which was the bulk of
-      // the 3-5s dead air callers heard after the call connected. The lookup
-      // itself still happens, just in the background: its result lands in
-      // the transcript as context for the caller's first real turn instead
-      // of blocking the greeting on it.
-      messages.push({ role: 'assistant', content: INITIAL_GREETING });
-      speak(INITIAL_GREETING, 'en-IN');
-      lookupOrdersByPhone(callerPhone)
+      // the 3-5s dead air callers heard after the call connected. The phone
+      // lookup still runs, just in parallel with the greeting rather than
+      // blocking it — its result (if any) decides which menu prompt plays
+      // next, once both the greeting has finished and the lookup has
+      // resolved (see presentMenu()).
+      const greetingPromise = new Promise((resolve) => {
+        messages.push({ role: 'assistant', content: INITIAL_GREETING });
+        speak(INITIAL_GREETING, 'en-IN', resolve);
+      });
+      const lookupPromise = lookupOrdersByPhone(callerPhone)
         .then((result) => {
           messages.push({ role: 'user', content: `[System note: lookup_orders_by_phone result for ${callerPhone}: ${JSON.stringify(result)}]` });
+          matchedOrder = result.orders?.[0] || null;
         })
-        .catch((err) => console.error(`voiceAgent: background phone lookup failed (call=${callSid}):`, err.message));
+        .catch((err) => {
+          console.error(`voiceAgent: background phone lookup failed (call=${callSid}):`, err.message);
+          matchedOrder = null;
+        });
+      Promise.all([greetingPromise, lookupPromise]).then(presentMenu);
     } else if (msg.event === 'media') {
       sttStream?.sendAudio(msg.media.payload);
     } else if (msg.event === 'stop') {
