@@ -212,6 +212,13 @@ function createCallSession(ws) {
   let matchedOrder = null;
   let menuRetries = 0;
   let ivrTimeoutTimer = null;
+  // Folded into the FIRST real conversational turn's user message (below)
+  // rather than pushed to `messages` as its own standalone entry — Claude's
+  // API requires strictly alternating user/assistant turns, and the menu
+  // flow has no assistant turn of its own in between (the menu prompts
+  // never get recorded in `messages`), so a second consecutive 'user'
+  // message here would make the API reject the first real LLM call.
+  let lookupResultNote = null;
   // Serializes every call into runAgentTurn (the initial greeting, each STT
   // final, and the timeout wrap-up) onto one chain — without this, a caller
   // speaking again before the agent's previous turn finished generating/
