@@ -110,7 +110,10 @@ const TOOL_DEFINITIONS = [
       "Confirm a caller-claimed order actually belongs to them, using the sender's name. Call this only after the order ID itself has already been confirmed to exist (via get_order_status) — required before discussing order specifics if lookup_orders_by_phone found no match (caller is on a different phone than what's on file).",
     input_schema: {
       type: 'object',
-      properties: { orderId: { type: 'string' }, name: { type: 'string' } },
+      properties: {
+        orderId: { type: 'string', description: "The order number or tracking number the caller gave you (or the internal id from lookup_orders_by_phone) — not something you need to look up or convert." },
+        name: { type: 'string' },
+      },
       required: ['orderId', 'name'],
     },
   },
@@ -118,7 +121,11 @@ const TOOL_DEFINITIONS = [
     name: 'get_order_status',
     description:
       "Get the current status and tracking history for an order. Also doubles as the order-ID existence check in the verification flow — call it with just the order ID first; if it errors, the ID is wrong and the caller should double-check it. Its result isn't itself proof of ownership, so don't say any of these details aloud until verify_order has separately confirmed the caller's identity.",
-    input_schema: { type: 'object', properties: { orderId: { type: 'string' } }, required: ['orderId'] },
+    input_schema: {
+      type: 'object',
+      properties: { orderId: { type: 'string', description: 'The order number or tracking number the caller gave you (or the internal id from lookup_orders_by_phone).' } },
+      required: ['orderId'],
+    },
   },
   {
     name: 'escalate_to_staff',
