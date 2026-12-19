@@ -391,6 +391,16 @@ function createCallSession(ws) {
     }
   }
 
+  // Prepends the backgrounded lookup result (if any) to the first real
+  // conversational turn's text, then clears it — see lookupResultNote's own
+  // comment for why it can't just be pushed to `messages` on its own.
+  function withLookupNote(text) {
+    if (!lookupResultNote) return text;
+    const note = lookupResultNote;
+    lookupResultNote = null;
+    return `${note}\n${text}`;
+  }
+
   // Caller said "1"/"2"/(for the main menu)"3" — advance the menu. Anything
   // else (choice === null, i.e. classifySpokenChoice couldn't tell) falls
   // through to a reprompt via the caller.
@@ -400,7 +410,9 @@ function createCallSession(ws) {
       if (choice === '1') {
         ivrState = 'CONVERSATION';
         enqueueTurn(
-          `[Caller confirmed this call is about order ${matchedOrder.orderNumber} (${matchedOrder.orderId}). Proceed with verification as usual before discussing specifics, then help them.]`,
+          withLookupNote(
+            `[Caller confirmed this call is about order ${matchedOrder.orderNumber} (${matchedOrder.orderId}). Proceed with verification as usual before discussing specifics, then help them.]`
+          ),
           'en-IN'
         );
       } else if (choice === '2') {
@@ -418,7 +430,9 @@ function createCallSession(ws) {
       } else if (choice === '2') {
         ivrState = 'CONVERSATION';
         enqueueTurn(
-          '[Caller chose "existing order" from the menu. Ask them for their order or tracking number (and verify as usual) before discussing specifics.]',
+          withLookupNote(
+            '[Caller chose "existing order" from the menu. Ask them for their order or tracking number (and verify as usual) before discussing specifics.]'
+          ),
           'en-IN'
         );
       } else if (choice === '3') {
