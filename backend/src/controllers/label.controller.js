@@ -649,4 +649,4 @@ async function downloadInvoice(req, res, next) {
   }
 }
 
-module.exports = { generateLabel, downloadLabel, downloadLabelByBarcode, downloadInvoice, sendReceiverBookingNotification, regenerateInvoiceIfExists, generateLabelsForNewPackages };
+module.exports = { generateLabel, downloadLabel, downloadLabelByBarcode, downloadInvoice, sendReceiverBookingNotification, regenerateInvoiceIfExists, generateLabelsForNewPackages, emailLabelsAndInvoiceForOrder };
