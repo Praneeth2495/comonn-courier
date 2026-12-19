@@ -25,15 +25,18 @@ export const POSTCODE_RULES = {
   IE: { maxLength: 8, digitsOnly: false, suggestMinLength: 7, hint: 'Enter your full Eircode, e.g. D02 AF30' },
   NL: { maxLength: 4, digitsOnly: true, hint: 'Netherlands postcodes are 4 digits' },
   SE: { maxLength: 5, digitsOnly: true, hint: 'Sweden postcodes are 5 digits' },
-  // UAE has no real postal code system — this field is repurposed as an
-  // Emirate picker instead (see the 7 PostcodeSuggestion rows seeded for
-  // AE), so it must accept letters, not just digits.
-  AE: { maxLength: 20, digitsOnly: false, hint: 'Select your destination Emirate' },
-  // Saudi Arabia/Kuwait do have real per-district postal codes, but no
-  // reliable public dataset exists for either (unofficial sources gave
-  // conflicting numeric codes for the same city) — so, like AE, this field
-  // is repurposed as a city/area picker instead of a real numeric postcode.
-  SA: { maxLength: 40, digitsOnly: false, hint: 'Select your destination city' },
+  // UAE has no real postal code system at all — this field is repurposed as
+  // a neighborhood/area picker instead (406 real communities across all 7
+  // Emirates — see ae-areas.json's provenance notes), so it must accept
+  // letters, not just digits.
+  AE: { maxLength: 20, digitsOnly: false, hint: 'Select your destination area' },
+  // Saudi Arabia: real postal codes exist but no usable public dataset
+  // does, so this is a city/district picker instead (searchable by either —
+  // see quote.controller.js's postcodeSuggestions OR-match). Kuwait does
+  // have a real postal code, compiled from secondary sources into the
+  // (otherwise-unused) `region` column — still a name-based picker here
+  // since that's what the sender actually knows to type.
+  SA: { maxLength: 40, digitsOnly: false, hint: 'Select your destination city or district' },
   KW: { maxLength: 40, digitsOnly: false, hint: 'Select your destination area' },
   FR: { maxLength: 5, digitsOnly: true, hint: 'France postcodes are 5 digits' },
   ES: { maxLength: 5, digitsOnly: true, hint: 'Spain postcodes are 5 digits' },
