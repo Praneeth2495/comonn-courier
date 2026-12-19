@@ -204,6 +204,14 @@ function createCallSession(ws) {
   let ended = false;
   let lastFinalText = null;
   let lastFinalAt = 0;
+  // Pre-conversation spoken menu state — see presentMenu()/handleMenuChoice()
+  // below. ivrState stays 'CONVERSATION' for the rest of the call once the
+  // caller has been routed past the menu; MENU_PENDING briefly covers the
+  // window between call-start and the greeting+lookup both finishing.
+  let ivrState = 'MENU_PENDING';
+  let matchedOrder = null;
+  let menuRetries = 0;
+  let ivrTimeoutTimer = null;
   // Serializes every call into runAgentTurn (the initial greeting, each STT
   // final, and the timeout wrap-up) onto one chain — without this, a caller
   // speaking again before the agent's previous turn finished generating/
