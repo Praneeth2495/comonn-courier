@@ -54,21 +54,34 @@ async function lookupOrdersByPhone(phone) {
 }
 
 /**
+ * Resolves whatever the caller/agent actually has in hand to an order —
+ * the internal id (when it came from lookup_orders_by_phone's own result),
+ * or the order number / tracking number a caller reads aloud over the
+ * phone (nobody can read out a UUID). Same OR-match convention the public
+ * GET /api/track/:trackingNumber endpoint already uses.
+ */
+function orderLookupWhere(orderIdOrNumber) {
+  const value = String(orderIdOrNumber || '').trim();
+  return { OR: [{ id: value }, { orderNumber: value }, { trackingNumber: value }] };
+}
+
+/**
  * Confirms a caller-claimed order actually matches, for the no-caller-ID-
  * match path (calling from a different phone than what's on file) — name
- * is matched case-insensitively against either address's contact name,
- * postcode against the sender's (pickup) postcode, since that's what the
- * caller — whoever booked the shipment — would actually know.
+ * is matched case-insensitively against either address's contact name.
+ * Deliberately name-only, not name+postcode: the order ID itself is already
+ * confirmed to exist in a separate step before this is ever called (see
+ * voiceAgent.js's system prompt), so order ID + name is the two factors.
  */
-async function verifyOrder(orderId, { name, postcode }) {
-  const order = await prisma.order.findUnique({
-    where: { id: orderId },
+async function verifyOrder(orderIdOrNumber, name) {
+  const order = await prisma.order.findFirst({
+    where: orderLookupWhere(orderIdOrNumber),
     select: {
       id: true,
       orderNumber: true,
       trackingNumber: true,
       status: true,
-      senderAddress: { select: { contactName: true, postcode: true } },
+      senderAddress: { select: { contactName: true } },
       receiverAddress: { select: { contactName: true } },
     },
   });
@@ -79,11 +92,9 @@ async function verifyOrder(orderId, { name, postcode }) {
     nameLower &&
     (order.senderAddress?.contactName?.toLowerCase().includes(nameLower) ||
       order.receiverAddress?.contactName?.toLowerCase().includes(nameLower));
-  const postcodeMatches =
-    postcode && order.senderAddress?.postcode && String(postcode).trim() === order.senderAddress.postcode;
 
-  if (!nameMatches || !postcodeMatches) {
-    return { verified: false, reason: 'Name or postcode did not match our records' };
+  if (!nameMatches) {
+    return { verified: false, reason: 'Name did not match our records' };
   }
   return {
     verified: true,
