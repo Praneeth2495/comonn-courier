@@ -302,8 +302,15 @@ async function postcodeSuggestions(req, res, next) {
       return res.json({ suggestions });
     }
 
+    // mode: 'insensitive' matters here specifically — GB/CA's data happens
+    // to be stored all-uppercase (matching the .toUpperCase() above by
+    // convention), but AE/SA/KW's picker data is Title Case ("Jumeirah",
+    // "Riyadh Region"), which Postgres's default case-sensitive startsWith
+    // would never match against an upper-cased search term. Without this,
+    // every AE/SA/KW search silently returned zero results regardless of
+    // how much suggestion data existed.
     const suggestions = await prisma.postcodeSuggestion.findMany({
-      where: { countryCode, postcode: { startsWith: postcode.toUpperCase() } },
+      where: { countryCode, postcode: { startsWith: postcode, mode: 'insensitive' } },
       select: { postcode: true, suburb: true, state: true },
       orderBy: [{ postcode: 'asc' }, { suburb: 'asc' }],
       take: 20,
