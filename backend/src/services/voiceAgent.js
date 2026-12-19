@@ -214,6 +214,8 @@ async function runToolCall(name, input) {
       return getShippingQuote(input);
     case 'send_tracking_link':
       return sendTrackingLink(input.orderId);
+    case 'send_labels_invoice':
+      return sendLabelsAndInvoice(input.orderId);
     default:
       return { error: `Unknown tool ${name}` };
   }
