@@ -108,9 +108,9 @@ async function verifyOrder(orderIdOrNumber, name) {
  * since that's already exactly what a customer is allowed to see about
  * their own shipment.
  */
-async function getOrderStatus(orderId) {
-  const order = await prisma.order.findUnique({
-    where: { id: orderId },
+async function getOrderStatus(orderIdOrNumber) {
+  const order = await prisma.order.findFirst({
+    where: orderLookupWhere(orderIdOrNumber),
     include: {
       service: true,
       receiverAddress: { select: { city: true, state: true, countryCode: true } },
