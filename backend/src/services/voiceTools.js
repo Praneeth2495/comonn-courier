@@ -262,6 +262,17 @@ async function sendTrackingLink(orderId) {
 }
 
 /**
+ * Emails the shipping label(s) and invoice for a verified, already-paid
+ * order to its verified email — generating them now (same as a first visit
+ * to the Labels page would) if the caller is asking before anyone's
+ * actually opened that page yet. See label.controller.js's
+ * emailLabelsAndInvoiceForOrder for the payment/pricing gating.
+ */
+async function sendLabelsAndInvoice(orderId) {
+  return emailLabelsAndInvoiceForOrder(orderId);
+}
+
+/**
  * New bookings aren't taken over the phone (see voiceAgent.js's menu) —
  * this just emails the booking/quote page link to whatever email address
  * the caller spoke, same CLIENT_ORIGIN every other backend email link uses.
