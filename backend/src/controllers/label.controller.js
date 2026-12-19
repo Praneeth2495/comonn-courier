@@ -229,6 +229,68 @@ async function emailLabelsAndInvoice(order, labels, invoice) {
   }
 }
 
+/**
+ * Voice-agent entry point (see voiceTools.js's sendLabelsAndInvoice) — an
+ * already-paid caller asking over the phone for their labels/invoice. Mirrors
+ * generateLabel's own two branches (repair-and-reuse existing labels, or
+ * generate for the first time) rather than refactoring that endpoint itself,
+ * since this is payment-gated, already-proven code not worth destabilizing
+ * for a second caller. Unlike generateLabel's HTTP endpoint — which only
+ * emails on first generation and silently re-serves on repeat web visits —
+ * this ALWAYS sends the email, since a phone caller asking for it wants it
+ * (re)sent regardless of whether this is the first time.
+ */
+async function emailLabelsAndInvoiceForOrder(orderIdOrNumber) {
+  const order = await prisma.order.findFirst({
+    where: { OR: [{ id: orderIdOrNumber }, { orderNumber: orderIdOrNumber }, { trackingNumber: orderIdOrNumber }] },
+    include: { service: true, senderAddress: true, receiverAddress: true, labels: true, items: true, addons: true, payment: true, user: true },
+  });
+  if (!order) return { error: 'No such order' };
+  if (!order.otpEmail) return { error: 'No verified email on file for this order — cannot send.' };
+  if (['DRAFT', 'UNFINISHED', 'PENDING_PAYMENT'].includes(order.status) || order.pricingPending) {
+    return { error: 'This order has not been paid/confirmed yet, so there is nothing to send.' };
+  }
+  if (['cash', 'upi_qr'].includes(order.payment?.method) && order.status !== 'PAID') {
+    return { error: 'Payment for this order has not been confirmed yet, so there is nothing to send.' };
+  }
+
+  let labels = order.labels;
+  if (labels.length > 0) {
+    const existingPackages = buildPackages(order);
+    const existingTotalPackages = existingPackages.length || 1;
+    for (const label of labels) {
+      if (!fs.existsSync(path.join(STORAGE_DIR, label.fileUrl))) {
+        await generateLabelPdf(order, {
+          packageIndex: label.packageIndex,
+          totalPackages: existingTotalPackages,
+          item: existingPackages[label.packageIndex - 1] || existingPackages[0],
+          barcodeValue: label.barcodeValue,
+        });
+      }
+    }
+  } else {
+    const packages = buildPackages(order);
+    const totalPackages = packages.length || 1;
+    labels = await Promise.all(
+      packages.map(async (pkg, i) => {
+        const packageIndex = i + 1;
+        const barcodeValue = totalPackages > 1 ? `${order.trackingNumber}-${packageIndex}` : order.trackingNumber;
+        const { fileName } = await generateLabelPdf(order, { packageIndex, totalPackages, item: pkg, barcodeValue });
+        return prisma.label.create({ data: { orderId: order.id, packageIndex, itemType: pkg.itemType, fileUrl: fileName, barcodeValue } });
+      })
+    );
+    await prisma.order.update({
+      where: { id: order.id },
+      data: { status: 'LABEL_GENERATED', trackingEvents: { create: { status: 'LABEL_GENERATED', note: `${totalPackages} shipping label(s) and invoice generated` } } },
+    });
+    await sendReceiverBookingNotification(order);
+  }
+
+  const invoice = await ensureInvoice(order);
+  await emailLabelsAndInvoice(order, labels, invoice);
+  return { sent: true, to: order.otpEmail, orderNumber: order.orderNumber };
+}
+
 function addressBlockHtml(addr) {
   if (!addr) return '';
   const lines = [
