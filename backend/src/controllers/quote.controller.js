@@ -309,8 +309,21 @@ async function postcodeSuggestions(req, res, next) {
     // would never match against an upper-cased search term. Without this,
     // every AE/SA/KW search silently returned zero results regardless of
     // how much suggestion data existed.
+    //
+    // Matches on EITHER postcode or suburb, not postcode alone — Saudi
+    // Arabia's `postcode` here is the district name, `suburb` the city
+    // (e.g. postcode="Al Olaya", suburb="Riyadh"); a customer typing the
+    // city they actually know ("Riy...") would otherwise get zero matches
+    // since no district happens to start with it. Purely additive for
+    // every other country too (e.g. lets GB be searched by town name).
     const suggestions = await prisma.postcodeSuggestion.findMany({
-      where: { countryCode, postcode: { startsWith: postcode, mode: 'insensitive' } },
+      where: {
+        countryCode,
+        OR: [
+          { postcode: { startsWith: postcode, mode: 'insensitive' } },
+          { suburb: { startsWith: postcode, mode: 'insensitive' } },
+        ],
+      },
       select: { postcode: true, suburb: true, state: true },
       orderBy: [{ postcode: 'asc' }, { suburb: 'asc' }],
       take: 20,
