@@ -190,7 +190,7 @@ async function runToolCall(name, input) {
     case 'lookup_orders_by_phone':
       return lookupOrdersByPhone(input.phone);
     case 'verify_order':
-      return verifyOrder(input.orderId, { name: input.name, postcode: input.postcode });
+      return verifyOrder(input.orderId, input.name);
     case 'get_order_status':
       return getOrderStatus(input.orderId);
     case 'escalate_to_staff':
