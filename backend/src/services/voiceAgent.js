@@ -529,6 +529,21 @@ function createCallSession(ws) {
           }
           lastFinalText = trimmed.toLowerCase();
           lastFinalAt = now;
+
+          // Pre-conversation menu: the caller responded, so stop waiting on
+          // the no-response timeout and route through the menu instead of
+          // straight into the LLM conversation.
+          if (ivrState === 'ORDER_CONFIRM' || ivrState === 'MAIN_MENU') {
+            clearTimeout(ivrTimeoutTimer);
+            const promptText = ivrState === 'ORDER_CONFIRM' ? orderConfirmPrompt() : MAIN_MENU_PROMPT;
+            classifySpokenChoice(trimmed, promptText).then((choice) => handleMenuChoice(choice));
+            return;
+          }
+          if (ivrState === 'NEW_ORDER_EMAIL') {
+            clearTimeout(ivrTimeoutTimer);
+            handleSpokenEmail(trimmed);
+            return;
+          }
           enqueueTurn(trimmed, lang);
         },
         onError: (err) => console.error(`voiceAgent: STT error (call=${callSid}):`, err.message),
