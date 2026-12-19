@@ -14,6 +14,9 @@ const { lookupOrdersByPhone, verifyOrder, getOrderStatus, escalateToStaff, resch
 const MODEL = process.env.VOICE_AGENT_MODEL || 'claude-sonnet-5';
 const MAX_CALL_DURATION_MS = 10 * 60 * 1000; // hard cap — forces escalation rather than running indefinitely
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+// Static so it can be spoken the instant the call connects, with zero LLM
+// round trip — see its use in handleEvent's "start" branch.
+const INITIAL_GREETING = 'Hi, thanks for calling Comonn Courier! How can I help you today?';
 
 const TOOL_DEFINITIONS = [
   {
