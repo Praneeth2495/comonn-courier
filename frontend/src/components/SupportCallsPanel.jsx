@@ -128,6 +128,28 @@ export default function SupportCallsPanel() {
                 );
               })}
             </div>
+            {selected.status === 'ESCALATED' ? (
+              <div style={{ marginTop: 14, padding: '12px 14px', background: 'var(--paper)', borderRadius: 8 }}>
+                <label style={{ fontSize: 12, color: 'var(--slate)', fontWeight: 600 }}>Resolution notes (optional)</label>
+                <textarea
+                  rows={2}
+                  value={resolutionNote}
+                  onChange={(e) => setResolutionNote(e.target.value)}
+                  placeholder="e.g. Called back, confirmed the address change"
+                  style={{ width: '100%', marginTop: 6, marginBottom: 8, resize: 'vertical' }}
+                />
+                <button className="btn btn-primary btn-sm" disabled={resolving} onClick={() => resolveCall(selected.id)}>
+                  {resolving ? 'Marking resolved…' : '✓ Mark Resolved'}
+                </button>
+              </div>
+            ) : (
+              selected.resolvedByName && (
+                <p style={{ fontSize: 12, color: 'var(--slate-light)', marginTop: 14 }}>
+                  Resolved by <b>{selected.resolvedByName}</b> on {formatDateTime(selected.resolvedAt)}
+                  {selected.resolutionNote ? ` — "${selected.resolutionNote}"` : ''}
+                </p>
+              )
+            )}
           </div>
         )}
       </div>
