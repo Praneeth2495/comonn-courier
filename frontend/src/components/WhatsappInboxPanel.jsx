@@ -84,7 +84,7 @@ export default function WhatsappInboxPanel() {
   });
 
   return (
-    <div>
+    <div className="page-fill-height">
       <h1 className="h-lg" style={{ marginBottom: 4 }}>WhatsApp</h1>
       <p className="lead" style={{ marginBottom: 16 }}>Customer replies to order notifications, and your own replies back.</p>
 
