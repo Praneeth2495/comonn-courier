@@ -143,10 +143,14 @@ function MobileNavMenu({ links }) {
 }
 
 // Mobile hamburger shows a different order than the desktop nav-links row
-// (Book, Storage, Orders, My Box, Track) — desktop keeps `links`' own order
-// unchanged. Anything not in this list (Dashboard for staff/drivers,
-// Services/About when logged out) just falls in after, in its original order.
-const MOBILE_NAV_ORDER = ['/quote', '/storage', '/dashboard', '/my-box', '/track'];
+// (Dashboard, Book, Storage, Orders, My Box, Track) — desktop keeps `links`'
+// own order unchanged. /admin and /driver (staff/admin/accounts' and riders'
+// own Dashboard paths) are listed first deliberately — that's the page those
+// roles actually use the site for, so on mobile it shouldn't get buried at
+// the end just because its path doesn't match the generic customer
+// '/dashboard' entry. Anything not in this list (Services/About when logged
+// out) just falls in after, in its original order.
+const MOBILE_NAV_ORDER = ['/admin', '/driver', '/quote', '/storage', '/dashboard', '/my-box', '/track'];
 function orderForMobile(links) {
   const byPath = new Map(links.map((l) => [l[0], l]));
   const ordered = MOBILE_NAV_ORDER.map((p) => byPath.get(p)).filter(Boolean);
