@@ -56,7 +56,7 @@ export default function SupportCallsPanel() {
     : calls;
 
   return (
-    <div>
+    <div className="page-fill-height">
       <h1 className="h-lg" style={{ marginBottom: 4 }}>Calls</h1>
       <p className="lead" style={{ marginBottom: 16 }}>Phone calls handled by the AI voice agent — escalated ones need follow-up.</p>
 
