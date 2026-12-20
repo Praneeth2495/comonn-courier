@@ -17,6 +17,20 @@ export default function SupportCallsPanel() {
   const [calls, setCalls] = useState(null);
   const [selectedId, setSelectedId] = useState('');
   const [q, setQ] = useState('');
+  const [resolutionNote, setResolutionNote] = useState('');
+  const [resolving, setResolving] = useState(false);
+
+  function resolveCall(id) {
+    setResolving(true);
+    client
+      .patch(`/admin/support-calls/${id}/resolve`, { note: resolutionNote })
+      .then(({ data }) => {
+        setCalls((prev) => prev.map((c) => (c.id === id ? data.call : c)));
+        setResolutionNote('');
+      })
+      .catch(() => {})
+      .finally(() => setResolving(false));
+  }
 
   function load(silent) {
     client.get('/admin/support-calls').then(({ data }) => setCalls(data.calls)).catch(() => {
