@@ -985,10 +985,24 @@ body:has(.modal-overlay.open){overflow:hidden;}
   .wa-thread-replybox button{width:100%;}
 }
 
+/* Wraps a page whose list should fill the rest of the screen instead of
+   stopping partway down with wasted space below it (WhatsappInboxPanel,
+   SupportCallsPanel) — the heading/lead/toolbar/filter-chip row above the
+   list keep their own natural height as flex items, and the list (the one
+   with flex:1 below) absorbs whatever's left. The 56px/112px subtracted is
+   .app-main's own padding (28px top+bottom desktop; 20px top+bottom plus
+   the 72px .app-mobile-bar on mobile — see those rules) — .app-main itself
+   is already stretched to exactly 100vh by .app-shell's flex row, so this
+   is the one piece CSS can't infer on its own.) */
+.page-fill-height{display:flex;flex-direction:column;height:calc(100vh - 56px);}
+@media(max-width:900px){
+  .page-fill-height{height:calc(100vh - 112px);}
+}
+
 /* WhatsApp inbox (WhatsappInboxPanel.jsx) — conversation list; selecting one
    opens its thread in a modal (.modal-overlay/.modal-box), same popup
    pattern as every other detail view in the app rather than a second pane. */
-.wa-inbox-list{padding:6px;max-height:70vh;overflow-y:auto;}
+.wa-inbox-list{padding:6px;flex:1;min-height:0;overflow-y:auto;}
 .wa-inbox-row{display:block;width:100%;text-align:left;background:none;border:none;border-radius:10px;padding:10px 12px;margin-bottom:2px;cursor:pointer;}
 .wa-inbox-row:hover{background:var(--paper);}
 .wa-inbox-row.active{background:#EAF0FF;}
