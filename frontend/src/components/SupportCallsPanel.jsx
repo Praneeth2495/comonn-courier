@@ -76,7 +76,7 @@ export default function SupportCallsPanel() {
             <button
               key={c.id}
               className={`wa-inbox-row ${selectedId === c.id ? 'active' : ''}`}
-              onClick={() => setSelectedId(c.id)}
+              onClick={() => { setSelectedId(c.id); setResolutionNote(''); }}
             >
               <div className="wa-inbox-row-top">
                 <span className="wa-inbox-row-name">{c.order ? `Order ${c.order.orderNumber}` : c.callerPhone}</span>
