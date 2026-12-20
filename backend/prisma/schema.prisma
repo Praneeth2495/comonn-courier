@@ -1675,16 +1675,24 @@ model WhatsappConversationMeta {
 // made) for staff reviewing an ESCALATED call, or for audit on a RESOLVED
 // one.
 model SupportCall {
-  id               String   @id @default(uuid())
-  exotelCallSid    String   @unique
+  id               String    @id @default(uuid())
+  exotelCallSid    String    @unique
   callerPhone      String
   orderId          String?
-  order            Order?   @relation(fields: [orderId], references: [id])
+  order            Order?    @relation(fields: [orderId], references: [id])
   transcript       Json
-  status           String   @default("RESOLVED") // RESOLVED | ESCALATED
+  status           String    @default("RESOLVED") // RESOLVED | ESCALATED
   escalationReason String?
   durationSeconds  Int?
-  createdAt        DateTime @default(now())
+  createdAt        DateTime  @default(now())
+  // Staff manually clearing an ESCALATED call back to RESOLVED from the
+  // Calls panel — distinct from the agent's own initial RESOLVED/ESCALATED
+  // classification at call-end (escalationReason above), which this doesn't
+  // overwrite, so the original reason stays visible alongside who closed it
+  // out and why.
+  resolvedByName   String?
+  resolvedAt       DateTime?
+  resolutionNote   String?
 
   @@index([orderId])
   @@index([callerPhone])
