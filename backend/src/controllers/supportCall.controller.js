@@ -20,4 +20,31 @@ async function listSupportCalls(req, res, next) {
   }
 }
 
-module.exports = { listSupportCalls };
+/**
+ * PATCH /api/admin/support-calls/:id/resolve — staff manually clearing an
+ * ESCALATED call's orange dot from the panel. Doesn't touch
+ * escalationReason (the agent's own original reason for escalating stays
+ * visible), just flips status back to RESOLVED and records who did it and
+ * an optional note, same "who closed this out and why" pattern a human
+ * reviewer would want on any escalation queue.
+ */
+async function resolveSupportCall(req, res, next) {
+  try {
+    const staff = await prisma.user.findUnique({ where: { id: req.user.id }, select: { fullName: true } });
+    const call = await prisma.supportCall.update({
+      where: { id: req.params.id },
+      data: {
+        status: 'RESOLVED',
+        resolvedByName: staff?.fullName || req.user.email,
+        resolvedAt: new Date(),
+        resolutionNote: req.body.note?.trim() || null,
+      },
+    });
+    res.json({ call });
+  } catch (err) {
+    if (err.code === 'P2025') return res.status(404).json({ error: 'Call not found' });
+    next(err);
+  }
+}
+
+module.exports = { listSupportCalls, resolveSupportCall };
