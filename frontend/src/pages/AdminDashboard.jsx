@@ -1945,6 +1945,7 @@ function AccountsOverviewPanel() {
     { label: 'Operating Cost', display: fmtShort(totals.cost), delta: deltas.cost, badge: 'approx', info: 'Vendor bills recorded in this window — not yet matched order-by-order.' },
     { label: 'Net Profit', display: fmtShort(totals.profit), delta: deltas.profit, badge: 'approx', info: 'Net revenue minus operating cost for the same window.' },
     { label: 'Profit Margin', display: `${(totals.margin * 100).toFixed(1)}%`, delta: deltas.marginPp, deltaIsPoints: true, badge: 'approx', info: 'Net profit ÷ net revenue.' },
+    { label: 'Insurance', display: fmtShort(totals.insurance), delta: deltas.insurance, badge: 'live', info: 'Transit Warranty (declared-value coverage) collected in this window — already counted inside Gross/Net Revenue above, broken out here as its own figure.' },
   ];
 
   // ---- chart geometry ----
