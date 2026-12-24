@@ -868,8 +868,9 @@ async function accountsOverview(req, res, next) {
     const prevTotals = prevOrders.reduce((acc, o) => {
       const { gross, net } = splitOrderRevenue(o);
       acc.gross += gross; acc.net += net;
+      acc.insurance += orderInsuranceAmount(o);
       return acc;
-    }, { gross: 0, net: 0 });
+    }, { gross: 0, net: 0, insurance: 0 });
 
     const hubCost = costByCategory.get('HUB') || 0;
     const profit = totals.net - costTotal;
