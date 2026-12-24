@@ -797,12 +797,13 @@ async function accountsOverview(req, res, next) {
     const revenueByDestination = new Map(); // destination countryCode -> gross ₹
     const revenueByHub = new Map(); // sender's hub/region name -> gross ₹
 
-    const totals = { gross: 0, discount: 0, net: 0, b2cGross: 0, b2bGross: 0, c2cGross: 0 };
+    const totals = { gross: 0, discount: 0, net: 0, insurance: 0, b2cGross: 0, b2bGross: 0, c2cGross: 0 };
     for (const o of orders) {
       const { gross, net, discount } = splitOrderRevenue(o);
       totals.gross += gross;
       totals.discount += discount;
       totals.net += net;
+      totals.insurance += orderInsuranceAmount(o);
       totals[`${classifyChannel(o)}Gross`] += gross;
 
       // Same gross figure the channel (B2C/B2B/C2C) breakdown above uses —
