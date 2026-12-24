@@ -896,6 +896,7 @@ async function accountsOverview(req, res, next) {
         cost: round2(costTotal),
         profit: round2(profit),
         margin: Number(margin.toFixed(4)),
+        insurance: round2(totals.insurance),
       },
       deltas: {
         gross: pctDelta(totals.gross, prevTotals.gross),
@@ -904,6 +905,7 @@ async function accountsOverview(req, res, next) {
         cost: pctDelta(costTotal, prevCostTotal),
         profit: pctDelta(profit, prevProfit),
         marginPp: (margin - prevMargin) * 100,
+        insurance: pctDelta(totals.insurance, prevTotals.insurance),
       },
       channel: {
         b2c: round2(totals.b2cGross),
