@@ -633,6 +633,15 @@ function splitOrderRevenue(o) {
   return { gross, net, discount: Number(o.discountTotal) };
 }
 
+// "Insurance" on the Accounts page — what customers actually call the
+// Transit Warranty addon (declared-value coverage, see WarrantyTier) — is
+// already folded into grandTotal/gross/net above undifferentiated; this
+// pulls it back out as its own figure. Already pre-filtered to code:
+// 'WARRANTY' by both order queries' own `addons: { where: ... } }` select.
+function orderInsuranceAmount(o) {
+  return (o.addons || []).reduce((sum, a) => sum + Number(a.amount), 0);
+}
+
 // B2B is unambiguous (booked through the merchant API — see merchantId's
 // comment on the Order model). Among the remaining consumer-checkout
 // orders there's no explicit "is this a business" flag, so this uses the
