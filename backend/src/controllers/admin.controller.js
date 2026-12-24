@@ -766,11 +766,11 @@ async function accountsOverview(req, res, next) {
     const [orders, prevOrders, receivablePartyAgg, receivableOverdueCount, payableAgg, payableOverdueCount, merchantUnpaidAgg] = await Promise.all([
       prisma.order.findMany({
         where: { ...revenueWhere, createdAt: window },
-        select: { createdAt: true, grandTotal: true, discountTotal: true, taxTotal: true, merchantId: true, user: { select: { company: true } }, receiverAddress: { select: { countryCode: true } }, senderAddress: { select: { postcode: true } } },
+        select: { createdAt: true, grandTotal: true, discountTotal: true, taxTotal: true, merchantId: true, user: { select: { company: true } }, receiverAddress: { select: { countryCode: true } }, senderAddress: { select: { postcode: true } }, addons: { where: { code: 'WARRANTY' }, select: { amount: true } } },
       }),
       prisma.order.findMany({
         where: { ...revenueWhere, createdAt: prevWindow },
-        select: { grandTotal: true, discountTotal: true, taxTotal: true },
+        select: { grandTotal: true, discountTotal: true, taxTotal: true, addons: { where: { code: 'WARRANTY' }, select: { amount: true } } },
       }),
       prisma.partyInvoice.aggregate({ where: { direction: 'RECEIVABLE', status: 'UNPAID' }, _sum: { totalAmount: true } }),
       prisma.partyInvoice.count({ where: { direction: 'RECEIVABLE', status: 'UNPAID', dueDate: { lt: new Date() } } }),
