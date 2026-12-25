@@ -130,7 +130,7 @@ export default function Services() {
         <div className="wrap grid-3">
           {ADDONS.map((a) => (
             <div className="card addon-card" key={a.title}>
-              <div className="icon-circle" style={{ background: a.bg }}>{a.icon}</div>
+              <div className="section-dot" />
               <h4 style={{ fontSize: 16 }}>{a.title}</h4>
               <p style={{ fontSize: 13, color: 'var(--slate)' }}>{a.sub}</p>
               <ul>{a.items.map((it) => <li key={it}>{it}</li>)}</ul>
