@@ -179,7 +179,7 @@ export default function Storage() {
           {sizes.length === 0 && <p className="lead" style={{ textAlign: 'center', marginTop: 20 }}>No box sizes are available right now — please check back soon.</p>}
 
           {selectedSize && (
-            <div className="card" style={{ padding: 22, marginTop: 24 }}>
+            <div ref={daysSectionRef} className="card" style={{ padding: 22, marginTop: 24 }}>
               <h4 style={{ fontSize: 14, marginBottom: 12 }}>How many days?</h4>
               <div className="chip-filter-row" style={{ alignItems: 'flex-start' }}>
                 {DAY_PRESETS.map((d) => (
