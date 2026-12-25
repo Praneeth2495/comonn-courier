@@ -51,6 +51,17 @@ export default function Storage() {
     if (confirmed) window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [confirmed]);
 
+  useEffect(() => {
+    // On mobile the "How many days?" card renders below the fold of the box
+    // grid, so tapping a box looked like nothing happened — nudge the view
+    // down to it. Desktop already shows both in view, so skip there.
+    if (selectedSizeId && window.innerWidth <= 768) {
+      requestAnimationFrame(() => {
+        daysSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+  }, [selectedSizeId]);
+
   const selectedSize = sizes?.find((s) => s.id === selectedSizeId);
   const amount = selectedSize ? Math.round((Number(selectedSize.monthlyRate) / 30) * days * 100) / 100 : 0;
 
