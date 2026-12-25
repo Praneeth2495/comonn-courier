@@ -17,10 +17,10 @@ const HOW_IT_WORKS = [
 ];
 
 const WHY_STORAGE = [
-  { icon: '🔒', bg: '#EAF0FF', title: 'Kept on-site, securely', sub: "Every box is on our premises, not a shared drop point." },
-  { icon: '🗓️', bg: 'var(--success-bg)', title: 'Pay for just the days you need', sub: 'Day-based pricing off the monthly rate — no fixed-term contracts.' },
-  { icon: '📍', bg: 'var(--warn-bg)', title: 'One address, every seller', sub: 'The same box number works for as many orders as you like.' },
-  { icon: '🔁', bg: '#F3EBFF', title: 'Renew any time', sub: "Running out of days? Extend from your dashboard before it expires." },
+  { title: 'Kept on-site, securely', sub: "Every box is on our premises, not a shared drop point." },
+  { title: 'Pay for just the days you need', sub: 'Day-based pricing off the monthly rate — no fixed-term contracts.' },
+  { title: 'One address, every seller', sub: 'The same box number works for as many orders as you like.' },
+  { title: 'Renew any time', sub: "Running out of days? Extend from your dashboard before it expires." },
 ];
 
 function ArrowIcon() {
