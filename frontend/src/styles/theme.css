@@ -631,10 +631,8 @@ table.data-table tr:hover td.sticky-col{background:#FAFAF7;}
 @media(max-width:640px){
   .why-row{grid-template-columns:1fr!important;}
 }
-/* Storage.jsx's "Why store with us" only — its own boxed-tile variant of
-   .why-card (background/border/shadow via .card, used alongside it), kept
-   separate from .why-card itself so Services.jsx's plain-text WHY_US
-   section (same .why-row grid) is unaffected. */
+/* Services.jsx's WHY_US and Storage.jsx's WHY_STORAGE — boxed tiles
+   (background/border/shadow via .card) inside the shared .why-row grid. */
 .why-tile{padding:26px;}
 
 /* ============================================================
