@@ -106,12 +106,10 @@ export default function Services() {
         <div className="wrap grid-3">
           {SERVICES.map((s) => (
             <div className="card svc-card" key={s.title}>
-              {s.pill && (
-                <div className="svc-card-top" style={{ justifyContent: 'flex-end' }}>
-                  <span className={`pill ${s.pill}`}>{s.pillLabel}</span>
-                </div>
-              )}
-              <h3>{s.title}</h3>
+              <div className="svc-card-top">
+                <h3>{s.title}</h3>
+                {s.pill && <span className={`pill ${s.pill}`}>{s.pillLabel}</span>}
+              </div>
               <p>{s.body}</p>
             </div>
           ))}
