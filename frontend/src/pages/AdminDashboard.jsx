@@ -142,6 +142,7 @@ export default function AdminDashboard() {
           <button key={key} className={`app-navlink ${tab === key ? 'active' : ''}`} onClick={() => selectTab(key)}>
             {label}
             {key === 'whatsapp' && whatsappUnread > 0 && <span className="app-navlink-badge">{whatsappUnread}</span>}
+            {key === 'calls' && escalatedCalls > 0 && <span className="app-navlink-badge">{escalatedCalls}</span>}
           </button>
         ))}
         <div style={{ marginTop: 20, paddingTop: 14, borderTop: '1px solid rgba(255,255,255,.1)' }}>
