@@ -4,19 +4,19 @@ import BackToTop from '../components/BackToTop';
 import { FaqItem, FaqJsonLd } from '../components/Faq';
 
 const VALUES = [
-  { icon: '🎯', bg: '#EAF0FF', title: 'Reliability first', body: 'We commit to delivery windows and hold ourselves to them.' },
-  { icon: '🔍', bg: 'var(--success-bg)', title: 'Full transparency', body: 'Clear pricing, live tracking, no hidden customs surprises.' },
-  { icon: '🤝', bg: 'var(--warn-bg)', title: 'People-powered', body: 'A dedicated team handling your cargo at every milestone.' },
+  { title: 'Reliability first', body: 'We commit to delivery windows and hold ourselves to them.' },
+  { title: 'Full transparency', body: 'Clear pricing, live tracking, no hidden customs surprises.' },
+  { title: 'People-powered', body: 'A dedicated team handling your cargo at every milestone.' },
 ];
 
 // What we actually do for every shipment, regardless of destination or
 // service level — mirrors the real product surface (Track/Storage pages,
 // the booking flow's pickup step) rather than generic marketing claims.
 const WHAT_WE_HANDLE = [
-  { icon: '🚪', bg: '#EAF0FF', title: 'Doorstep pickup', body: "No drop-off counters — our courier collects your package from your address on your scheduled date." },
-  { icon: '📋', bg: 'var(--success-bg)', title: 'Customs & paperwork', body: 'Export documentation and customs clearance handled end to end, so you never have to decode another country\'s forms.' },
-  { icon: '📡', bg: 'var(--warn-bg)', title: 'Real-time tracking', body: 'A tracking number from the moment you book, with live status through pickup, customs and final delivery.' },
-  { icon: '📦', bg: '#F3EBFF', title: 'Storage before you ship', body: "Rent a Comonn Storage box and have online sellers deliver straight there, then book one international shipment once everything's arrived." },
+  { title: 'Doorstep pickup', body: "No drop-off counters — our courier collects your package from your address on your scheduled date." },
+  { title: 'Customs & paperwork', body: 'Export documentation and customs clearance handled end to end, so you never have to decode another country\'s forms.' },
+  { title: 'Real-time tracking', body: 'A tracking number from the moment you book, with live status through pickup, customs and final delivery.' },
+  { title: 'Storage before you ship', body: "Rent a Comonn Storage box and have online sellers deliver straight there, then book one international shipment once everything's arrived." },
 ];
 
 // Distinct from the transactional FAQ on the homepage (how pricing/booking
