@@ -9,15 +9,21 @@ const TRACK_STEPS = [
   ['3', 'Know your ETA', "We'll show the expected delivery window at a glance, right up to the door."],
 ];
 
-const SHIP_STAGES = ['PICKED_UP', 'ORIGIN_CUSTOMS_CLEARED', 'IN_TRANSIT', 'CLEARED_DESTINATION_CUSTOMS', 'OUT_FOR_DELIVERY', 'DELIVERED'];
+const SHIP_STAGES = ['PICKED_UP', 'ORIGIN_CUSTOMS_CLEARED', 'CLEARED_DESTINATION_CUSTOMS', 'OUT_FOR_DELIVERY', 'DELIVERED'];
 const STAGE_LABELS = {
   PICKED_UP: 'Picked up',
   ORIGIN_CUSTOMS_CLEARED: 'Origin customs',
-  IN_TRANSIT: 'At hub',
   CLEARED_DESTINATION_CUSTOMS: 'Destination customs',
   OUT_FOR_DELIVERY: 'Out for delivery',
   DELIVERED: 'Delivered',
 };
+// IN_TRANSIT no longer gets its own progress-bar step ("At hub" removed) —
+// a real order can still genuinely have this backend status, so it's
+// mapped to the stage it actually sits between (after origin customs
+// clearance, before destination customs) rather than left unmatched —
+// otherwise SHIP_STAGES.indexOf would return -1 for these orders and the
+// whole progress bar/next-pending-stage line would silently break.
+const STAGE_FALLBACK = { IN_TRANSIT: 'ORIGIN_CUSTOMS_CLEARED' };
 
 export default function Track() {
   const [searchParams] = useSearchParams();
