@@ -1020,21 +1020,6 @@ body:has(.modal-overlay.open){overflow:hidden;}
 .wa-inbox-dot{width:8px;height:8px;border-radius:50%;background:var(--coral);flex:none;}
 .wa-inbox-row-preview{font-size:12px;color:var(--slate);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .wa-inbox-row-time{font-size:10.5px;color:var(--slate-light);margin-top:2px;}
-/* Calls page only (.calls-row, SupportCallsPanel.jsx) — spreads the same
-   three stacked blocks WhatsApp uses (name/preview/time) into Name | Reason
-   | Date columns instead. None of the three grow to fill the row — each
-   sizes to its own content (preview capped+ellipsized so a long escalation
-   reason can't push the date away) — so columns sit close together on the
-   left instead of the date being flung to the far right edge. */
-.calls-row-grid{display:flex;align-items:center;gap:18px;}
-.calls-row-grid .wa-inbox-row-top{flex:0 0 auto;min-width:150px;}
-.calls-row-grid .wa-inbox-row-preview{flex:0 1 auto;max-width:320px;min-width:0;margin-top:0;}
-.calls-row-grid .wa-inbox-row-time{flex:0 0 auto;margin-top:0;}
-@media(max-width:700px){
-  .calls-row-grid{flex-wrap:wrap;gap:4px 16px;}
-  .calls-row-grid .wa-inbox-row-top{flex:1 1 auto;min-width:0;}
-  .calls-row-grid .wa-inbox-row-preview{flex:1 1 100%;max-width:none;order:3;}
-}
 /* Same sticky-inside-a-modal-box technique as .modal-header-row (see that
    rule's comment) — this one's used inside the WhatsApp/Calls thread
    modals instead, which keep their own border-bottom/spacing, so it's a
