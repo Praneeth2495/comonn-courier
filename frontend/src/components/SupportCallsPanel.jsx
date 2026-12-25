@@ -81,9 +81,12 @@ export default function SupportCallsPanel() {
               {/* Dot comes before the name here (unlike WhatsApp's own use of
                   this same row, which keeps the dot on the right) — on a
                   wide row, a dot pinned to the far right corner read as
-                  disconnected from the text it's actually flagging. */}
+                  disconnected from the text it's actually flagging. The dot
+                  slot is always rendered (just hidden when not escalated)
+                  so the number/order text lines up at the same x position
+                  on every row, instead of shifting left when there's no dot. */}
               <div className="wa-inbox-row-top" style={{ justifyContent: 'flex-start' }}>
-                {c.status === 'ESCALATED' && <span className="wa-inbox-dot" aria-label="Needs follow-up" />}
+                <span className="wa-inbox-dot" aria-hidden={c.status !== 'ESCALATED'} aria-label={c.status === 'ESCALATED' ? 'Needs follow-up' : undefined} style={{ visibility: c.status === 'ESCALATED' ? 'visible' : 'hidden' }} />
                 <span className="wa-inbox-row-name">{c.order ? `Order ${c.order.orderNumber}` : c.callerPhone}</span>
               </div>
               <div className="wa-inbox-row-preview">{c.status === 'ESCALATED' ? c.escalationReason || 'Escalated' : 'Resolved'}</div>
