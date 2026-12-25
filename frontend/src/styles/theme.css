@@ -1066,7 +1066,7 @@ body:has(.modal-overlay.open){overflow:hidden;}
    "mixed with orange" rather than a deliberate accent. */
 .about-hero{background:var(--navy);padding:60px 32px 80px;text-align:center;}
 .about-hero h1{color:#fff;font-size:44px;max-width:700px;margin:0 auto;}
-.about-hero p{color:#AEB6D2;max-width:560px;margin:16px auto 0;position:relative;}
+.about-hero p{color:#AEB6D2;max-width:560px;margin:16px auto 0;}
 .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:-56px;position:relative;z-index:5;}
 .about-stat-card{padding:26px 20px;text-align:center;}
 .about-stat-card b{font-family:'Space Grotesk';font-size:32px;color:var(--navy);display:block;}
