@@ -242,9 +242,8 @@ export default function Storage() {
           <h2 className="h-lg">Why store with us</h2>
         </div>
         <div className="wrap why-row">
-          {WHY_STORAGE.map((w, i) => (
-            <div className="why-card" key={w.title}>
-              <div className="feature-num">{i + 1}</div>
+          {WHY_STORAGE.map((w) => (
+            <div className="card why-tile" key={w.title}>
               <h4>{w.title}</h4>
               <p style={{ fontSize: 13.5, color: 'var(--slate)' }}>{w.sub}</p>
             </div>
