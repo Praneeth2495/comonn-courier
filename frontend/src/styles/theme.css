@@ -1019,6 +1019,14 @@ body:has(.modal-overlay.open){overflow:hidden;}
 .wa-inbox-dot{width:8px;height:8px;border-radius:50%;background:var(--coral);flex:none;}
 .wa-inbox-row-preview{font-size:12px;color:var(--slate);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .wa-inbox-row-time{font-size:10.5px;color:var(--slate-light);margin-top:2px;}
+/* Calls page only (.calls-list/.calls-row, SupportCallsPanel.jsx) — narrower
+   than the full-width WhatsApp list, with the number/date kept in one left
+   column and the resolved/escalated status in its own column beside it,
+   instead of a third line stacked underneath. */
+.calls-list{max-width:420px;}
+.calls-row-main{display:flex;align-items:flex-start;gap:14px;}
+.calls-row-left{min-width:0;flex:0 0 auto;}
+.calls-row-status{flex:1;min-width:0;margin-top:3px;}
 /* Same sticky-inside-a-modal-box technique as .modal-header-row (see that
    rule's comment) — this one's used inside the WhatsApp/Calls thread
    modals instead, which keep their own border-bottom/spacing, so it's a
