@@ -4,23 +4,23 @@ import BackToTop from '../components/BackToTop';
 import { FaqItem, FaqJsonLd } from '../components/Faq';
 
 const SERVICES = [
-  { icon: '⚡', bg: 'var(--warn-bg)', pill: 'pill-warn', pillLabel: '3–5 days', title: 'Express Delivery', body: 'Premium, time-definite delivery to all major destinations. A dedicated round-the-clock team manages every milestone — from rapid pickup to customs clearance and final-mile delivery.' },
-  { icon: '🚚', bg: 'var(--success-bg)', pill: 'pill-success', pillLabel: '6–9 days', title: 'Standard Delivery', body: 'The perfect balance of cost-efficiency and dependable global transit. Budget-friendly shipping without cutting corners on handling and safety.' },
-  { icon: '✈️', bg: '#EAF0FF', title: 'Air Freight', body: 'Built for high-priority shipments — including cold-chain cargo and heavy industrial freight. Fully door-to-door, with paperwork and customs handled end to end.' },
-  { icon: '🚢', bg: '#EAF0FF', pill: 'pill-cobalt', pillLabel: 'Scheduled', title: 'Sea Freight', body: 'Dependable ocean network for large-scale cargo — FCL/LCL, temperature-sensitive shipments and Dangerous Goods handling, true door-to-door.' },
-  { icon: '🎪', bg: 'var(--warn-bg)', pill: 'pill-warn', pillLabel: 'Specialist', title: 'Project Cargo', body: 'Sports gear, concert infrastructure and live event cargo moved across borders without a hitch — including ATA Carnets for temporary duty-free imports.' },
+  { pill: 'pill-warn', pillLabel: '3–5 days', title: 'Express Delivery', body: 'Premium, time-definite delivery to all major destinations. A dedicated round-the-clock team manages every milestone — from rapid pickup to customs clearance and final-mile delivery.' },
+  { pill: 'pill-success', pillLabel: '6–9 days', title: 'Standard Delivery', body: 'The perfect balance of cost-efficiency and dependable global transit. Budget-friendly shipping without cutting corners on handling and safety.' },
+  { title: 'Air Freight', body: 'Built for high-priority shipments — including cold-chain cargo and heavy industrial freight. Fully door-to-door, with paperwork and customs handled end to end.' },
+  { pill: 'pill-cobalt', pillLabel: 'Scheduled', title: 'Sea Freight', body: 'Dependable ocean network for large-scale cargo — FCL/LCL, temperature-sensitive shipments and Dangerous Goods handling, true door-to-door.' },
+  { pill: 'pill-warn', pillLabel: 'Specialist', title: 'Project Cargo', body: 'Sports gear, concert infrastructure and live event cargo moved across borders without a hitch — including ATA Carnets for temporary duty-free imports.' },
 ];
 
 const ADDONS = [
-  { icon: '🛡️', bg: 'var(--success-bg)', title: 'Transit Warranty — ₹1,50,000', sub: 'Just ₹1,000 for coverage against loss or damage.', items: ['Peace of mind for international shipping', 'Low cost, high protection', 'Hassle-free claim support'] },
-  { icon: '🏷️', bg: '#EAF0FF', title: 'Wrapping & Labelling', sub: 'We ensure your shipment is secure and correctly identified.', items: ['Prevents misrouting & delivery errors', 'Faster customs clearance', 'Clear "Fragile / Handle with Care" tags'] },
-  { icon: '📦', bg: 'var(--warn-bg)', title: 'Heavy-Duty Double-Layer Cartons', sub: 'Strong, export-quality cartons for superior protection.', items: ['Better load-bearing capacity', 'Moisture & environmental resistance', 'Reduces risk of crushing & breakage'] },
+  { title: 'Transit Warranty — ₹1,50,000', sub: 'Just ₹1,000 for coverage against loss or damage.', items: ['Peace of mind for international shipping', 'Low cost, high protection', 'Hassle-free claim support'] },
+  { title: 'Wrapping & Labelling', sub: 'We ensure your shipment is secure and correctly identified.', items: ['Prevents misrouting & delivery errors', 'Faster customs clearance', 'Clear "Fragile / Handle with Care" tags'] },
+  { title: 'Heavy-Duty Double-Layer Cartons', sub: 'Strong, export-quality cartons for superior protection.', items: ['Better load-bearing capacity', 'Moisture & environmental resistance', 'Reduces risk of crushing & breakage'] },
 ];
 
 const WHY_US = [
-  { icon: '🚀', bg: '#EAF0FF', title: 'Fast, secure & reliable', sub: 'Delivery services built for consistency' },
-  { icon: '📡', bg: 'var(--success-bg)', title: 'Real-time tracking', sub: 'Transparent communication, every step' },
-  { icon: '🤝', bg: 'var(--warn-bg)', title: 'Dedicated team', sub: 'Experienced people, committed to you' },
+  { title: 'Fast, secure & reliable', sub: 'Delivery services built for consistency' },
+  { title: 'Real-time tracking', sub: 'Transparent communication, every step' },
+  { title: 'Dedicated team', sub: 'Experienced people, committed to you' },
 ];
 
 const HOW_IT_WORKS = [
