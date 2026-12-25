@@ -654,6 +654,10 @@ table.data-table tr:hover td.sticky-col{background:#FAFAF7;}
    the viewport top, which is UNDER the sticky header, hiding the "Choose
    a service" heading and the top of the first card behind it. */
 .quote-results{scroll-margin-top:64px;}
+/* Same sticky-header-hides-the-target issue as .quote-results above, for
+   Storage.jsx's "How many days?" card (see the scrollIntoView effect
+   keyed on selectedSizeId in that file). */
+.days-section{scroll-margin-top:64px;}
 @media(max-width:860px){
   .rate-card{flex-wrap:wrap;}
   .rate-price-chip{width:100%;flex-direction:row;align-items:center;justify-content:space-between;}
