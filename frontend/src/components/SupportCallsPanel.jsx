@@ -75,22 +75,29 @@ export default function SupportCallsPanel() {
           visibleCalls.map((c) => (
             <button
               key={c.id}
-              className={`wa-inbox-row ${selectedId === c.id ? 'active' : ''}`}
+              className={`wa-inbox-row calls-row ${selectedId === c.id ? 'active' : ''}`}
               onClick={() => { setSelectedId(c.id); setResolutionNote(''); }}
             >
-              {/* Dot comes before the name here (unlike WhatsApp's own use of
-                  this same row, which keeps the dot on the right) — on a
-                  wide row, a dot pinned to the far right corner read as
-                  disconnected from the text it's actually flagging. The dot
-                  slot is always rendered (just hidden when not escalated)
-                  so the number/order text lines up at the same x position
-                  on every row, instead of shifting left when there's no dot. */}
-              <div className="wa-inbox-row-top" style={{ justifyContent: 'flex-start' }}>
-                <span className="wa-inbox-dot" aria-hidden={c.status !== 'ESCALATED'} aria-label={c.status === 'ESCALATED' ? 'Needs follow-up' : undefined} style={{ visibility: c.status === 'ESCALATED' ? 'visible' : 'hidden' }} />
-                <span className="wa-inbox-row-name">{c.order ? `Order ${c.order.orderNumber}` : c.callerPhone}</span>
+              {/* Spread into Name | Reason | Date columns (unlike WhatsApp's
+                  own use of this same row, which stacks name/preview/time —
+                  fine for a narrow chat list, but left this wide row mostly
+                  empty on the right). See .calls-row-grid in theme.css. */}
+              <div className="calls-row-grid">
+                {/* Dot comes before the name here (unlike WhatsApp's own use
+                    of this same row, which keeps the dot on the right) — on
+                    a wide row, a dot pinned to the far right corner read as
+                    disconnected from the text it's actually flagging. The
+                    dot slot is always rendered (just hidden when not
+                    escalated) so the number/order text lines up at the same
+                    x position on every row, instead of shifting left when
+                    there's no dot. */}
+                <div className="wa-inbox-row-top" style={{ justifyContent: 'flex-start' }}>
+                  <span className="wa-inbox-dot" aria-hidden={c.status !== 'ESCALATED'} aria-label={c.status === 'ESCALATED' ? 'Needs follow-up' : undefined} style={{ visibility: c.status === 'ESCALATED' ? 'visible' : 'hidden' }} />
+                  <span className="wa-inbox-row-name">{c.order ? `Order ${c.order.orderNumber}` : c.callerPhone}</span>
+                </div>
+                <div className="wa-inbox-row-preview">{c.status === 'ESCALATED' ? c.escalationReason || 'Escalated' : 'Resolved'}</div>
+                <div className="wa-inbox-row-time">{formatDateTime(c.createdAt)}</div>
               </div>
-              <div className="wa-inbox-row-preview">{c.status === 'ESCALATED' ? c.escalationReason || 'Escalated' : 'Resolved'}</div>
-              <div className="wa-inbox-row-time">{formatDateTime(c.createdAt)}</div>
             </button>
           ))
         )}
