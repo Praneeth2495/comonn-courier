@@ -70,7 +70,7 @@ export default function About() {
         <div className="wrap values-grid">
           {WHAT_WE_HANDLE.map((w) => (
             <div className="card value-card" key={w.title}>
-              <div className="icon-circle" style={{ background: w.bg, marginBottom: 14 }}>{w.icon}</div>
+              <div className="section-dot" />
               <h4 style={{ marginBottom: 8 }}>{w.title}</h4>
               <p style={{ fontSize: 13.5, color: 'var(--slate)' }}>{w.body}</p>
             </div>
