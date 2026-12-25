@@ -104,10 +104,10 @@ export default function Services() {
 
       <div className="section">
         <div className="wrap grid-3">
-          {SERVICES.map((s) => (
+          {SERVICES.map((s, i) => (
             <div className="card svc-card" key={s.title}>
               <div className="svc-card-top">
-                <div className="section-dot" />
+                <div className="feature-num">{i + 1}</div>
                 {s.pill && <span className={`pill ${s.pill}`}>{s.pillLabel}</span>}
               </div>
               <h3>{s.title}</h3>
@@ -115,7 +115,6 @@ export default function Services() {
             </div>
           ))}
           <div className="card svc-card" style={{ background: 'var(--navy)', border: 'none' }}>
-            <div className="svc-card-top"><div className="section-dot" style={{ background: '#fff' }} /></div>
             <h3 style={{ color: '#fff' }}>Not sure which service fits?</h3>
             <p style={{ color: '#AEB6D2' }}>Tell us your shipment size and timeline — we'll recommend the right option.</p>
             <button type="button" className="btn btn-primary" style={{ alignSelf: 'flex-start' }} onClick={openTalkModal}>Talk to us</button>
