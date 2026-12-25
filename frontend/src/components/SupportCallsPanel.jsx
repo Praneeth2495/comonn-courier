@@ -91,7 +91,6 @@ export default function SupportCallsPanel() {
               </div>
               <div className="wa-inbox-row-preview">{c.status === 'ESCALATED' ? c.escalationReason || 'Escalated' : 'Resolved'}</div>
               <div className="wa-inbox-row-time">{formatDateTime(c.createdAt)}</div>
-              </div>
             </button>
           ))
         )}
