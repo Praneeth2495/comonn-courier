@@ -626,7 +626,7 @@ table.data-table tr:hover td.sticky-col{background:#FAFAF7;}
 .addon-card{padding:26px;display:flex;flex-direction:column;gap:14px;}
 .addon-card ul{margin:0;padding-left:18px;color:var(--slate);font-size:13px;line-height:1.8;}
 .why-row{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;text-align:center;}
-.why-card .icon-circle{margin:0 auto 14px;}
+.why-card .section-dot{margin:0 auto 14px;}
 @media(max-width:640px){
   .why-row{grid-template-columns:1fr!important;}
 }
