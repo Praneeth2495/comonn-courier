@@ -66,7 +66,7 @@ export default function SupportCallsPanel() {
         </div>
       </div>
 
-      <div className="wa-inbox-list card">
+      <div className="wa-inbox-list calls-list card">
         {visibleCalls.length === 0 ? (
           <p style={{ fontSize: 12.5, color: 'var(--slate-light)', padding: 16 }}>
             {calls.length === 0 ? 'No calls yet.' : 'No calls match this search.'}
@@ -75,22 +75,30 @@ export default function SupportCallsPanel() {
           visibleCalls.map((c) => (
             <button
               key={c.id}
-              className={`wa-inbox-row ${selectedId === c.id ? 'active' : ''}`}
+              className={`wa-inbox-row calls-row ${selectedId === c.id ? 'active' : ''}`}
               onClick={() => { setSelectedId(c.id); setResolutionNote(''); }}
             >
-              {/* Dot comes before the name here (unlike WhatsApp's own use of
-                  this same row, which keeps the dot on the right) — on a
-                  wide row, a dot pinned to the far right corner read as
-                  disconnected from the text it's actually flagging. The dot
-                  slot is always rendered (just hidden when not escalated)
-                  so the number/order text lines up at the same x position
-                  on every row, instead of shifting left when there's no dot. */}
-              <div className="wa-inbox-row-top" style={{ justifyContent: 'flex-start' }}>
-                <span className="wa-inbox-dot" aria-hidden={c.status !== 'ESCALATED'} aria-label={c.status === 'ESCALATED' ? 'Needs follow-up' : undefined} style={{ visibility: c.status === 'ESCALATED' ? 'visible' : 'hidden' }} />
-                <span className="wa-inbox-row-name">{c.order ? `Order ${c.order.orderNumber}` : c.callerPhone}</span>
+              {/* Name+date stack in one column (left); status/reason sits in
+                  its own column alongside it, rather than below — see
+                  .calls-row-main in theme.css. */}
+              <div className="calls-row-main">
+                <div className="calls-row-left">
+                  {/* Dot comes before the name here (unlike WhatsApp's own
+                      use of this same row, which keeps the dot on the
+                      right) — on a wide row, a dot pinned to the far right
+                      corner read as disconnected from the text it's
+                      actually flagging. The dot slot is always rendered
+                      (just hidden when not escalated) so the number/order
+                      text lines up at the same x position on every row,
+                      instead of shifting left when there's no dot. */}
+                  <div className="wa-inbox-row-top" style={{ justifyContent: 'flex-start' }}>
+                    <span className="wa-inbox-dot" aria-hidden={c.status !== 'ESCALATED'} aria-label={c.status === 'ESCALATED' ? 'Needs follow-up' : undefined} style={{ visibility: c.status === 'ESCALATED' ? 'visible' : 'hidden' }} />
+                    <span className="wa-inbox-row-name">{c.order ? `Order ${c.order.orderNumber}` : c.callerPhone}</span>
+                  </div>
+                  <div className="wa-inbox-row-time">{formatDateTime(c.createdAt)}</div>
+                </div>
+                <div className="wa-inbox-row-preview calls-row-status">{c.status === 'ESCALATED' ? c.escalationReason || 'Escalated' : 'Resolved'}</div>
               </div>
-              <div className="wa-inbox-row-preview">{c.status === 'ESCALATED' ? c.escalationReason || 'Escalated' : 'Resolved'}</div>
-              <div className="wa-inbox-row-time">{formatDateTime(c.createdAt)}</div>
             </button>
           ))
         )}
