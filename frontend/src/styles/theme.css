@@ -329,11 +329,6 @@ table.data-table tr:hover td.sticky-col{background:#FAFAF7;}
    ============================================================ */
 .eyebrow.with-badge{display:flex;align-items:center;gap:8px;}
 .eyebrow-chakra{width:18px;height:12px;border-radius:2px;overflow:hidden;flex:none;box-shadow:0 0 0 1px rgba(14,27,61,.08);}
-/* Replaces the old emoji-in-a-colored-circle treatment on About's feature
-   cards — same numbered-badge style as .hiw-num ("How shipping works"),
-   just sized down for a card that has more content below it than a single
-   standalone step. */
-.feature-num{width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;font-family:'Space Grotesk';font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none;margin-bottom:14px;}
 .grid-5{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;}
 
 /* hero */
