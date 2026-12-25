@@ -128,9 +128,8 @@ export default function Services() {
           <h2 className="h-lg">International courier add-ons</h2>
         </div>
         <div className="wrap grid-3">
-          {ADDONS.map((a, i) => (
+          {ADDONS.map((a) => (
             <div className="card addon-card" key={a.title}>
-              <div className="feature-num">{i + 1}</div>
               <h4 style={{ fontSize: 16 }}>{a.title}</h4>
               <p style={{ fontSize: 13, color: 'var(--slate)' }}>{a.sub}</p>
               <ul>{a.items.map((it) => <li key={it}>{it}</li>)}</ul>
