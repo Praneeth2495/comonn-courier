@@ -625,7 +625,11 @@ table.data-table tr:hover td.sticky-col{background:#FAFAF7;}
 .svc-card p{font-size:13.5px;color:var(--slate);line-height:1.65;}
 .addon-card{padding:26px;display:flex;flex-direction:column;gap:14px;}
 .addon-card ul{margin:0;padding-left:18px;color:var(--slate);font-size:13px;line-height:1.8;}
-.why-row{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;text-align:center;}
+/* auto-fit rather than a hardcoded repeat(3,1fr) — Storage.jsx's own
+   WHY_STORAGE list has 4 items, which a fixed 3-column grid leaves one
+   item alone, orphaned on its own row. Services.jsx's 3-item WHY_US is
+   unaffected (3 items still spread into 3 even columns at this width). */
+.why-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:26px;text-align:center;}
 .why-card .section-dot{margin:0 auto 14px;}
 @media(max-width:640px){
   .why-row{grid-template-columns:1fr!important;}
