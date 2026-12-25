@@ -154,9 +154,8 @@ export default function Services() {
 
       <div className="section" style={{ background: '#fff' }}>
         <div className="wrap why-row">
-          {WHY_US.map((w, i) => (
-            <div className="why-card" key={w.title}>
-              <div className="feature-num">{i + 1}</div>
+          {WHY_US.map((w) => (
+            <div className="card why-tile" key={w.title}>
               <h4>{w.title}</h4>
               <p style={{ fontSize: 13.5, color: 'var(--slate)' }}>{w.sub}</p>
             </div>
