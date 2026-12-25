@@ -82,9 +82,8 @@ export default function About() {
           <h2 className="h-lg">Our values</h2>
         </div>
         <div className="wrap values-grid">
-          {VALUES.map((v, i) => (
+          {VALUES.map((v) => (
             <div className="card value-card" key={v.title}>
-              <div className="feature-num">{i + 1}</div>
               <h4 style={{ marginBottom: 8 }}>{v.title}</h4>
               <p style={{ fontSize: 13.5, color: 'var(--slate)' }}>{v.body}</p>
             </div>
