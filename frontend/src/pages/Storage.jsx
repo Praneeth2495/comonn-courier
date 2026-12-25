@@ -244,7 +244,7 @@ export default function Storage() {
         <div className="wrap why-row">
           {WHY_STORAGE.map((w) => (
             <div className="why-card" key={w.title}>
-              <div className="icon-circle" style={{ background: w.bg, margin: '0 auto 14px' }}>{w.icon}</div>
+              <div className="section-dot" />
               <h4>{w.title}</h4>
               <p style={{ fontSize: 13.5, color: 'var(--slate)' }}>{w.sub}</p>
             </div>
