@@ -68,9 +68,9 @@ export default function About() {
           <h2 className="h-lg">What we handle for you</h2>
         </div>
         <div className="wrap values-grid">
-          {WHAT_WE_HANDLE.map((w) => (
+          {WHAT_WE_HANDLE.map((w, i) => (
             <div className="card value-card" key={w.title}>
-              <div className="section-dot" />
+              <div className="feature-num">{i + 1}</div>
               <h4 style={{ marginBottom: 8 }}>{w.title}</h4>
               <p style={{ fontSize: 13.5, color: 'var(--slate)' }}>{w.body}</p>
             </div>
