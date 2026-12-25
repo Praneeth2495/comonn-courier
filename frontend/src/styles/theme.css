@@ -618,7 +618,11 @@ table.data-table tr:hover td.sticky-col{background:#FAFAF7;}
 .svc-hero h1{color:#fff;}
 .svc-hero p{color:#AEB6D2;max-width:560px;margin:14px auto 0;}
 .svc-card{padding:28px;display:flex;flex-direction:column;gap:14px;}
-.svc-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+/* Now holds the title + its pill badge on one row (title left, pill
+   right) rather than stacked — center-aligned so the shorter pill badge
+   sits level with the taller heading text instead of pinned to its top. */
+.svc-card-top{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.svc-card-top h3{margin:0;}
 .svc-card h3{font-size:18px;}
 .svc-card p{font-size:13.5px;color:var(--slate);line-height:1.65;}
 .addon-card{padding:26px;display:flex;flex-direction:column;gap:14px;}
