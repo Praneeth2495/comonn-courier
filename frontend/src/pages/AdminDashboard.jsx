@@ -77,6 +77,21 @@ export default function AdminDashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.allowedPages, isAdmin]);
 
+  // Same "poll independently of which tab is open" reasoning as whatsappUnread
+  // above — escalated voice-agent calls need follow-up regardless of whether
+  // the Calls tab itself is mounted.
+  const [escalatedCalls, setEscalatedCalls] = useState(0);
+  useEffect(() => {
+    if (!hasPage('calls')) return;
+    function load() {
+      client.get('/admin/support-calls/escalated-count').then(({ data }) => setEscalatedCalls(data.count)).catch(() => {});
+    }
+    load();
+    const interval = setInterval(load, 30 * 1000);
+    return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.allowedPages, isAdmin]);
+
   const TABS = [
     ['overview', 'Overview'],
     ['orders', 'Orders'],
