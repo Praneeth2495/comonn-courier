@@ -55,7 +55,7 @@ export default function Storage() {
     // On mobile the "How many days?" card renders below the fold of the box
     // grid, so tapping a box looked like nothing happened — nudge the view
     // down to it. Desktop already shows both in view, so skip there.
-    if (selectedSizeId && window.innerWidth <= 3000) {
+    if (selectedSizeId && window.innerWidth <= 768) {
       requestAnimationFrame(() => {
         daysSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
