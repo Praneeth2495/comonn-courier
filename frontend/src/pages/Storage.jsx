@@ -34,6 +34,7 @@ function ArrowIcon() {
 export default function Storage() {
   const { user } = useAuth();
   const whySectionRef = useRef(null);
+  const daysSectionRef = useRef(null);
   const [sizes, setSizes] = useState(null);
   const [selectedSizeId, setSelectedSizeId] = useState(null);
   const [days, setDays] = useState(1);
