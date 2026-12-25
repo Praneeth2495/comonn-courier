@@ -21,6 +21,21 @@ async function listSupportCalls(req, res, next) {
 }
 
 /**
+ * GET /api/admin/support-calls/escalated-count — same "lightweight,
+ * polled continuously from the sidebar badge regardless of which tab is
+ * open" reasoning as WhatsApp's own unread-count endpoint — a plain count
+ * query instead of reusing listSupportCalls' full transcript payload.
+ */
+async function getEscalatedCount(req, res, next) {
+  try {
+    const count = await prisma.supportCall.count({ where: { status: 'ESCALATED' } });
+    res.json({ count });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
  * PATCH /api/admin/support-calls/:id/resolve — staff manually clearing an
  * ESCALATED call's orange dot from the panel. Doesn't touch
  * escalationReason (the agent's own original reason for escalating stays
