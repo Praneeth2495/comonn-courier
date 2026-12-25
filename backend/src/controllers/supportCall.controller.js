@@ -62,4 +62,4 @@ async function resolveSupportCall(req, res, next) {
   }
 }
 
-module.exports = { listSupportCalls, resolveSupportCall };
+module.exports = { listSupportCalls, resolveSupportCall, getEscalatedCount };
