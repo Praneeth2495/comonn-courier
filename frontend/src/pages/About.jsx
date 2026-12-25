@@ -85,7 +85,7 @@ export default function About() {
         <div className="wrap values-grid">
           {VALUES.map((v) => (
             <div className="card value-card" key={v.title}>
-              <div className="icon-circle" style={{ background: v.bg, marginBottom: 14 }}>{v.icon}</div>
+              <div className="section-dot" />
               <h4 style={{ marginBottom: 8 }}>{v.title}</h4>
               <p style={{ fontSize: 13.5, color: 'var(--slate)' }}>{v.body}</p>
             </div>
