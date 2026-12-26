@@ -61,6 +61,7 @@ router.get('/employees/:id', requirePage('onboarding', 'staff'), employee.getEmp
 router.patch('/employees/:id', requirePage('onboarding'), employee.updateEmployee);
 router.post('/employees/:id/resend-invite', requirePage('onboarding'), employee.resendOnboardingInvite);
 router.patch('/employees/:id/approve', requirePage('onboarding'), employee.approveEmployee);
+router.patch('/employees/:id/terminate', requirePage('onboarding'), employee.terminateEmployee);
 router.get('/employees/:id/id-proof', requirePage('onboarding', 'staff'), employee.downloadIdProof);
 router.get('/employees/:id/id-proof-2', requirePage('onboarding', 'staff'), employee.downloadIdProof2);
 // Leaves/sick-calls are logged from the Staff directory — also reachable
