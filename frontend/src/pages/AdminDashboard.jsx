@@ -1600,7 +1600,14 @@ function OrdersPanel() {
         ))}
       </div>
 
-      {tab === 'manifest' ? <Suspense fallback={<LoadingLogo />}><ManifestPanel /></Suspense> : tab === 'loadsheet' ? <Suspense fallback={<LoadingLogo />}><LoadSheetPanel /></Suspense> : <>
+      {tab === 'unconfirmed' && (
+        <div className="dash-tabs" style={{ marginBottom: 16 }}>
+          <button className={`dash-tab ${unconfirmedSubTab === 'orders' ? 'active' : ''}`} onClick={() => setUnconfirmedSubTab('orders')}>Orders</button>
+          <button className={`dash-tab ${unconfirmedSubTab === 'leads' ? 'active' : ''}`} onClick={() => setUnconfirmedSubTab('leads')}>Leads</button>
+        </div>
+      )}
+
+      {tab === 'manifest' ? <Suspense fallback={<LoadingLogo />}><ManifestPanel /></Suspense> : tab === 'loadsheet' ? <Suspense fallback={<LoadingLogo />}><LoadSheetPanel /></Suspense> : tab === 'unconfirmed' && unconfirmedSubTab === 'leads' ? <Suspense fallback={<LoadingLogo />}><LeadsPanel /></Suspense> : <>
       {tab === 'delivery' ? (
         <>
           <div className="chip-filter-row">
