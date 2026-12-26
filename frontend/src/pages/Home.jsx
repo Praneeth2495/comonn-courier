@@ -691,14 +691,17 @@ export default function Home() {
           <h2 className="h-lg">News &amp; updates</h2>
         </div>
         <div className="wrap grid-5">
-          {NEWS.map(([tag, title, body]) => (
-            <div className="card news-card" key={title}>
-              <span className="pill pill-navy tag">{tag}</span>
-              <h4>{title}</h4>
-              <p>{body}</p>
-              <a className="more" href="#" onClick={(e) => e.preventDefault()}>Read more →</a>
-            </div>
-          ))}
+          {NEWS.map((item) => {
+            const [tag, title, body] = item;
+            return (
+              <div className="card news-card" key={title}>
+                <span className="pill pill-navy tag">{tag}</span>
+                <h4>{title}</h4>
+                <p>{body}</p>
+                <a className="more" href="#" onClick={(e) => { e.preventDefault(); setOpenNews(item); }}>Read more →</a>
+              </div>
+            );
+          })}
         </div>
       </div>
 
