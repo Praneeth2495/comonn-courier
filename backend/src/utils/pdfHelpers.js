@@ -18,10 +18,22 @@ function money(n) {
   return `Rs. ${Number(n).toFixed(2)}`;
 }
 
+// Advances doc.y by whichever side (label or value) actually ends up
+// taller, rather than just whatever the second .text() call happens to
+// leave doc.y at — without this, a label long enough to wrap onto a
+// second line (e.g. a salary payslip's CTC breakdown) left doc.y sitting
+// at the single-line value's height, so the next line drawn afterwards
+// overlapped the label's wrapped second line instead of starting below it.
 function drawLine(doc, label, value, opts = {}) {
+  const font = opts.bold ? 'Helvetica-Bold' : 'Helvetica';
+  const size = opts.size || 10;
   const y = doc.y;
-  doc.font(opts.bold ? 'Helvetica-Bold' : 'Helvetica').fontSize(opts.size || 10).text(label, 50, y, { continued: false });
-  doc.font(opts.bold ? 'Helvetica-Bold' : 'Helvetica').fontSize(opts.size || 10).text(value, 400, y, { width: 145, align: 'right' });
+  doc.font(font).fontSize(size);
+  const labelWidth = 340;
+  const labelHeight = doc.heightOfString(String(label), { width: labelWidth });
+  doc.text(label, 50, y, { width: labelWidth });
+  doc.font(font).fontSize(size).text(value, 400, y, { width: 145, align: 'right' });
+  doc.y = y + Math.max(labelHeight, doc.currentLineHeight(true));
 }
 
 // Large, faint icon centered on the page, behind everything else — drawn
