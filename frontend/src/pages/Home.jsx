@@ -140,6 +140,7 @@ export default function Home() {
   const [destinationFocused, setDestinationFocused] = useState(false);
   const destinationDebounceRef = useRef(null);
   const destinationInputRef = useRef(null);
+  const destinationPickingRef = useRef(false);
   const [error, setError] = useState('');
   // Gates the red invalid-field styling, same pattern as Details.jsx — off
   // until a submit first fails validation.
