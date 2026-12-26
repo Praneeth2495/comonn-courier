@@ -341,6 +341,9 @@ function EmployeeFormModal({ mode, employeeId, onClose, onSaved }) {
       setExistingIdProof(Boolean(p.hasIdProofFile));
       setExistingIdProof2(Boolean(p.hasIdProofFile2));
       setStatus(p.status || null);
+      setEmployeeCode(p.employeeId || null);
+      setTerminationInfo(p.terminatedAt ? { type: p.terminationType, reason: p.terminationReason, at: p.terminatedAt, by: p.terminatedByName } : null);
+      setCtcRows((p.ctcComponents || []).map((c) => ({ name: c.name, amount: String(c.amount) })));
       setLoading(false);
     }).catch(() => setLoading(false));
   }
