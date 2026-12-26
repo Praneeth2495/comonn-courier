@@ -642,7 +642,7 @@ export default function Home() {
       <div className="banner-strip">
         <div className="banner-grid">
           <div className="banner-card accent-cobalt">
-            <h4>📦 Track your order</h4>
+            <h4>Track your order</h4>
             <p>Punch in your order ID for live status, ETA and delivery proof.</p>
             <form className="track-inline" onSubmit={handleTrack}>
               <input placeholder="Enter Order ID" inputMode="numeric" value={trackId} onChange={(e) => setTrackId(e.target.value.replace(/\D/g, ''))} />
