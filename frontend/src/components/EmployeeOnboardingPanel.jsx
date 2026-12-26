@@ -67,31 +67,9 @@ export default function EmployeeOnboardingPanel() {
                   <td className="mono">{e.phone || '—'}</td>
                   <td><span className={`pill ${STATUS_PILL[e.profile?.status] || 'pill-navy'}`}>{STATUS_LABEL[e.profile?.status] || '—'}</span></td>
                   <td>
-                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                      <button className="btn btn-outline btn-sm" onClick={() => setSelectedId(e.id)}>
-                        {e.profile?.status === 'SUBMITTED' ? 'Review' : 'View / Edit'}
-                      </button>
-                      {e.profile?.status === 'INVITED' && (
-                        <button className="btn btn-outline btn-sm" disabled={resendingId === e.id} onClick={() => resendInvite(e.id)}>
-                          {resendingId === e.id ? '…' : 'Resend link'}
-                        </button>
-                      )}
-                      {e.profile?.status === 'APPROVED' && (
-                        <>
-                          <button
-                            className="btn btn-outline btn-sm"
-                            title="Email this employee a link to edit or add to their onboarding details"
-                            disabled={resendingId === e.id}
-                            onClick={() => resendInvite(e.id)}
-                          >
-                            {resendingId === e.id ? '…' : 'Send edit-details link'}
-                          </button>
-                          <button className="btn btn-outline btn-sm" style={{ color: 'var(--danger)', borderColor: 'var(--danger)' }} onClick={() => setTerminatingEmployee(e)}>
-                            Terminate / Quit
-                          </button>
-                        </>
-                      )}
-                    </div>
+                    <button className="btn btn-outline btn-sm" onClick={() => setSelectedId(e.id)}>
+                      {e.profile?.status === 'SUBMITTED' ? 'Review' : 'View / Edit'}
+                    </button>
                   </td>
                 </tr>
               ))}
