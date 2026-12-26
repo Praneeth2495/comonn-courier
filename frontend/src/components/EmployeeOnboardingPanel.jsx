@@ -444,6 +444,7 @@ function EmployeeFormModal({ mode, employeeId, onClose, onSaved }) {
                   <input className="input" type="email" required disabled={mode === 'edit'} value={form.email} onChange={(e) => update('email', e.target.value)} />
                 </div>
                 <div className="field"><label>Mobile</label><input className="input" value={form.phone} onChange={(e) => update('phone', e.target.value)} /></div>
+                <div className="field"><label>Company email</label><input className="input" type="email" placeholder="Optional — e.g. name@comonn.in" value={form.companyEmail} onChange={(e) => update('companyEmail', e.target.value)} /></div>
                 <div className="field">
                   <label>Role</label>
                   <select className="select" disabled={mode === 'edit'} value={form.role} onChange={(e) => update('role', e.target.value)}>
