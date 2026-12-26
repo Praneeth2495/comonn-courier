@@ -230,6 +230,39 @@ function employeeFillableFieldsFromBody(body) {
   };
 }
 
+// CTC rows arrive as a JSON string (FormData has no native array support —
+// same reasoning as any other multipart endpoint that needs structured
+// data alongside file fields). Silently drops rows missing a name or a
+// valid positive amount rather than erroring, since the form lets the
+// admin add a blank row and not fill it in before saving.
+function ctcComponentsFromBody(body) {
+  if (!body.ctcComponents) return [];
+  let rows;
+  try {
+    rows = JSON.parse(body.ctcComponents);
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(rows)) return [];
+  return rows
+    .map((r) => ({ name: String(r?.name || '').trim(), amount: Number(r?.amount) }))
+    .filter((r) => r.name && Number.isFinite(r.amount) && r.amount > 0);
+}
+
+// Full replace-all on every onboarding save — same approach as the rest of
+// this form (e.g. idProofType/bankAccountNumber are overwritten wholesale,
+// not merged), simpler than diffing which rows changed and avoids stale
+// rows surviving a delete-in-the-form that the admin forgot to also
+// delete server-side.
+async function syncCtcComponents(employeeProfileId, rows) {
+  await prisma.employeeCtcComponent.deleteMany({ where: { employeeProfileId } });
+  if (rows.length) {
+    await prisma.employeeCtcComponent.createMany({
+      data: rows.map((r) => ({ employeeProfileId, name: r.name, amount: r.amount })),
+    });
+  }
+}
+
 function applyIdProofFiles(profileData, files) {
   const file1 = files?.idProofFile?.[0];
   const file2 = files?.idProofFile2?.[0];
