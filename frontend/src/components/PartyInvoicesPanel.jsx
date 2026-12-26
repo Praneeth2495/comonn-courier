@@ -892,12 +892,16 @@ function RosterTable({ employees, invoiceForEmail, onView, onPay }) {
         <tbody>
           {employees.map((e) => {
             const inv = invoiceForEmail(e.email);
+            const ctcTotal = e.ctcTotal || 0;
+            const baseTotal = e.salaryAmount != null ? Number(e.salaryAmount) + ctcTotal : null;
             return (
               <tr key={e.id} style={{ background: inv?.overdue ? 'var(--danger-bg)' : undefined }}>
                 <td>{e.fullName}<span style={{ color: 'var(--slate-light)' }}> · {e.email}</span></td>
                 <td>
-                  {inv ? `₹${Number(inv.totalAmount).toFixed(2)}` : e.salaryAmount != null ? (
-                    <span style={{ color: 'var(--slate-light)' }} title="Configured in Onboarding — not yet paid">₹{Number(e.salaryAmount).toFixed(2)}</span>
+                  {inv ? `₹${Number(inv.totalAmount).toFixed(2)}` : baseTotal != null ? (
+                    <span style={{ color: 'var(--slate-light)' }} title={ctcTotal > 0 ? `Includes ₹${ctcTotal.toFixed(2)} CTC — configured in Onboarding, not yet paid` : 'Configured in Onboarding — not yet paid'}>
+                      ₹{baseTotal.toFixed(2)}
+                    </span>
                   ) : '—'}
                 </td>
                 <td>{inv ? formatDateShort(inv.dueDate) : '—'}</td>
