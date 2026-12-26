@@ -379,6 +379,19 @@ export default function Home() {
         )}
       </div>
 
+      <div className={`modal-overlay ${openNews ? 'open' : ''}`} onClick={() => setOpenNews(null)}>
+        {openNews && (
+          <div className="modal-box" style={{ maxWidth: 520 }} onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+              <span className="pill pill-navy tag">{openNews[0]}</span>
+              <button onClick={() => setOpenNews(null)} style={{ background: 'var(--paper)', border: 'none', width: 36, height: 36, borderRadius: '50%', fontSize: 13, color: 'var(--slate)', cursor: 'pointer', flex: 'none' }}>✕</button>
+            </div>
+            <h3 style={{ marginTop: 14, marginBottom: 12 }}>{openNews[1]}</h3>
+            <p style={{ fontSize: 13.5, color: 'var(--slate)', lineHeight: 1.6 }}>{openNews[3]}</p>
+          </div>
+        )}
+      </div>
+
       <BookingConfirmedToast />
       <BackToTop targetRef={hiwSectionRef} />
       <div className="hero">
