@@ -1,4 +1,4 @@
-const { nextYearlySequence, nextForeverSequence } = require('./sequenceCounter');
+const { nextYearlySequence } = require('./sequenceCounter');
 
 /**
  * Generates IN<seq> e.g. IN1, IN2, IN3... The sequence only resets when the
