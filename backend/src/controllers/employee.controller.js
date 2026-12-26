@@ -4,6 +4,7 @@ const multer = require('multer');
 const { prisma } = require('../config/db');
 const { issuePasswordSetToken, passwordSetUrl } = require('../services/accountProvisioning');
 const { sendEmail } = require('../services/emailService');
+const { generateEmployeeId } = require('../utils/employeeId');
 
 const uploadIdProofs = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } }).fields([
   { name: 'idProofFile', maxCount: 1 },
