@@ -134,6 +134,13 @@ export default function EmployeeOnboardingPanel() {
           onSaved={() => { setSelectedId(null); load(); }}
         />
       )}
+      {terminatingEmployee && (
+        <TerminateModal
+          employee={terminatingEmployee}
+          onClose={() => setTerminatingEmployee(null)}
+          onDone={() => { setTerminatingEmployee(null); load(); }}
+        />
+      )}
     </div>
   );
 }
