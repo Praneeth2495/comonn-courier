@@ -353,6 +353,16 @@ function EmployeeFormModal({ mode, employeeId, onClose, onSaved }) {
     setForm((f) => ({ ...f, [field]: value }));
   }
 
+  function updateCtcRow(i, field, value) {
+    setCtcRows((rows) => rows.map((r, idx) => (idx === i ? { ...r, [field]: value } : r)));
+  }
+  function addCtcRow() {
+    setCtcRows((rows) => [...rows, { name: '', amount: '' }]);
+  }
+  function removeCtcRow(i) {
+    setCtcRows((rows) => rows.filter((_, idx) => idx !== i));
+  }
+
   async function submit(e) {
     e.preventDefault();
     if (!formRef.current.checkValidity()) {
@@ -370,6 +380,11 @@ function EmployeeFormModal({ mode, employeeId, onClose, onSaved }) {
         if (mode === 'edit' && key === 'email') return; // email is fixed after account creation, same as self-registered accounts
         formData.append(key, value ?? '');
       });
+      // Sent as a JSON string — FormData has no native array support, same
+      // reasoning as every other structured field in a multipart request.
+      // Blank/incomplete rows (name or amount missing) are dropped
+      // server-side, so no filtering needed here.
+      formData.append('ctcComponents', JSON.stringify(ctcRows));
       if (idProofFile) formData.append('idProofFile', idProofFile);
       if (idProofFile2) formData.append('idProofFile2', idProofFile2);
 
