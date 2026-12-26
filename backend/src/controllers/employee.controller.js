@@ -363,7 +363,7 @@ async function updateEmployee(req, res, next) {
       const profile = await prisma.employeeProfile.upsert({
         where: { userId: existing.id },
         update: profileData,
-        create: { userId: existing.id, ...profileData, approvedAt: new Date(), approvedById: req.user.id },
+        create: { userId: existing.id, employeeId: await generateEmployeeId(), ...profileData, approvedAt: new Date(), approvedById: req.user.id },
       });
       await syncCtcComponents(profile.id, ctcComponentsFromBody(req.body));
 
