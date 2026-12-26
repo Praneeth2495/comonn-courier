@@ -1033,7 +1033,12 @@ body:has(.modal-overlay.open){overflow:hidden;}
 .calls-list{max-width:420px;}
 .calls-row-main{display:flex;align-items:flex-start;gap:14px;}
 .calls-row-left{min-width:0;flex:0 0 auto;}
-.calls-row-status{flex:1;min-width:0;margin-top:3px;}
+/* Lines up under the number, not the row's left edge — the number itself
+   is indented by the dot's reserved width + gap (8px + 8px, see
+   .wa-inbox-dot/.wa-inbox-row-top), which this line doesn't have on its
+   own. */
+.calls-row-left .wa-inbox-row-time{margin-left:16px;}
+.calls-row-status{flex:1;min-width:0;margin-top:3px;text-align:right;}
 /* Same sticky-inside-a-modal-box technique as .modal-header-row (see that
    rule's comment) — this one's used inside the WhatsApp/Calls thread
    modals instead, which keep their own border-bottom/spacing, so it's a
