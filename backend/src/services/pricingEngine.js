@@ -91,6 +91,12 @@ function extractZoneMatchKey(countryCode, postcode) {
       // UK inward code is always exactly 3 characters (digit+letter+letter);
       // everything before it is the outward code/zone key, 2-4 characters.
       return compact.length > 3 ? compact.slice(0, -3) : compact;
+    case 'IE':
+      // Same reduction as PostcodeSuggestion's own IE matching (see
+      // quote.controller.js's routingKey) — PostcodeZone is keyed by the
+      // 3-character Eircode routing key, not the customer's full 7-character
+      // Eircode, so "D02 AF30" must become "D02" or this always misses.
+      return compact.slice(0, 3);
     case 'PT':
       // Portugal's "NNNN-NNN" format is granular down to street level
       // (~207k distinct suggestion rows) but the whole country is one
