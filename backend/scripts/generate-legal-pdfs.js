@@ -54,9 +54,10 @@ function drawHeader(doc, { withTitleBar, title } = {}) {
   }
   doc.y = top + 34;
   if (withTitleBar) {
-    doc.rect(50, doc.y, 495, 34).fill(NAVY);
-    doc.fillColor('#fff').font('Helvetica-Bold').fontSize(15).text(title, 60, doc.y - 34 + 10, { width: 475 });
-    doc.y += 14;
+    const barTop = doc.y;
+    doc.rect(50, barTop, 495, 34).fill(NAVY);
+    doc.fillColor('#fff').font('Helvetica-Bold').fontSize(15).text(title, 60, barTop + 10, { width: 475 });
+    doc.y = barTop + 34 + 16;
   }
   doc.fillColor(SLATE);
 }
