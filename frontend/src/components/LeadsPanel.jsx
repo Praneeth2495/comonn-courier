@@ -53,7 +53,7 @@ export default function LeadsPanel() {
     <div>
       <div className="dash-toolbar" style={{ marginBottom: 16 }}>
         <div className="search-box" style={{ maxWidth: 360 }}>
-          🔍<input placeholder="Search name or email…" value={q} onChange={(e) => setQ(e.target.value)} />
+          🔍<input placeholder="Search name, email or destination…" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
         <button className="btn btn-outline btn-sm" disabled={visible.length === 0} onClick={copyEmails}>
           {copied ? '✓ Copied' : `Copy ${visible.length} email${visible.length === 1 ? '' : 's'}`}
