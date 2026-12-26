@@ -685,6 +685,7 @@ module.exports = {
   inviteEmployee,
   resendOnboardingInvite,
   approveEmployee,
+  terminateEmployee,
   downloadIdProof,
   downloadIdProof2,
   listStaffLeaves,
