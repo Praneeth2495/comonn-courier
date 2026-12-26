@@ -56,4 +56,19 @@ async function nextYearlySequence(kind, year, client = prisma) {
   return counter.value;
 }
 
-module.exports = { nextMonthlySequence, nextYearlySequence, getIstDateParts };
+/**
+ * A counter that never resets — for identifiers that must stay permanently
+ * unique across the lifetime of the business, not just within a year (e.g.
+ * an employee ID, which shouldn't restart from 1 just because someone
+ * joined in a new calendar year).
+ */
+async function nextForeverSequence(kind, client = prisma) {
+  const counter = await client.sequenceCounter.upsert({
+    where: { key: kind },
+    update: { value: { increment: 1 } },
+    create: { key: kind, value: 1 },
+  });
+  return counter.value;
+}
+
+module.exports = { nextMonthlySequence, nextYearlySequence, nextForeverSequence, getIstDateParts };
