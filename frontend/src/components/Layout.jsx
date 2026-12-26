@@ -256,7 +256,7 @@ export function SiteFooter() {
           <Link to="/">Home</Link>
           <Link to="/quote" onClick={isStaffUser ? startFreshQuote : undefined}>Book</Link>
           <a href="/terms-and-conditions.pdf" target="_blank" rel="noopener noreferrer">Terms &amp; Conditions</a>
-          <a href="#" onClick={(e) => e.preventDefault()}>Transit Warranty</a>
+          <a href="/transit-warranty.pdf" target="_blank" rel="noopener noreferrer">Transit Warranty</a>
         </div>
         <div className="footer-col">
           <h4>Get in touch</h4>
