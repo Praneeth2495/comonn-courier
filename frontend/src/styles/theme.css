@@ -423,7 +423,10 @@ table.data-table tr:hover td.sticky-col{background:#FAFAF7;}
 .news-card .tag{align-self:flex-start;}
 .news-card h4{font-size:14.5px;line-height:1.35;}
 .news-card p{font-size:12.5px;color:var(--slate);line-height:1.55;}
-.news-card .more{font-size:12.5px;font-weight:700;color:var(--coral);margin-top:4px;}
+/* Teaser length varies per card, so without pushing "Read more" to the
+   bottom of the (grid-stretched, equal-height) card, it landed at a
+   different height in every column instead of one aligned row. */
+.news-card .more{font-size:12.5px;font-weight:700;color:var(--coral);margin-top:auto;padding-top:4px;}
 
 .faq-list{max-width:760px;margin:0 auto;}
 .faq-item{border-bottom:1px solid var(--line);}
