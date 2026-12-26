@@ -574,6 +574,29 @@ function EmployeeFormModal({ mode, employeeId, onClose, onSaved, onTerminate }) 
                 </button>
               )}
             </div>
+            {(status === 'INVITED' || status === 'APPROVED') && (
+              <div style={{ display: 'flex', gap: 10, marginTop: 10, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  title={status === 'INVITED' ? 'Resend the onboarding-details link' : 'Email this employee a link to edit or add to their onboarding details'}
+                  disabled={resending}
+                  onClick={resendInvite}
+                >
+                  {resending ? '…' : status === 'INVITED' ? 'Resend link' : 'Send edit-details link'}
+                </button>
+                {status === 'APPROVED' && (
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    style={{ color: 'var(--danger)', borderColor: 'var(--danger)' }}
+                    onClick={() => onTerminate({ id: employeeId, fullName: form.fullName })}
+                  >
+                    Terminate / Quit
+                  </button>
+                )}
+              </div>
+            )}
           </form>
         )}
       </div>
