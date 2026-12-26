@@ -990,7 +990,9 @@ export function SalaryPanel() {
           prefill={{
             employeeUserId: payingEmployee.id,
             hubId: payingEmployee.hubId,
-            amount: Number(payingEmployee.salaryAmount || 0) + Number(payingEmployee.ctcTotal || 0),
+            amount: payingEmployee.salaryAmount != null || payingEmployee.ctcTotal > 0
+              ? Number(payingEmployee.salaryAmount || 0) + Number(payingEmployee.ctcTotal || 0)
+              : null,
             ctcComponents: payingEmployee.ctcComponents,
           }}
           onClose={() => setPayingEmployee(null)}
