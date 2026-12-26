@@ -1392,7 +1392,7 @@ function OrdersPanel() {
     const interval = setInterval(() => load(true), 30 * 1000);
     return () => clearInterval(interval);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab, page, pageSize, originState, originRegion, deliveryCountry, deliverySelectedAirportCodes.join(','), debouncedQ]);
+  }, [tab, unconfirmedSubTab, page, pageSize, originState, originRegion, deliveryCountry, deliverySelectedAirportCodes.join(','), debouncedQ]);
 
   const [exporting, setExporting] = useState(false);
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
