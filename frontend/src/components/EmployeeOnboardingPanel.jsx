@@ -6,8 +6,8 @@ import { formatDateShort } from '../utils/dateFormat';
 
 const ID_PROOF_TYPES = ['Aadhaar', 'PAN', 'Passport', 'Driving Licence', 'Voter ID', 'Other'];
 
-const STATUS_LABEL = { INVITED: 'Invited', SUBMITTED: 'Pending approval', APPROVED: 'Approved' };
-const STATUS_PILL = { INVITED: 'pill-navy', SUBMITTED: 'pill-cobalt', APPROVED: 'pill-success' };
+const STATUS_LABEL = { INVITED: 'Invited', SUBMITTED: 'Pending approval', APPROVED: 'Approved', TERMINATED: 'Terminated', QUIT: 'Quit' };
+const STATUS_PILL = { INVITED: 'pill-navy', SUBMITTED: 'pill-cobalt', APPROVED: 'pill-success', TERMINATED: 'pill-danger', QUIT: 'pill-warn' };
 
 function ModalCloseButton({ onClick }) {
   return (
