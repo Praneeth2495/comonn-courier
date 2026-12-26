@@ -393,6 +393,20 @@ export default function Home() {
         )}
       </div>
 
+      <div className={`modal-overlay ${showPriceBeat ? 'open' : ''}`} onClick={() => setShowPriceBeat(false)}>
+        {showPriceBeat && (
+          <div className="modal-box" style={{ maxWidth: 480 }} onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header-row" style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <button onClick={() => setShowPriceBeat(false)} style={{ background: 'var(--paper)', border: 'none', width: 36, height: 36, borderRadius: '50%', fontSize: 13, color: 'var(--slate)', cursor: 'pointer', flex: 'none' }}>✕</button>
+            </div>
+            <h3 style={{ marginBottom: 12 }}>Price beat guarantee</h3>
+            <p style={{ fontSize: 13.5, color: 'var(--slate)', lineHeight: 1.6 }}>
+              Found a genuinely cheaper, like-for-like quote from another courier for the same origin, destination, and service level? Share that quote with our team before you book, and we'll beat it by 5% — no negotiation needed. The comparison has to be apples-to-apples: same route, same weight bracket, and the same transit speed (Economy vs. Express), so a quote for a different service tier or a heavily discounted first-time offer won't qualify. Once we've verified it, the discount is applied directly to your quote at checkout.
+            </p>
+          </div>
+        )}
+      </div>
+
       <BookingConfirmedToast />
       <BackToTop targetRef={hiwSectionRef} />
       <div className="hero">
