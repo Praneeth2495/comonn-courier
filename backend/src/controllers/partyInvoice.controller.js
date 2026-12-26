@@ -242,18 +242,32 @@ async function listEmployeesForSalaryRoster(req, res, next) {
   try {
     const users = await prisma.user.findMany({
       where: { role: { in: ['STAFF', 'DRIVER'] }, isActive: true },
-      select: { id: true, fullName: true, email: true, employeeProfile: { select: { hubId: true, hub: { select: { name: true } }, salaryAmount: true } } },
+      select: {
+        id: true, fullName: true, email: true,
+        employeeProfile: {
+          select: {
+            hubId: true, hub: { select: { name: true } }, salaryAmount: true,
+            ctcComponents: { select: { name: true, amount: true } },
+          },
+        },
+      },
       orderBy: { fullName: 'asc' },
     });
     res.json({
-      employees: users.map((u) => ({
-        id: u.id,
-        fullName: u.fullName,
-        email: u.email,
-        hubId: u.employeeProfile?.hubId || null,
-        hub: u.employeeProfile?.hub || null,
-        salaryAmount: u.employeeProfile?.salaryAmount || null,
-      })),
+      employees: users.map((u) => {
+        const ctcComponents = u.employeeProfile?.ctcComponents || [];
+        const ctcTotal = ctcComponents.reduce((sum, c) => sum + Number(c.amount), 0);
+        return {
+          id: u.id,
+          fullName: u.fullName,
+          email: u.email,
+          hubId: u.employeeProfile?.hubId || null,
+          hub: u.employeeProfile?.hub || null,
+          salaryAmount: u.employeeProfile?.salaryAmount || null,
+          ctcComponents,
+          ctcTotal,
+        };
+      }),
     });
   } catch (err) {
     next(err);
