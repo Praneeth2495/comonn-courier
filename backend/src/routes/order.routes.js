@@ -23,6 +23,7 @@ const {
   getOrderForPayment,
   sendPaymentLinkEmail,
   issuePasswordSetLink,
+  listLeads,
 } = require('../controllers/order.controller');
 
 // Prevents OTP-spam abuse (each call sends a real email / checks a guess).
