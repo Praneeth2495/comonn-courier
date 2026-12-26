@@ -28,7 +28,6 @@ export default function EmployeeOnboardingPanel() {
   const [showCreate, setShowCreate] = useState(false);
   const [showInvite, setShowInvite] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
-  const [resendingId, setResendingId] = useState(null);
   const [terminatingEmployee, setTerminatingEmployee] = useState(null);
 
   function load() {
@@ -38,15 +37,6 @@ export default function EmployeeOnboardingPanel() {
       .catch(() => setLoading(false));
   }
   useEffect(load, []);
-
-  async function resendInvite(id) {
-    setResendingId(id);
-    try {
-      await client.post(`/admin/employees/${id}/resend-invite`);
-    } finally {
-      setResendingId(null);
-    }
-  }
 
   return (
     <div>
