@@ -65,11 +65,11 @@ const SHIP_CATEGORIES = [
 ];
 
 const NEWS = [
-  ['Australia', 'Price beat guarantee, explained', "Found a cheaper quote for the same route and service level? We'll beat it by 5%."],
-  ['Middle East', 'Transit warranty now ₹1,50,000', 'Low-cost, high-coverage protection on every Premium shipment for just ₹1,000.'],
-  ['USA', 'Understanding US tariff changes', 'What recent tariff updates mean for parcels heading into the United States.'],
+  ['Warranty', 'Transit warranty now ₹1,50,000', 'Low-cost, high-coverage protection on every Premium shipment for just ₹1,000.'],
+  ['USA', 'USA customs: what to expect', 'What customs clearance and documentation look like for parcels heading into the United States.'],
   ['Packaging', 'Heavy-duty double-layer cartons', 'Export-quality cartons for just ₹1,000 — extra protection the whole journey.'],
-  ['UK', 'UK customs: what to expect', 'Your goods are financially protected with warranty coverage up to ₹1,50,000.'],
+  ['Middle East', 'Shipping to the Gulf, simplified', 'Clearer customs documentation and steady transit times on every UAE, Saudi Arabia and Kuwait route.'],
+  ['Holiday Season', 'Freight bookings are open', 'Book early — freight volumes spike through December, and early slots mean your shipment lands before the holidays.'],
 ];
 
 const FAQS = [
