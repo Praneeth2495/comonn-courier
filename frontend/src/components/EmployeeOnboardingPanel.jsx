@@ -419,12 +419,19 @@ function EmployeeFormModal({ mode, employeeId, onClose, onSaved }) {
         <div className="modal-header-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 }}>
           <div>
             <h3>{mode === 'create' ? 'Add employee' : 'Employee details'}</h3>
-            {status && (
-              <span className={`pill ${STATUS_PILL[status] || 'pill-navy'}`} style={{ marginTop: 6, display: 'inline-block' }}>{STATUS_LABEL[status]}</span>
-            )}
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 6, flexWrap: 'wrap' }}>
+              {status && <span className={`pill ${STATUS_PILL[status] || 'pill-navy'}`}>{STATUS_LABEL[status]}</span>}
+              {employeeCode && <span style={{ fontSize: 11.5, color: 'var(--slate-light)' }}>ID: {employeeCode}</span>}
+            </div>
           </div>
           <ModalCloseButton onClick={onClose} />
         </div>
+
+        {terminationInfo && (
+          <div style={{ background: 'var(--danger-bg)', color: 'var(--danger)', borderRadius: 8, padding: '10px 14px', fontSize: 12.5, marginBottom: 16 }}>
+            <b>{STATUS_LABEL[terminationInfo.type]}</b> on {formatDateShort(terminationInfo.at)}{terminationInfo.by ? ` by ${terminationInfo.by}` : ''} — {terminationInfo.reason}
+          </div>
+        )}
 
         {loading ? <LoadingLogo /> : (
           <form ref={formRef} noValidate onSubmit={submit} className={`form-stack ${showValidation ? 'validate-shown' : ''}`}>
