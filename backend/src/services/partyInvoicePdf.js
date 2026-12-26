@@ -71,7 +71,12 @@ async function generatePartyInvoicePdf(invoice) {
 
     line(doc, 'Description', 'Amount', { bold: true });
     doc.moveDown(0.3);
-    line(doc, invoice.description, money(invoice.amount));
+    // ₹ has no glyph in PDFKit's standard Helvetica (same reason money()
+    // uses "Rs." instead) — a salary invoice's CTC breakdown can embed one
+    // inline (see createSalaryPayment), so swap it out here rather than at
+    // the source, which keeps the real ₹ symbol in the stored description
+    // for the admin UI (which renders it fine).
+    line(doc, invoice.description?.replace(/₹/g, 'Rs.'), money(invoice.amount));
     if (Number(invoice.gstPercent) > 0) {
       const gstAmount = Number(invoice.amount) * Number(invoice.gstPercent) / 100;
       line(doc, `GST (${Number(invoice.gstPercent).toFixed(2)}%)`, money(gstAmount));
