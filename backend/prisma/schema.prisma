@@ -1907,3 +1907,17 @@ model ScanLocation {
   createdBy    User     @relation(fields: [createdById], references: [id])
   createdAt    DateTime @default(now())
 }
+
+// One row per successful "Email quote" send (Quote.jsx's emailQuote /
+// POST /api/quote/email) — a marketing-outreach signal, not an order.
+// Feeds the Unconfirmed orders tab's "Leads" sub-tab (OrdersPanel.jsx),
+// alongside unconfirmed orders' sender emails, as a combined contact list
+// for promoting the business to people who showed interest but never booked.
+model QuoteEmailLead {
+  id                     String   @id @default(uuid())
+  email                  String
+  destinationCountryCode String?
+  createdAt              DateTime @default(now())
+
+  @@index([email])
+}
