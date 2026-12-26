@@ -25,7 +25,6 @@ const SOURCE_PILL = {
 export default function LeadsPanel() {
   const [leads, setLeads] = useState(null);
   const [q, setQ] = useState('');
-  const debouncedQ = useDebouncedValue(q);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -33,12 +32,12 @@ export default function LeadsPanel() {
   }, []);
 
   const visible = useMemo(() => {
-    const term = debouncedQ.trim().toLowerCase();
+    const term = q.trim().toLowerCase();
     if (!term) return leads || [];
     return (leads || []).filter((l) =>
       l.email.toLowerCase().includes(term) || l.contactName?.toLowerCase().includes(term)
     );
-  }, [leads, debouncedQ]);
+  }, [leads, q]);
 
   function copyEmails() {
     navigator.clipboard.writeText(visible.map((l) => l.email).join(', '));
