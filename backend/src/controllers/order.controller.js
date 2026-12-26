@@ -1430,6 +1430,7 @@ module.exports = {
   applyPromo,
   getOrderForPayment,
   issuePasswordSetLink,
+  listLeads,
   round2,
   PAYABLE_STATUSES,
   buildOrdersWhere,
