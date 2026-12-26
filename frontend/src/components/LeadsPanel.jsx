@@ -3,7 +3,6 @@ import client from '../api/client';
 import LoadingLogo from './LoadingLogo';
 import { formatDateShort as fmtDate } from '../utils/dateFormat';
 import { getCountryName } from '../utils/countryNames';
-import { useDebouncedValue } from '../utils/useDebouncedValue';
 
 const SOURCE_LABEL = {
   email_quote: 'Requested quote',
