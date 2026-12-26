@@ -1335,6 +1335,79 @@ async function applyPromo(req, res, next) {
   }
 }
 
+/**
+ * GET /api/orders/leads — Unconfirmed orders tab's "Leads" sub-tab
+ * (OrdersPanel.jsx): a marketing-outreach contact list, not an order queue.
+ * Combines two sources of "showed interest but never booked" — everyone
+ * who's ever used "Email quote" (QuoteEmailLead, see quote.controller.js)
+ * and the sender email on every UNFINISHED/CANCELLED order — grouped by
+ * email (one row per person, not per quote/order) so the same address
+ * requested three times doesn't look like three separate contacts, with
+ * every country/order number they touched folded in for context.
+ */
+async function listLeads(req, res, next) {
+  try {
+    const [quoteLeads, unconfirmedOrders] = await Promise.all([
+      prisma.quoteEmailLead.findMany({ orderBy: { createdAt: 'desc' } }),
+      prisma.order.findMany({
+        where: { status: { in: ['UNFINISHED', 'CANCELLED'] }, senderAddress: { email: { not: null } } },
+        select: {
+          orderNumber: true,
+          status: true,
+          createdAt: true,
+          senderAddress: { select: { email: true, contactName: true } },
+          receiverAddress: { select: { countryCode: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+      }),
+    ]);
+
+    const byEmail = new Map();
+    function touch(email, { source, countryCode, contactName, orderNumber, at }) {
+      const key = email.trim().toLowerCase();
+      if (!key) return;
+      let entry = byEmail.get(key);
+      if (!entry) {
+        entry = { email: email.trim(), contactName: null, sources: new Set(), countryCodes: new Set(), orderNumbers: [], lastSeenAt: at };
+        byEmail.set(key, entry);
+      }
+      entry.sources.add(source);
+      if (countryCode) entry.countryCodes.add(countryCode);
+      if (orderNumber) entry.orderNumbers.push(orderNumber);
+      if (contactName && !entry.contactName) entry.contactName = contactName;
+      if (at > entry.lastSeenAt) entry.lastSeenAt = at;
+    }
+
+    for (const lead of quoteLeads) {
+      touch(lead.email, { source: 'email_quote', countryCode: lead.destinationCountryCode, at: lead.createdAt });
+    }
+    for (const o of unconfirmedOrders) {
+      touch(o.senderAddress.email, {
+        source: o.status === 'CANCELLED' ? 'cancelled_order' : 'unconfirmed_order',
+        countryCode: o.receiverAddress?.countryCode,
+        contactName: o.senderAddress.contactName,
+        orderNumber: o.orderNumber,
+        at: o.createdAt,
+      });
+    }
+
+    const leads = [...byEmail.values()]
+      .map((e) => ({
+        email: e.email,
+        contactName: e.contactName,
+        sources: [...e.sources],
+        countryCodes: [...e.countryCodes],
+        orderNumbers: e.orderNumbers,
+        lastSeenAt: e.lastSeenAt,
+      }))
+      .sort((a, b) => new Date(b.lastSeenAt) - new Date(a.lastSeenAt));
+
+    res.json({ leads, total: leads.length });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   createOrder,
   listOrders,
