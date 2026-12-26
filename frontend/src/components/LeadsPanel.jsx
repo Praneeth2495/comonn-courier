@@ -35,7 +35,9 @@ export default function LeadsPanel() {
     const term = q.trim().toLowerCase();
     if (!term) return leads || [];
     return (leads || []).filter((l) =>
-      l.email.toLowerCase().includes(term) || l.contactName?.toLowerCase().includes(term)
+      l.email.toLowerCase().includes(term) ||
+      l.contactName?.toLowerCase().includes(term) ||
+      l.countryCodes.some((c) => c.toLowerCase().includes(term) || getCountryName(c).toLowerCase().includes(term))
     );
   }, [leads, q]);
 
