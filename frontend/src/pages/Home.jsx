@@ -239,10 +239,14 @@ export default function Home() {
     // Collapses the on-screen keyboard on tap, same as the origin field —
     // the input never blurs naturally here (onMouseDown preventDefault on
     // the suggestion button blocks it, so the list survives long enough for
-    // the click to land), so it's forced explicitly. Called first, before
-    // the state updates below: those run in the same batch and overwrite
+    // the click to land), so it's forced explicitly. For every country but
+    // Ireland, the state updates below run in the same batch and overwrite
     // whatever the resulting onBlur's own (stale-closure) cleanup set, so
-    // the final values are always this function's, not blur's.
+    // the final values are always this function's, not blur's — but IE
+    // deliberately skips re-setting destinationPostcode (see below), so
+    // without this ref guard, onBlur's stale-closure cleanup was the only
+    // thing left to run and wiped the customer's typed Eircode to ''.
+    destinationPickingRef.current = true;
     destinationInputRef.current?.blur();
     // Ireland: the input holds the customer's own full Eircode, not the
     // 3-character routing key `s.postcode` matched against — overwriting it
