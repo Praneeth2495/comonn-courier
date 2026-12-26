@@ -1231,6 +1231,11 @@ function OrdersPanel() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allowedOrderTabs.join(','), isAdmin]);
   function setTab(key) { setTabState(key); }
+  // Unconfirmed tab only: "Orders" (the usual table) vs. "Leads" (the
+  // marketing-outreach contact list — see LeadsPanel.jsx), as its own
+  // nested tab bar rather than a top-level ORDER_TABS entry, since it's a
+  // view ON unconfirmed orders' data, not a separate order queue.
+  const [unconfirmedSubTab, setUnconfirmedSubTab] = useState('orders');
   // Pickup tab only: origin (sender) state/region.
   const [pickupStates, setPickupStates] = useState([]);
   const [pickupRegionsByState, setPickupRegionsByState] = useState({});
