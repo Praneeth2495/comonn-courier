@@ -316,8 +316,41 @@ model EmployeeProfile {
   approvedById       String?
   approvedBy         User?     @relation("EmployeeProfileApprovedBy", fields: [approvedById], references: [id])
 
+  // Set via the Onboarding tab's Terminate/Quit action — also flips
+  // User.isActive false in the same request (see employee.controller.js's
+  // terminateEmployee), which is what already drops someone off the Salary
+  // roster (listEmployeesForSalaryRoster only ever shows isActive:true).
+  // "TERMINATED" = company-initiated, "QUIT" = employee resigned — kept as
+  // a free string rather than a Prisma enum so a future third reason
+  // doesn't need a migration.
+  terminationType   String?
+  terminationReason String?
+  terminatedAt      DateTime?
+  terminatedById    String?
+  terminatedBy      User?      @relation("EmployeeProfileTerminatedBy", fields: [terminatedById], references: [id])
+
+  // Admin-entered Cost-to-Company line items (e.g. "HRA", "Transport
+  // allowance") on top of salaryAmount — summed into the Salary roster's
+  // preview total and folded into the salary invoice/payslip description
+  // at the moment a payment is recorded (see createSalaryPayment). Synced
+  // as a full replace-all on every onboarding save (see updateEmployee),
+  // same as OrderAddon snapshots order-time pricing rather than
+  // live-referencing a catalog.
+  ctcComponents EmployeeCtcComponent[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model EmployeeCtcComponent {
+  id                String          @id @default(uuid())
+  employeeProfileId String
+  employeeProfile   EmployeeProfile @relation(fields: [employeeProfileId], references: [id], onDelete: Cascade)
+  name              String
+  amount            Decimal         @db.Decimal(10, 2)
+  createdAt         DateTime        @default(now())
+
+  @@index([employeeProfileId])
 }
 
 // A one-time link (see employee.controller.js's shareOnboardingLink) that
