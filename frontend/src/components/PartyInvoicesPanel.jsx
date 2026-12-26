@@ -987,7 +987,12 @@ export function SalaryPanel() {
 
       {payingEmployee && (
         <SalaryPaymentModal
-          prefill={{ employeeUserId: payingEmployee.id, hubId: payingEmployee.hubId, amount: payingEmployee.salaryAmount }}
+          prefill={{
+            employeeUserId: payingEmployee.id,
+            hubId: payingEmployee.hubId,
+            amount: Number(payingEmployee.salaryAmount || 0) + Number(payingEmployee.ctcTotal || 0),
+            ctcComponents: payingEmployee.ctcComponents,
+          }}
           onClose={() => setPayingEmployee(null)}
           onCreated={() => { setPayingEmployee(null); load(); }}
         />
