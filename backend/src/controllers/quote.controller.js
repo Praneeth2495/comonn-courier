@@ -376,6 +376,12 @@ async function emailQuote(req, res, next) {
       html: renderQuoteEmailHtml(quotes, { originText, resumeUrl }),
     });
 
+    // Marketing-outreach signal for the admin Orders > Unconfirmed > Leads
+    // tab — logged after the send succeeds, not before, so a failed email
+    // (bad address, provider outage) never counts as a lead. Never blocks
+    // or fails the customer-facing response if this write has an issue.
+    prisma.quoteEmailLead.create({ data: { email, destinationCountryCode } }).catch(() => {});
+
     res.json({ ok: true });
   } catch (err) {
     next(err);
