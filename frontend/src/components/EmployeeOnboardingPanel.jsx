@@ -294,6 +294,9 @@ const EMPTY_FORM = {
 function EmployeeFormModal({ mode, employeeId, onClose, onSaved }) {
   const [form, setForm] = useState(EMPTY_FORM);
   const [status, setStatus] = useState(null);
+  const [employeeCode, setEmployeeCode] = useState(null);
+  const [terminationInfo, setTerminationInfo] = useState(null);
+  const [ctcRows, setCtcRows] = useState([]);
   const [hubs, setHubs] = useState([]);
   const [idProofFile, setIdProofFile] = useState(null);
   const [idProofFile2, setIdProofFile2] = useState(null);
