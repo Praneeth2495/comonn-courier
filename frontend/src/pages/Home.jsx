@@ -107,6 +107,7 @@ export default function Home() {
   const hiwSectionRef = useRef(null);
   const [showComingSoon, setShowComingSoon] = useState(false);
   const [openNews, setOpenNews] = useState(null);
+  const [showPriceBeat, setShowPriceBeat] = useState(false);
   const [qty, setQty] = useState(1);
   const [trackId, setTrackId] = useState('');
   const [weightPreset, setWeightPreset] = useState('');
