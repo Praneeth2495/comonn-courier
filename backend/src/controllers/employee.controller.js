@@ -315,9 +315,11 @@ async function createEmployee(req, res, next) {
 
       const profileData = profileFieldsFromBody(req.body);
       applyIdProofFiles(profileData, req.files);
+      const employeeId = await generateEmployeeId();
       const profile = await prisma.employeeProfile.create({
         data: {
           userId: user.id,
+          employeeId,
           ...profileData,
           approvedAt: new Date(),
           approvedById: req.user.id,
