@@ -383,6 +383,18 @@ function EmployeeFormModal({ mode, employeeId, onClose, onSaved, onTerminate }) 
     }
   }
 
+  async function resendInvite() {
+    setResending(true);
+    setError('');
+    try {
+      await client.post(`/admin/employees/${employeeId}/resend-invite`);
+      onClose();
+    } catch (err) {
+      setError(err.response?.data?.error || 'Could not send this link.');
+      setResending(false);
+    }
+  }
+
   return (
     <div className="modal-overlay open" onClick={onClose}>
       <div className="modal-box" style={{ maxWidth: 640 }} onClick={(e) => e.stopPropagation()}>
