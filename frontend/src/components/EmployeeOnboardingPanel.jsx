@@ -554,6 +554,21 @@ function EmployeeFormModal({ mode, employeeId, onClose, onSaved }) {
               </div>
             </div>
 
+            <div className="detail-section">
+              <h4>CTC (Cost to Company)</h4>
+              <p style={{ fontSize: 12, color: 'var(--slate-light)', marginBottom: 10 }}>
+                Add-on components paid on top of the base salary above (e.g. HRA, transport allowance) — these are summed into the Salary roster and listed on the salary invoice.
+              </p>
+              {ctcRows.map((row, i) => (
+                <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 8, alignItems: 'center' }}>
+                  <input className="input" style={{ flex: 2 }} placeholder="Name (e.g. HRA)" value={row.name} onChange={(e) => updateCtcRow(i, 'name', e.target.value)} />
+                  <input className="input" style={{ flex: 1 }} type="number" min="0" step="0.01" placeholder="Amount (₹)" value={row.amount} onChange={(e) => updateCtcRow(i, 'amount', e.target.value)} />
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => removeCtcRow(i)}>✕</button>
+                </div>
+              ))}
+              <button type="button" className="btn btn-outline btn-sm" onClick={addCtcRow}>+ Add</button>
+            </div>
+
             {mode === 'create' && (
               <p style={{ fontSize: 12.5, color: 'var(--slate)' }}>
                 A login will be created and a "set your password" link emailed to this address — you don't choose their password here.
