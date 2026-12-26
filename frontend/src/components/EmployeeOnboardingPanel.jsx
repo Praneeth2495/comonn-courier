@@ -61,10 +61,11 @@ export default function EmployeeOnboardingPanel() {
       {loading ? <LoadingLogo /> : (
         <div className="table-wrap">
           <table className="data-table">
-            <thead><tr><th>Name</th><th>Role</th><th>Designation</th><th>Department</th><th>Joined</th><th>Mobile</th><th>Status</th><th></th></tr></thead>
+            <thead><tr><th>Employee ID</th><th>Name</th><th>Role</th><th>Designation</th><th>Department</th><th>Joined</th><th>Mobile</th><th>Status</th><th></th></tr></thead>
             <tbody>
               {employees.map((e) => (
                 <tr key={e.id}>
+                  <td className="mono">{e.profile?.employeeId || '—'}</td>
                   <td>
                     {e.fullName}
                     <div style={{ fontSize: 11, color: 'var(--slate-light)' }}>{e.email}</div>
@@ -86,21 +87,26 @@ export default function EmployeeOnboardingPanel() {
                         </button>
                       )}
                       {e.profile?.status === 'APPROVED' && (
-                        <button
-                          className="btn btn-outline btn-sm"
-                          title="Email this employee a link to edit or add to their onboarding details"
-                          disabled={resendingId === e.id}
-                          onClick={() => resendInvite(e.id)}
-                        >
-                          {resendingId === e.id ? '…' : 'Send edit-details link'}
-                        </button>
+                        <>
+                          <button
+                            className="btn btn-outline btn-sm"
+                            title="Email this employee a link to edit or add to their onboarding details"
+                            disabled={resendingId === e.id}
+                            onClick={() => resendInvite(e.id)}
+                          >
+                            {resendingId === e.id ? '…' : 'Send edit-details link'}
+                          </button>
+                          <button className="btn btn-outline btn-sm" style={{ color: 'var(--danger)', borderColor: 'var(--danger)' }} onClick={() => setTerminatingEmployee(e)}>
+                            Terminate / Quit
+                          </button>
+                        </>
                       )}
                     </div>
                   </td>
                 </tr>
               ))}
               {employees.length === 0 && (
-                <tr><td colSpan={8} style={{ textAlign: 'center', color: 'var(--slate-light)', padding: '24px 0' }}>No employees onboarded yet.</td></tr>
+                <tr><td colSpan={9} style={{ textAlign: 'center', color: 'var(--slate-light)', padding: '24px 0' }}>No employees onboarded yet.</td></tr>
               )}
             </tbody>
           </table>
