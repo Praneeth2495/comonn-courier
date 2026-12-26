@@ -357,11 +357,12 @@ async function updateEmployee(req, res, next) {
       const profileData = profileFieldsFromBody(req.body);
       applyIdProofFiles(profileData, req.files);
 
-      await prisma.employeeProfile.upsert({
+      const profile = await prisma.employeeProfile.upsert({
         where: { userId: existing.id },
         update: profileData,
         create: { userId: existing.id, ...profileData, approvedAt: new Date(), approvedById: req.user.id },
       });
+      await syncCtcComponents(profile.id, ctcComponentsFromBody(req.body));
 
       const full = await prisma.user.findUnique({ where: { id: existing.id }, include: EMPLOYEE_INCLUDE });
       res.json({ employee: toEmployeeResponse(full) });
@@ -369,6 +370,43 @@ async function updateEmployee(req, res, next) {
       next(err);
     }
   });
+}
+
+const TERMINATION_TYPES = ['TERMINATED', 'QUIT'];
+
+/**
+ * PATCH /api/admin/employees/:id/terminate — { type: 'TERMINATED'|'QUIT',
+ * reason } — Onboarding tab's "Terminate / Quit" action. Also flips
+ * User.isActive false, which is the only thing listEmployeesForSalaryRoster
+ * (partyInvoice.controller.js) checks to drop someone off the Salary
+ * roster, so this takes effect there immediately without any extra wiring.
+ */
+async function terminateEmployee(req, res, next) {
+  try {
+    const { type, reason } = req.body;
+    if (!TERMINATION_TYPES.includes(type)) {
+      return res.status(400).json({ error: 'type must be TERMINATED or QUIT' });
+    }
+    if (!reason?.trim()) {
+      return res.status(400).json({ error: 'A reason is required' });
+    }
+    const user = await prisma.user.findUnique({ where: { id: req.params.id }, include: { employeeProfile: true } });
+    if (!user || !user.employeeProfile) return res.status(404).json({ error: 'Employee not found' });
+    if (user.employeeProfile.terminatedAt) return res.status(409).json({ error: 'This employee is already marked as terminated/quit' });
+
+    await prisma.$transaction([
+      prisma.employeeProfile.update({
+        where: { userId: user.id },
+        data: { terminationType: type, terminationReason: reason.trim(), terminatedAt: new Date(), terminatedById: req.user.id },
+      }),
+      prisma.user.update({ where: { id: user.id }, data: { isActive: false } }),
+    ]);
+
+    const full = await prisma.user.findUnique({ where: { id: user.id }, include: EMPLOYEE_INCLUDE });
+    res.json({ employee: toEmployeeResponse(full) });
+  } catch (err) {
+    next(err);
+  }
 }
 
 /**
