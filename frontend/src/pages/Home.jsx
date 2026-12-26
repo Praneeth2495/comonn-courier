@@ -640,7 +640,7 @@ export default function Home() {
           <div className="banner-card accent-coral">
             <h4>💸 Price beat guaranteed</h4>
             <p>Found a better rate elsewhere for the same service? Show us and we'll beat it by 5%.</p>
-            <button className="btn btn-outline btn-sm" style={{ alignSelf: 'flex-start', background: 'transparent', color: '#fff', borderColor: 'rgba(255,255,255,.4)' }}>
+            <button className="btn btn-outline btn-sm" style={{ alignSelf: 'flex-start', background: 'transparent', color: '#fff', borderColor: 'rgba(255,255,255,.4)' }} onClick={() => setShowPriceBeat(true)}>
               Learn more
             </button>
           </div>
