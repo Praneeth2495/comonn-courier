@@ -87,8 +87,12 @@ async function sendWelcomeEmail(user) {
 // separately via downloadIdProof/downloadIdProof2.
 function toEmployeeResponse(user) {
   const profile = user.employeeProfile;
-  const { idProofFileData, idProofFileData2, approvedBy, ...profileRest } = profile || {};
-  const status = profile?.approvedAt ? 'APPROVED' : profile?.detailsSubmittedAt ? 'SUBMITTED' : profile ? 'INVITED' : null;
+  const { idProofFileData, idProofFileData2, approvedBy, terminatedBy, ctcComponents, ...profileRest } = profile || {};
+  // Termination overrides the normal INVITED/SUBMITTED/APPROVED progression
+  // — once terminated, that's the terminal state regardless of how far
+  // onboarding got.
+  const status = profile?.terminatedAt ? profile.terminationType
+    : profile?.approvedAt ? 'APPROVED' : profile?.detailsSubmittedAt ? 'SUBMITTED' : profile ? 'INVITED' : null;
   return {
     id: user.id,
     fullName: user.fullName,
@@ -103,12 +107,23 @@ function toEmployeeResponse(user) {
       hasIdProofFile: Boolean(idProofFileData),
       hasIdProofFile2: Boolean(idProofFileData2),
       approvedByName: approvedBy?.fullName || null,
+      terminatedByName: terminatedBy?.fullName || null,
+      ctcComponents: (ctcComponents || []).map((c) => ({ id: c.id, name: c.name, amount: c.amount })),
       status,
     } : null,
   };
 }
 
-const EMPLOYEE_INCLUDE = { employeeProfile: { include: { approvedBy: { select: { fullName: true } }, hub: { select: { name: true } } } } };
+const EMPLOYEE_INCLUDE = {
+  employeeProfile: {
+    include: {
+      approvedBy: { select: { fullName: true } },
+      terminatedBy: { select: { fullName: true } },
+      hub: { select: { name: true } },
+      ctcComponents: { orderBy: { createdAt: 'asc' } },
+    },
+  },
+};
 
 /**
  * GET /api/admin/employees?q=&excludeInvited=1 — every STAFF/DRIVER account
