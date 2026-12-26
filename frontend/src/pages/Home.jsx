@@ -65,11 +65,16 @@ const SHIP_CATEGORIES = [
 ];
 
 const NEWS = [
-  ['Warranty', 'Transit warranty now ₹1,50,000', 'Low-cost, high-coverage protection on every Premium shipment for just ₹1,000.'],
-  ['USA', 'USA customs: what to expect', 'What customs clearance and documentation look like for parcels heading into the United States.'],
-  ['Packaging', 'Heavy-duty double-layer cartons', 'Export-quality cartons for just ₹1,000 — extra protection the whole journey.'],
-  ['Middle East', 'Shipping to the Gulf, simplified', 'Clearer customs documentation and steady transit times on every UAE, Saudi Arabia and Kuwait route.'],
-  ['Holiday Season', 'Freight bookings are open', 'Book early — freight volumes spike through December, and early slots mean your shipment lands before the holidays.'],
+  ['Warranty', 'Transit warranty now ₹1,50,000', 'Low-cost, high-coverage protection on every Premium shipment for just ₹1,000.',
+    "Every Comonn shipment already includes ₹10,000 of transit warranty at no extra cost. For shipments carrying higher-value goods, you can now upgrade to full coverage of up to ₹1,50,000 for a flat ₹1,000 — no matter the shipment's actual value within that limit. If a parcel is lost or damaged in transit, the payout is processed directly against your original invoice, so there's no separate claims paperwork to chase. We recommend the upgrade for electronics, jewellery, or anything you wouldn't want to replace out of pocket."],
+  ['USA', 'USA customs: what to expect', 'What customs clearance and documentation look like for parcels heading into the United States.',
+    "Shipments to the United States clear through US Customs and Border Protection, and the documentation you provide at booking — an accurate description, declared value, and HS code — is what determines how quickly that happens. Under-declaring value or using vague descriptions is the single biggest cause of customs delays and holds. Duties and import taxes, when applicable, are the receiver's responsibility and are collected on delivery, not at checkout. Dangerous goods and other restricted items are held at customs and returned, so it's worth checking our shipping policy before you book."],
+  ['Packaging', 'Heavy-duty double-layer cartons', 'Export-quality cartons for just ₹1,000 — extra protection the whole journey.',
+    "International shipments go through more handling than a domestic courier run — multiple hubs, customs screening, and a long-haul flight — so packaging matters more than people expect. Our heavy-duty double-layer cartons are built for exactly that: rigid corrugated walls on the outside, a cushioned inner layer for the contents, and reinforced edges that hold up under stacking. Add one to any booking for ₹1,000, or ask our team to pack fragile items on your behalf before pickup."],
+  ['Middle East', 'Shipping to the Gulf, simplified', 'Clearer customs documentation and steady transit times on every UAE, Saudi Arabia and Kuwait route.',
+    "UAE, Saudi Arabia, and Kuwait are among our most active destinations, and each has its own customs documentation requirements — commercial invoices, in particular, need to match what's declared at booking exactly. We've streamlined the paperwork our team generates for these routes so shipments clear faster and with fewer back-and-forth requests from customs. Transit times to the Gulf now sit consistently in the same 5-9 business day window as our other Economy routes, with Express available for anything time-sensitive."],
+  ['Holiday Season', 'Freight bookings are open', 'Book early — freight volumes spike through December, and early slots mean your shipment lands before the holidays.',
+    "December is our busiest month — both at origin, where pickup slots fill up fast, and at destination, where customs and last-mile couriers slow down under the seasonal volume. If you want a shipment to arrive before the holidays, we'd recommend booking at least 10-14 days ahead of your target date, longer for Economy service. Express shipments get priority handling through our network, but even that has limits once the peak truly sets in — so the earlier you book, the safer your timeline."],
 ];
 
 const FAQS = [
