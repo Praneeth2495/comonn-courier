@@ -817,6 +817,11 @@ function SalaryPaymentModal({ invoice, prefill, onClose, onCreated }) {
                     : 'No monthly salary on file for this employee to calculate from — enter the amount manually.'}
                 </p>
               )}
+              {!invoice && prefill?.ctcComponents?.length > 0 && (
+                <p style={{ fontSize: 11.5, color: 'var(--slate-light)', marginTop: 6 }}>
+                  Includes CTC: {prefill.ctcComponents.map((c) => `${c.name} ₹${Number(c.amount).toLocaleString('en-IN')}`).join(', ')}
+                </p>
+              )}
             </div>
             <div style={{ display: 'flex', gap: 10 }}>
               {!invoice && paymentType === 'full' && (
