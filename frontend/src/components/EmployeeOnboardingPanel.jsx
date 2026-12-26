@@ -29,6 +29,7 @@ export default function EmployeeOnboardingPanel() {
   const [showInvite, setShowInvite] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
   const [resendingId, setResendingId] = useState(null);
+  const [terminatingEmployee, setTerminatingEmployee] = useState(null);
 
   function load() {
     setLoading(true);
