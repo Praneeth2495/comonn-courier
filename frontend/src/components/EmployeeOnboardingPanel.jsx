@@ -100,6 +100,7 @@ export default function EmployeeOnboardingPanel() {
           employeeId={selectedId}
           onClose={() => setSelectedId(null)}
           onSaved={() => { setSelectedId(null); load(); }}
+          onTerminate={(emp) => { setSelectedId(null); setTerminatingEmployee(emp); }}
         />
       )}
       {terminatingEmployee && (
