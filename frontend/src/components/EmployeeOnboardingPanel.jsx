@@ -218,6 +218,68 @@ function InviteEmployeeModal({ onClose, onSaved }) {
   );
 }
 
+// Terminate/Quit — a one-way action (no "undo" here; see the controller's
+// own comment on why reactivating isn't handled by this form). Requires a
+// type (company-initiated vs. employee resignation) and a reason, both
+// recorded permanently against the employee's profile.
+function TerminateModal({ employee, onClose, onDone }) {
+  const [type, setType] = useState('TERMINATED');
+  const [reason, setReason] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+
+  async function submit(e) {
+    e.preventDefault();
+    if (!reason.trim()) {
+      setError('A reason is required.');
+      return;
+    }
+    setSubmitting(true);
+    setError('');
+    try {
+      await client.patch(`/admin/employees/${employee.id}/terminate`, { type, reason });
+      onDone();
+    } catch (err) {
+      setError(err.response?.data?.error || 'Could not update this employee.');
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="modal-overlay open" onClick={onClose}>
+      <div className="modal-box" style={{ maxWidth: 420 }} onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 }}>
+          <h3>Terminate / Quit — {employee.fullName}</h3>
+          <ModalCloseButton onClick={onClose} />
+        </div>
+        <p style={{ fontSize: 12.5, color: 'var(--slate)', marginBottom: 16 }}>
+          This marks the employee as no longer active and removes them from the Salary roster. This cannot be undone from here.
+        </p>
+        <form onSubmit={submit} className="form-stack">
+          <div className="field">
+            <label>Reason for leaving</label>
+            <div className="range-pills">
+              <button type="button" className={`range-pill ${type === 'TERMINATED' ? 'active' : ''}`} onClick={() => setType('TERMINATED')}>Terminated</button>
+              <button type="button" className={`range-pill ${type === 'QUIT' ? 'active' : ''}`} onClick={() => setType('QUIT')}>Quit</button>
+            </div>
+          </div>
+          <div className="field">
+            <label>Notes <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span></label>
+            <textarea className="input" rows={3} required value={reason} onChange={(e) => setReason(e.target.value)} placeholder={type === 'QUIT' ? 'Why is the employee resigning?' : 'Why is this employee being terminated?'} />
+          </div>
+          {error && <div className="error-text">{error}</div>}
+          <div style={{ display: 'flex', gap: 10 }}>
+            <button type="button" className="btn btn-outline" onClick={onClose}>Cancel</button>
+            <button className="btn btn-primary" style={{ flex: 1, background: 'var(--danger)' }} disabled={submitting}>
+              {submitting ? 'Saving…' : type === 'QUIT' ? 'Mark as quit' : 'Terminate employee'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 const EMPTY_FORM = {
   fullName: '', email: '', phone: '', role: 'STAFF',
   designation: '', department: '', dateOfJoining: '', hubId: '', salaryAmount: '',
