@@ -640,8 +640,14 @@ export default function Quote() {
                     // Same reasoning as Home.jsx's identical field: a click
                     // on a suggestion also blurs this input first, but
                     // pickDestinationSuggestion re-sets the postcode right
-                    // after — this only has a lasting effect when the
-                    // customer clicks away without picking one.
+                    // after — except for Ireland, which deliberately skips
+                    // that re-set, so the ref guard below skips this
+                    // cleanup specifically for that pick. This still runs
+                    // when the customer clicks away without picking one.
+                    if (destinationPickingRef.current) {
+                      destinationPickingRef.current = false;
+                      return;
+                    }
                     if (!destinationPicked && destinationSuggestions.length > 0) {
                       setDestinationPostcode('');
                       setDestinationSuggestions([]);
