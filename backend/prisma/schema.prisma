@@ -246,11 +246,16 @@ model EmployeeProfile {
   userId String @unique
   user   User   @relation(fields: [userId], references: [id])
 
-  // Permanent, human-readable staff ID (e.g. "EMP1") — assigned once at
+  // Permanent, human-readable staff ID (e.g. "E1") — assigned once at
   // creation (createEmployee/inviteEmployee) via generateEmployeeId, never
   // reassigned. Nullable only because employees onboarded before this field
   // existed have none on file.
   employeeId String? @unique
+
+  // Optional @comonn.in-style address, distinct from User.email (the
+  // employee's own personal login email) — admin-assigned, not something
+  // the employee sets themselves via the self-fill onboarding link.
+  companyEmail String?
 
   // Admin-assigned at onboarding (profileFieldsFromBody — never the
   // employee's own self-fill link) — which branch this hire belongs to.
