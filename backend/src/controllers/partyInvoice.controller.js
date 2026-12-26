@@ -293,7 +293,10 @@ async function createSalaryPayment(req, res, next) {
     if (!employeeUserId || !amount || !dueDate) {
       return res.status(400).json({ error: 'employeeUserId, amount and dueDate are required' });
     }
-    const employee = await prisma.user.findUnique({ where: { id: employeeUserId } });
+    const employee = await prisma.user.findUnique({
+      where: { id: employeeUserId },
+      include: { employeeProfile: { select: { ctcComponents: { select: { name: true, amount: true } } } } },
+    });
     if (!employee) return res.status(404).json({ error: 'Staff member not found' });
 
     const amountNum = Number(amount);
@@ -303,6 +306,14 @@ async function createSalaryPayment(req, res, next) {
     const description = fromDate && toDate
       ? `Salary (partial) — ${fmtShortDate(fromDate)} to ${fmtShortDate(toDate)}`
       : monthLabel ? `Salary — ${monthLabel}` : 'Salary payment';
+    // Snapshot the CTC breakdown into the invoice description at the moment
+    // of payment (not a live reference) — same reasoning as OrderAddon
+    // snapshotting order-time pricing — so a later change to the
+    // employee's CTC components never rewrites a past payslip.
+    const ctcComponents = employee.employeeProfile?.ctcComponents || [];
+    const descriptionWithCtc = ctcComponents.length
+      ? `${description} (includes ${ctcComponents.map((c) => `${c.name} ₹${Number(c.amount).toLocaleString('en-IN')}`).join(', ')})`
+      : description;
 
     const invoice = await prisma.partyInvoice.create({
       data: {
