@@ -260,7 +260,7 @@ const EMPTY_FORM = {
   termInsuranceNumber: '', termInsuranceProvider: '', termInsuranceAmountMonth: '',
 };
 
-function EmployeeFormModal({ mode, employeeId, onClose, onSaved }) {
+function EmployeeFormModal({ mode, employeeId, onClose, onSaved, onTerminate }) {
   const [form, setForm] = useState(EMPTY_FORM);
   const [status, setStatus] = useState(null);
   const [employeeCode, setEmployeeCode] = useState(null);
@@ -274,6 +274,7 @@ function EmployeeFormModal({ mode, employeeId, onClose, onSaved }) {
   const [loading, setLoading] = useState(mode === 'edit');
   const [submitting, setSubmitting] = useState(false);
   const [approving, setApproving] = useState(false);
+  const [resending, setResending] = useState(false);
   const [error, setError] = useState('');
   // Gates the red invalid-field styling, same pattern as Details.jsx — off
   // until a submit first fails validation.
