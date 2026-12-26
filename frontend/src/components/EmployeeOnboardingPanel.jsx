@@ -321,7 +321,7 @@ function EmployeeFormModal({ mode, employeeId, onClose, onSaved }) {
       const e = data.employee;
       const p = e.profile || {};
       setForm({
-        fullName: e.fullName || '', email: e.email || '', phone: e.phone || '', role: e.role,
+        fullName: e.fullName || '', email: e.email || '', phone: e.phone || '', role: e.role, companyEmail: p.companyEmail || '',
         designation: p.designation || '', department: p.department || '',
         dateOfJoining: p.dateOfJoining ? p.dateOfJoining.slice(0, 10) : '', hubId: p.hubId || '',
         salaryAmount: p.salaryAmount != null ? String(p.salaryAmount) : '',
