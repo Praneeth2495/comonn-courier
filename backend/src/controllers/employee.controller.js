@@ -192,6 +192,7 @@ async function getEmployee(req, res, next) {
 // must never blank these out just because its own form doesn't include them.
 function profileFieldsFromBody(body) {
   return {
+    companyEmail: body.companyEmail?.trim() || null,
     designation: body.designation?.trim() || null,
     department: body.department?.trim() || null,
     dateOfJoining: body.dateOfJoining ? new Date(body.dateOfJoining) : null,
