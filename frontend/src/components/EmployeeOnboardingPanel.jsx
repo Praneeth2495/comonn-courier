@@ -281,7 +281,7 @@ function TerminateModal({ employee, onClose, onDone }) {
 }
 
 const EMPTY_FORM = {
-  fullName: '', email: '', phone: '', role: 'STAFF',
+  fullName: '', email: '', phone: '', role: 'STAFF', companyEmail: '',
   designation: '', department: '', dateOfJoining: '', hubId: '', salaryAmount: '',
   addressLine1: '', addressLine2: '', city: '', state: '', postcode: '',
   emergencyContactName: '', emergencyContactRelation: '', emergencyContactPhone: '',
