@@ -322,7 +322,7 @@ async function createSalaryPayment(req, res, next) {
         partyName: employee.fullName,
         businessName: employee.email,
         email: employee.email,
-        description,
+        description: descriptionWithCtc,
         amount: amountNum,
         gstPercent: 0,
         totalAmount: amountNum,
