@@ -177,6 +177,7 @@ model User {
   employeeProfile          EmployeeProfile?
   onboardingTokens         EmployeeOnboardingToken[]
   approvedEmployeeProfiles EmployeeProfile[]         @relation("EmployeeProfileApprovedBy")
+  terminatedEmployeeProfiles EmployeeProfile[]       @relation("EmployeeProfileTerminatedBy")
   staffLeaves              StaffLeave[]              @relation("StaffLeaveOwner")
   staffLeavesLogged        StaffLeave[]              @relation("StaffLeaveCreatedBy")
 
