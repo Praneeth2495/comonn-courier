@@ -312,7 +312,7 @@ async function createSalaryPayment(req, res, next) {
     // employee's CTC components never rewrites a past payslip.
     const ctcComponents = employee.employeeProfile?.ctcComponents || [];
     const descriptionWithCtc = ctcComponents.length
-      ? `${description} (includes ${ctcComponents.map((c) => `${c.name} ₹${Number(c.amount).toLocaleString('en-IN')}`).join(', ')})`
+      ? `${description} (includes ${ctcComponents.map((c) => `${c.name} Rs.${Number(c.amount).toLocaleString('en-IN')}`).join(', ')})`
       : description;
 
     const invoice = await prisma.partyInvoice.create({
