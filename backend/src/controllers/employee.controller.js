@@ -444,6 +444,7 @@ async function inviteEmployee(req, res, next) {
     await prisma.employeeProfile.create({
       data: {
         userId: user.id,
+        employeeId: await generateEmployeeId(),
         designation: designation?.trim() || null,
         department: department?.trim() || null,
       },
