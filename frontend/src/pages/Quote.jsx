@@ -126,6 +126,7 @@ export default function Quote() {
   const [destinationFocused, setDestinationFocused] = useState(false);
   const destinationDebounceRef = useRef(null);
   const destinationInputRef = useRef(null);
+  const destinationPickingRef = useRef(false);
   const [originPostcode, setOriginPostcode] = useState(quoteInput?.originPostcode || '');
   const [originSuggestions, setOriginSuggestions] = useState([]);
   const [originSuggestLoading, setOriginSuggestLoading] = useState(false);
