@@ -40,6 +40,8 @@ router.get('/', requireAuth, listOrders);
 router.get('/export', requireAuth, requireRole('ADMIN', 'STAFF', 'ACCOUNTS'), requirePage('orders'), exportOrders);
 router.get('/summary', requireAuth, requireRole('ADMIN', 'STAFF', 'ACCOUNTS'), requirePage('accounts'), getOrdersSummary);
 router.get('/delivery-airports', requireAuth, requireRole('ADMIN', 'STAFF', 'ACCOUNTS'), requirePage('orders'), listDeliveryAirports);
+// Must come before the /:id catch-all below, or "leads" gets parsed as an order id.
+router.get('/leads', requireAuth, requireRole('ADMIN', 'STAFF', 'ACCOUNTS'), requirePage('orders'), listLeads);
 router.get('/:id', requireAuth, getOrder);
 // Public, shareable payment-link entry point (see getOrderForPayment) —
 // deliberately no auth: staff share this URL directly with the customer.
