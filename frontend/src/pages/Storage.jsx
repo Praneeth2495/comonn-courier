@@ -4,7 +4,7 @@ import client from '../api/client';
 import { useAuth } from '../api/AuthContext';
 import LoadingLogo from '../components/LoadingLogo';
 import BackToTop from '../components/BackToTop';
-import { razorpayAvailable, openRazorpayCheckout } from '../utils/razorpayCheckout';
+import { razorpayAvailable, openRazorpayCheckout, loadRazorpayScript } from '../utils/razorpayCheckout';
 
 const DAY_PRESETS = [1, 7, 30];
 const RECOMMENDED_DAYS = 7;
