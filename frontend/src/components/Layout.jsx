@@ -249,7 +249,7 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="footer-top">
         <div className="footer-brand">
-          <img className="logo-img lg" src={logoFooter} alt="Comonn" width="640" height="108" />
+          <img className="logo-img lg footer-logo" src={logoFooter} alt="Comonn Imports &amp; Exports" width="980" height="260" />
         </div>
         <div className="footer-col">
           <h4>Quick links</h4>
