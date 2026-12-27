@@ -117,11 +117,12 @@ input,select,textarea{font-family:inherit;}
 .btn-sm{padding:7px 13px;font-size:12.5px;border-radius:8px;}
 
 .site-footer{background:var(--navy);color:#C7CEE3;}
-/* Logo mark + "Imports & Exports" sit on one line, tagline at the end —
+/* Logo mark on top, "Imports & Exports" stacked below it but aligned to
+   the end (right edge) of the logo rather than centered/left under it —
    the logo asset itself is the wordmark only (no baked-in tagline), so the
    image can stay sized identically to the header's .logo-img.lg (36px)
-   regardless of this extra text. */
-.footer-brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+   regardless of this extra line. */
+.footer-brand{display:flex;flex-direction:column;align-items:flex-end;gap:4px;}
 .footer-brand-tagline{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#93A0C4;}
 .footer-bottom{padding:20px 32px;text-align:center;font-size:12.5px;color:#7381AB;border-top:1px solid rgba(255,255,255,.08);}
 .footer-top{max-width:1240px;margin:0 auto;padding:56px 32px 36px;display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px;align-items:start;font-size:13.5px;}
