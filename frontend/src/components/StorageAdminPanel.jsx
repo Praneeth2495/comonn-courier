@@ -223,6 +223,7 @@ function BookingsTable() {
     const interval = setInterval(() => load(true), 30 * 1000);
     return () => clearInterval(interval);
   }, []);
+  useEffect(() => { loadRazorpayScript().catch(() => {}); }, []);
 
   const filtered = bookings.filter((b) => {
     if (!q.trim()) return true;
