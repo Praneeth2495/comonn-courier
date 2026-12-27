@@ -185,14 +185,28 @@ async function getInstantQuote(req, res, next) {
 // those zones via the Pricing admin panel.
 const DESTINATION_COUNTRY_CODES = ['AU', 'NZ', 'CA', 'GB', 'US', 'DE', 'MY', 'SG', 'ZA', 'IE', 'NL', 'SE', 'AE', 'SA', 'KW', 'FR', 'PT', 'ES', 'IT'];
 
+// This list is identical for every visitor and only changes when an admin
+// edits zone/country mappings in the Pricing panel — a rare, deliberate
+// action — yet every page load (home, quote, payment) fetches it fresh,
+// and it's one of the slowest first-party calls on the site (DB round-trip
+// latency dominates since the query itself is tiny). A short TTL cache
+// turns that into a few-ms in-process read for almost every request
+// without risking meaningfully stale data.
+let countriesCache = null; // { expiresAt, data }
+const COUNTRIES_CACHE_TTL_MS = 5 * 60 * 1000;
+
 /** GET /api/quote/countries — for the destination dropdown, grouped by zone */
 async function listCountries(req, res, next) {
   try {
+    if (countriesCache && countriesCache.expiresAt > Date.now()) {
+      return res.json({ countries: countriesCache.data });
+    }
     const countries = await prisma.countryZone.findMany({
       where: { countryCode: { in: DESTINATION_COUNTRY_CODES } },
       include: { zone: { select: { code: true, name: true } } },
       orderBy: { countryName: 'asc' },
     });
+    countriesCache = { data: countries, expiresAt: Date.now() + COUNTRIES_CACHE_TTL_MS };
     res.json({ countries });
   } catch (err) {
     next(err);
