@@ -50,6 +50,17 @@ export default defineConfig({
         // actual file, which the React Router then 404s on (discovered via
         // the footer's Terms & Conditions / Transit Warranty links).
         navigateFallbackDenylist: [/^\/api\//, /\.[a-zA-Z0-9]+$/],
+        // BarcodeCameraScanner is only ever loaded via React.lazy() inside
+        // the admin Batch Scan / Print Label panels, but generateSW's
+        // default precache glob grabs every build output file regardless
+        // of whether the app actually loads it eagerly — so without this,
+        // every visitor (including ones who never touch an admin barcode
+        // feature) downloads and caches this ~455KB chunk on first visit,
+        // and re-downloads it again on every deploy that changes any file's
+        // hash (this repo deploys often). Excluding it here just means it's
+        // fetched normally over the network the one time an admin actually
+        // opens that feature, same as any other lazy chunk without a SW.
+        globIgnores: ['**/BarcodeCameraScanner-*.js'],
         runtimeCaching: [
           {
             urlPattern: /^\/api\//,
