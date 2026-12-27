@@ -45,6 +45,7 @@ export default function Storage() {
 
   useEffect(() => {
     client.get('/box-bookings/sizes').then(({ data }) => setSizes(data.sizes)).catch(() => setSizes([]));
+    loadRazorpayScript().catch(() => {});
   }, []);
 
   useEffect(() => {
