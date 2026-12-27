@@ -98,6 +98,7 @@ export default function Payment() {
       setAddonPricing(map);
     }).catch(() => {});
     client.get('/quote/warranty-tiers').then(({ data }) => setWarrantyTiers(data.tiers)).catch(() => {});
+    loadRazorpayScript().catch(() => {});
   }, []);
 
   // Only staff/admin/accounts ever see the "In store" pickup option (and
