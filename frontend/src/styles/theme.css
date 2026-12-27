@@ -55,6 +55,12 @@ input,select,textarea{font-family:inherit;}
 .brand{display:flex;align-items:center;gap:10px;flex-shrink:0;}
 .logo-img{height:30px;width:auto;max-width:100%;display:block;}
 .logo-img.lg{height:36px;}
+/* The footer logo asset includes a second "Imports & Exports" tagline line
+   stacked under the wordmark (unlike the header's single-line logo), so at
+   the shared .lg height the wordmark itself would render noticeably
+   smaller than before — sized up so the wordmark keeps roughly the same
+   optical weight as the old single-line version. */
+.footer-logo{height:58px;}
 .logo-img.on-dark{filter:brightness(0) invert(1);}
 .app-sidebar .logo-img.lg{height:28px;}
 .nav-links{display:flex;gap:6px;align-items:center;}
