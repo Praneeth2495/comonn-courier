@@ -43,7 +43,13 @@ export default defineConfig({
         // Orders/tracking/pricing data must never be served stale from cache
         // — only the app shell (JS/CSS/images) is precached. API calls and
         // the Razorpay checkout script always hit the network directly.
-        navigateFallbackDenylist: [/^\/api\//],
+        // Static files with a real extension (PDFs, images, etc. served
+        // from /public) must also be denylisted — without this, Workbox
+        // treats a direct navigation to e.g. /terms-and-conditions.pdf as
+        // an SPA deep link and serves the cached index.html instead of the
+        // actual file, which the React Router then 404s on (discovered via
+        // the footer's Terms & Conditions / Transit Warranty links).
+        navigateFallbackDenylist: [/^\/api\//, /\.[a-zA-Z0-9]+$/],
         runtimeCaching: [
           {
             urlPattern: /^\/api\//,
