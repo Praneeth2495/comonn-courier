@@ -121,8 +121,12 @@ input,select,textarea{font-family:inherit;}
    the end (right edge) of the logo rather than centered/left under it —
    the logo asset itself is the wordmark only (no baked-in tagline), so the
    image can stay sized identically to the header's .logo-img.lg (36px)
-   regardless of this extra line. */
-.footer-brand{display:flex;flex-direction:column;align-items:flex-end;gap:4px;}
+   regardless of this extra line. width:fit-content keeps this flex box
+   sized to the logo's own width rather than stretching to fill its wide
+   grid column — without it, align-items:flex-end right-aligned the image
+   itself against the full column width, shifting the whole logo far from
+   the left edge instead of just right-aligning the tagline under it. */
+.footer-brand{display:flex;flex-direction:column;align-items:flex-end;gap:4px;width:fit-content;}
 .footer-brand-tagline{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#93A0C4;}
 .footer-bottom{padding:20px 32px;text-align:center;font-size:12.5px;color:#7381AB;border-top:1px solid rgba(255,255,255,.08);}
 .footer-top{max-width:1240px;margin:0 auto;padding:56px 32px 36px;display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px;align-items:start;font-size:13.5px;}
