@@ -336,6 +336,7 @@ function NewBookingModal({ onClose, onCreated }) {
 
   useEffect(() => {
     client.get('/box-bookings/admin/sizes').then(({ data }) => setSizes(data.sizes.filter((s) => s.isActive)));
+    loadRazorpayScript().catch(() => {});
   }, []);
 
   function pickCustomer(c) {
