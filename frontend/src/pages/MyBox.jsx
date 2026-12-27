@@ -37,6 +37,7 @@ function BoxBookings() {
     client.get('/box-bookings/mine').then(({ data }) => setBookings(data.bookings)).finally(() => setLoading(false));
   }
   useEffect(load, []);
+  useEffect(() => { loadRazorpayScript().catch(() => {}); }, []);
 
   if (loading) return <LoadingLogo label="Loading your boxes…" />;
 
