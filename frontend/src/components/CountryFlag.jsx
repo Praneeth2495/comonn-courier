@@ -358,6 +358,34 @@ function PortugalFlag() {
   );
 }
 
+function SwitzerlandFlag() {
+  return (
+    <svg viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" style={{ display: 'block' }}>
+      <rect width="60" height="40" fill="#D52B1E" />
+      <rect x="25" y="11" width="10" height="18" fill="#FFFFFF" />
+      <rect x="16" y="17" width="28" height="6" fill="#FFFFFF" />
+    </svg>
+  );
+}
+
+function AustriaFlag() {
+  return (
+    <svg viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" style={{ display: 'block' }}>
+      <rect width="60" height="40" fill="#ED2939" />
+      <rect y="13.33" width="60" height="13.34" fill="#FFFFFF" />
+    </svg>
+  );
+}
+
+function PolandFlag() {
+  return (
+    <svg viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" style={{ display: 'block' }}>
+      <rect width="60" height="20" fill="#FFFFFF" />
+      <rect y="20" width="60" height="20" fill="#DC143C" />
+    </svg>
+  );
+}
+
 function GenericFlag() {
   return (
     <svg viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" style={{ display: 'block' }}>
