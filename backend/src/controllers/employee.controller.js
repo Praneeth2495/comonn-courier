@@ -371,10 +371,21 @@ async function updateEmployee(req, res, next) {
       const profileData = profileFieldsFromBody(req.body);
       applyIdProofFiles(profileData, req.files);
 
+      // undefined = field wasn't sent, leave the stored value alone; null =
+      // sent blank, explicitly clear it; a string = admin set/changed it.
+      let employeeId;
+      if (req.body.employeeId !== undefined) {
+        employeeId = req.body.employeeId.trim() || null;
+        if (employeeId && employeeId !== existing.employeeProfile?.employeeId) {
+          const clash = await prisma.employeeProfile.findUnique({ where: { employeeId } });
+          if (clash) return res.status(409).json({ error: 'That Employee ID is already in use.' });
+        }
+      }
+
       const profile = await prisma.employeeProfile.upsert({
         where: { userId: existing.id },
-        update: profileData,
-        create: { userId: existing.id, employeeId: await generateEmployeeId(), ...profileData, approvedAt: new Date(), approvedById: req.user.id },
+        update: { ...profileData, employeeId },
+        create: { userId: existing.id, ...profileData, employeeId: employeeId || await generateEmployeeId(), approvedAt: new Date(), approvedById: req.user.id },
       });
       await syncCtcComponents(profile.id, ctcComponentsFromBody(req.body));
 
