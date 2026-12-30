@@ -20,7 +20,7 @@
 //    could go stale the next time an admin edits a tier.
 //  - Dangerous-goods list matches Payment.jsx's DG_ITEMS exactly.
 //  - Destination countries match Home.jsx's COUNTRIES (minus India, the
-//    origin-only option) — 19 countries, matching the site's own FAQ copy.
+//    origin-only option) — 22 countries, matching the site's own FAQ copy.
 //  - Price-beat guarantee wording matches Home.jsx's modal copy.
 //  - Cancellation behaviour matches order.controller.js's actual
 //    cancelOrder logic (free pre-pickup cancellation, automatic wallet
