@@ -2856,6 +2856,9 @@ const ZONE_COUNTRY_PREFIXES = [
   ['MY', 'Malaysia'],
   ['DE', 'Germany'],
   ['ZA', 'South Africa'],
+  ['SWITZERLAND', 'Switzerland'],
+  ['AUSTRIA', 'Austria'],
+  ['POLAND', 'Poland'],
 ];
 function zoneCountryName(zoneCode) {
   const hit = ZONE_COUNTRY_PREFIXES.find(([prefix]) => zoneCode.startsWith(prefix));
