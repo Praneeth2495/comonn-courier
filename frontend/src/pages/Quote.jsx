@@ -233,7 +233,17 @@ export default function Quote() {
     if (resumeInput) window.history.replaceState({}, '', '/quote');
     if (!quoteInput?.autoFetch || !destinationCountryCode || !destinationPostcode || !originPostcode) return;
     const parsedItems = buildItemsPayload();
-    if (parsedItems) fetchQuotes(parsedItems);
+    if (parsedItems) {
+      fetchQuotes(parsedItems).then((fetched) => {
+        if (!fetched || !resumeInput?.quotedPrices) return;
+        const changed = fetched.some((q) => {
+          const emailed = resumeInput.quotedPrices[q.service.code];
+          // >1 rupee of drift, not float/rounding noise.
+          return emailed != null && Math.abs(emailed - q.pricing.grandTotal) > 1;
+        });
+        if (changed) setShowPriceChangedModal(true);
+      });
+    }
     setBooking({ quoteInput: { ...quoteInput, autoFetch: false } });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
