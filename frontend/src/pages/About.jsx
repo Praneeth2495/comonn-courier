@@ -43,7 +43,7 @@ export default function About() {
       </div>
 
       <div className="wrap stat-row">
-        <div className="card about-stat-card"><b>19</b><span>Countries served</span></div>
+        <div className="card about-stat-card"><b>22</b><span>Countries served</span></div>
         <div className="card about-stat-card"><b>₹1.5L</b><span>Transit warranty cover</span></div>
         <div className="card about-stat-card"><b>3–5</b><span>Day express delivery</span></div>
         <div className="card about-stat-card"><b>24/7</b><span>Customer support</span></div>
