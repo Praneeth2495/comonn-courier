@@ -415,6 +415,9 @@ const FLAGS_BY_CODE = {
   PT: PortugalFlag,
   ES: SpainFlag,
   IT: ItalyFlag,
+  CH: SwitzerlandFlag,
+  AT: AustriaFlag,
+  PL: PolandFlag,
 };
 
 export default function CountryFlag({ code, width = 20, height = 14, style, className }) {
