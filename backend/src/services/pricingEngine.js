@@ -103,6 +103,12 @@ function extractZoneMatchKey(countryCode, postcode) {
       // pricing zone — PostcodeZone is keyed by just the 4-digit prefix
       // before the hyphen (750 unique values) rather than every full code.
       return compact.split('-')[0];
+    case 'PL':
+      // Same reasoning as Portugal above: Poland's "NN-NNN" format is
+      // granular to street level (~20k distinct suggestion rows) but is
+      // also a single pricing zone — PostcodeZone is keyed by just the
+      // 2-digit prefix before the hyphen (~99 unique values).
+      return compact.split('-')[0];
     default:
       return compact;
   }
