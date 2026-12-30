@@ -370,6 +370,11 @@ async function emailQuote(req, res, next) {
 
     // "Continue booking" resumes the Book page with everything pre-filled
     // and auto-fetches services immediately, same as the Home page handoff.
+    // quotedPrices snapshots what was actually emailed (per service code) —
+    // air freight rates move day to day, so a customer clicking this link
+    // later may land on different, re-fetched totals; the Quote page
+    // compares against this snapshot to explain the difference instead of
+    // silently showing a number that doesn't match the email.
     const resumePayload = {
       destinationCountryCode,
       destinationPostcode,
@@ -380,6 +385,7 @@ async function emailQuote(req, res, next) {
       originSuburb,
       originState,
       autoFetch: true,
+      quotedPrices: Object.fromEntries(quotes.map((q) => [q.service.code, q.pricing.grandTotal])),
     };
     const base = (process.env.CLIENT_ORIGIN || 'https://www.comonn.in').split(',')[0].trim();
     const resumeUrl = `${base}/quote?resume=${Buffer.from(JSON.stringify(resumePayload)).toString('base64url')}`;
