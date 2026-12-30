@@ -403,7 +403,6 @@ function EmployeeFormModal({ mode, employeeId, onClose, onSaved, onTerminate }) 
             <h3>{mode === 'create' ? 'Add employee' : 'Employee details'}</h3>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 6, flexWrap: 'wrap' }}>
               {status && <span className={`pill ${STATUS_PILL[status] || 'pill-navy'}`}>{STATUS_LABEL[status]}</span>}
-              {employeeCode && <span style={{ fontSize: 11.5, color: 'var(--slate-light)' }}>ID: {employeeCode}</span>}
             </div>
           </div>
           <ModalCloseButton onClick={onClose} />
