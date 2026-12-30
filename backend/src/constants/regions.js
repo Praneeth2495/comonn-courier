@@ -3,7 +3,7 @@
 // orders to share exactly one destination country (see
 // manifest.controller.js). Matches the "Europe" grouping used elsewhere
 // (WorldOpsMap's continent dropdown).
-const EUROPE_COUNTRY_CODES = ['GB', 'DE', 'IE', 'NL', 'SE', 'FR', 'PT', 'ES', 'IT'];
+const EUROPE_COUNTRY_CODES = ['GB', 'DE', 'IE', 'NL', 'SE', 'FR', 'PT', 'ES', 'IT', 'CH', 'AT', 'PL'];
 
 // India's postcode-suggestion data (PostcodeSuggestion.state, and anything
 // derived from it — StaffRegionAssignment.state, the Pickup-origins filter)
