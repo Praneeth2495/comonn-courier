@@ -26,6 +26,9 @@ export const PHONE_OPTIONS = [
   { code: 'PT', dial: '+351', flag: '🇵🇹', digits: 9 },
   { code: 'ES', dial: '+34', flag: '🇪🇸', digits: 9 },
   { code: 'IT', dial: '+39', flag: '🇮🇹', digits: 10 },
+  { code: 'CH', dial: '+41', flag: '🇨🇭', digits: 9 },
+  { code: 'AT', dial: '+43', flag: '🇦🇹', digits: 10 },
+  { code: 'PL', dial: '+48', flag: '🇵🇱', digits: 9 },
 ];
 
 export function getPhoneMeta(countryCode) {
