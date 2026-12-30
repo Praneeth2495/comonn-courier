@@ -38,6 +38,9 @@ const COUNTRIES = [
   { name: 'Portugal', code: 'PT' },
   { name: 'Spain', code: 'ES' },
   { name: 'Italy', code: 'IT' },
+  { name: 'Switzerland', code: 'CH' },
+  { name: 'Austria', code: 'AT' },
+  { name: 'Poland', code: 'PL' },
 ];
 
 const HIW_STEPS = [
