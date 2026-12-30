@@ -137,6 +137,11 @@ export function getRegionFieldConfig(countryCode) {
   if (countryCode === 'FR' || countryCode === 'ES' || countryCode === 'IT') return { label: 'Region' };
   // Portugal's admin_name1 is officially "Distrito" (District).
   if (countryCode === 'PT') return { label: 'District' };
+  // Switzerland's postcode-suggestion data (GeoNames) carries a canton per
+  // row — same locked-to-quote behavior as IE/NL/SE.
+  if (countryCode === 'CH') return { label: 'Canton' };
+  // Poland's admin_name1 is officially "Województwo" (Voivodeship).
+  if (countryCode === 'PL') return { label: 'Voivodeship' };
   if (REGION_OPTIONS_BY_COUNTRY[countryCode]) {
     return { label: countryCode === 'CA' ? 'Province/Territory' : 'State', options: REGION_OPTIONS_BY_COUNTRY[countryCode] };
   }
