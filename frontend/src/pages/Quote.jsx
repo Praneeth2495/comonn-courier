@@ -429,8 +429,10 @@ export default function Quote() {
       });
       setQuotes(data.quotes);
       setOriginServiceable(data.originServiceable !== false);
+      return data.quotes;
     } catch (err) {
       setError(err.response?.data?.error || 'Could not get a quote — please check the details and try again.');
+      return null;
     } finally {
       setLoading(false);
     }
