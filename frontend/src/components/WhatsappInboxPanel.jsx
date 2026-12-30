@@ -104,7 +104,7 @@ export default function WhatsappInboxPanel() {
         </div>
       )}
 
-      <div className="wa-inbox-list card">
+      <div className="wa-inbox-list calls-list card">
         {visibleConversations.length === 0 ? (
           <p style={{ fontSize: 12.5, color: 'var(--slate-light)', padding: 16 }}>
             {conversations.length === 0 ? 'No conversations yet.' : 'No conversations match this filter.'}
