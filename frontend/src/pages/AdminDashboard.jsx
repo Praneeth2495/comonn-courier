@@ -2901,6 +2901,50 @@ function RatesPanel() {
   const [form, setForm] = useState(EMPTY_RATE_FORM);
   const [showValidationRate, setShowValidationRate] = useState(false);
   const rateFormRef = useRef(null);
+  // Per-country "bump every bracket by X" amounts, keyed by country name
+  // then field (basePrice/perKgOverage) — separate from the single-bracket
+  // add/edit form above, which only ever touches one row at a time.
+  const [bulkAmounts, setBulkAmounts] = useState({});
+  const [bulkBusyKey, setBulkBusyKey] = useState(null);
+
+  function getBulkAmount(country, field) {
+    return bulkAmounts[country]?.[field] ?? '';
+  }
+  function setBulkAmount(country, field, value) {
+    setBulkAmounts((prev) => ({ ...prev, [country]: { ...prev[country], [field]: value } }));
+  }
+
+  // Re-posts every bracket in this country's table with just `field`
+  // shifted by +/-amount — reuses the same upsert endpoint a single-row
+  // edit already goes through, just looped across the whole group.
+  async function bulkAdjustRates(country, cards, field, sign) {
+    const amount = Number(getBulkAmount(country, field));
+    if (!amount || amount <= 0) return;
+    const fieldLabel = field === 'basePrice' ? 'base price' : 'overage';
+    const verb = sign > 0 ? 'Increase' : 'Decrease';
+    if (!confirm(`${verb} ${fieldLabel} by ₹${amount} for all ${cards.length} bracket${cards.length === 1 ? '' : 's'} in ${country}?`)) return;
+    const busyKey = `${country}:${field}`;
+    setBulkBusyKey(busyKey);
+    try {
+      await Promise.all(cards.map((r) => client.post('/admin/rate-cards', {
+        id: r.id,
+        serviceId: r.serviceId,
+        fromZoneId: r.fromZoneId || null,
+        zoneId: r.zoneId,
+        weightFromKg: r.weightFromKg,
+        weightToKg: r.weightToKg,
+        basePrice: field === 'basePrice' ? Math.max(0, Number(r.basePrice) + sign * amount) : r.basePrice,
+        perKgOverage: field === 'perKgOverage' ? Math.max(0, Number(r.perKgOverage) + sign * amount) : r.perKgOverage,
+        currency: r.currency,
+        transitDaysMin: r.transitDaysMin,
+        transitDaysMax: r.transitDaysMax,
+      })));
+      setBulkAmount(country, field, '');
+      load();
+    } finally {
+      setBulkBusyKey(null);
+    }
+  }
 
   function load() {
     // onlyMapped: the "To zone" picker should only offer zones the current
