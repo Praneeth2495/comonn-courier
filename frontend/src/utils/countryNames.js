@@ -21,6 +21,9 @@ export const COUNTRY_NAMES = {
   PT: 'Portugal',
   ES: 'Spain',
   IT: 'Italy',
+  CH: 'Switzerland',
+  AT: 'Austria',
+  PL: 'Poland',
 };
 
 export function getCountryName(code) {
