@@ -303,6 +303,16 @@ async function createEmployee(req, res, next) {
       if (existing) return res.status(409).json({ error: 'An account with this email already exists' });
       if (!req.files?.idProofFile2?.[0]) return res.status(400).json({ error: 'ID document 2 is required' });
 
+      // An admin can type a specific Employee ID instead of accepting the
+      // next auto-generated one (e.g. to match a legacy ID from before this
+      // field existed) — checked up front, before the User row exists, so a
+      // clash doesn't leave an orphaned account behind.
+      const requestedEmployeeId = req.body.employeeId?.trim() || null;
+      if (requestedEmployeeId) {
+        const clash = await prisma.employeeProfile.findUnique({ where: { employeeId: requestedEmployeeId } });
+        if (clash) return res.status(409).json({ error: 'That Employee ID is already in use.' });
+      }
+
       const passwordHash = await bcrypt.hash(crypto.randomBytes(24).toString('hex'), 12);
       const user = await prisma.user.create({
         data: {
@@ -316,7 +326,7 @@ async function createEmployee(req, res, next) {
 
       const profileData = profileFieldsFromBody(req.body);
       applyIdProofFiles(profileData, req.files);
-      const employeeId = await generateEmployeeId();
+      const employeeId = requestedEmployeeId || await generateEmployeeId();
       const profile = await prisma.employeeProfile.create({
         data: {
           userId: user.id,
