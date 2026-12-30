@@ -2862,6 +2862,30 @@ function zoneCountryName(zoneCode) {
   return hit ? hit[1] : 'Other';
 }
 
+// One inline "type an amount, Add or Reduce" control — used twice per
+// country box (base price, overage), each wired to bump every bracket in
+// that country by the same amount at once instead of editing rows one by one.
+function RateBulkAdjust({ label, value, onChange, onAdd, onReduce, busy }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+      <label style={{ fontSize: 12, color: 'var(--slate)', fontWeight: 600, whiteSpace: 'nowrap' }}>{label}</label>
+      <input
+        className="input"
+        type="number"
+        step="0.01"
+        min="0"
+        placeholder="Amount"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        style={{ width: 90, padding: '6px 8px', fontSize: 12.5 }}
+        disabled={busy}
+      />
+      <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={onAdd}>+ Add</button>
+      <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={onReduce}>− Reduce</button>
+    </div>
+  );
+}
+
 // Document Express and Pickup Booking aren't priced via weight/zone rate
 // brackets (Document is retired, Pickup is priced by staff at collection) —
 // hidden from "Add a rate bracket", but kept selectable if a bracket for one
