@@ -424,6 +424,10 @@ function EmployeeFormModal({ mode, employeeId, onClose, onSaved, onTerminate }) 
                   <label>Email <span style={{ color: 'var(--danger)', fontSize: 12 }}>*</span> {mode === 'edit' && <span style={{ fontWeight: 400, color: 'var(--slate-light)' }}>(fixed after creation)</span>}</label>
                   <input className="input" type="email" required disabled={mode === 'edit'} value={form.email} onChange={(e) => update('email', e.target.value)} />
                 </div>
+                <div className="field">
+                  <label>Employee ID</label>
+                  <input className="input" placeholder="Leave blank to auto-assign" value={employeeCode || ''} onChange={(e) => setEmployeeCode(e.target.value)} />
+                </div>
                 <div className="field"><label>Mobile</label><input className="input" value={form.phone} onChange={(e) => update('phone', e.target.value)} /></div>
                 <div className="field"><label>Company email</label><input className="input" type="email" placeholder="Optional — e.g. name@comonn.in" value={form.companyEmail} onChange={(e) => update('companyEmail', e.target.value)} /></div>
                 <div className="field">
