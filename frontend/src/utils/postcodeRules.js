@@ -48,8 +48,10 @@ export const POSTCODE_RULES = {
   CH: { maxLength: 4, digitsOnly: true, hint: 'Switzerland postcodes are 4 digits' },
   AT: { maxLength: 4, digitsOnly: true, hint: 'Austria postcodes are 4 digits' },
   // Poland's "NN-NNN" format, same reasoning as Portugal above — only worth
-  // querying suggestions once the 2-digit district prefix is fully typed.
-  PL: { maxLength: 6, digitsOnly: false, suggestMinLength: 2, hint: 'Poland postcodes look like 00-001' },
+  // querying suggestions once the 2-digit district prefix (plus its
+  // hyphen, since the backend's generic suggestion lookup won't query
+  // anything under 3 characters) is typed.
+  PL: { maxLength: 6, digitsOnly: false, suggestMinLength: 3, hint: 'Poland postcodes look like 00-001' },
 };
 
 export function getPostcodeRule(countryCode) {
