@@ -830,7 +830,17 @@ export default function Quote() {
                 on first mount never gets picked up later, since the effect
                 has nothing in its dependency array to re-run on. */}
             <BackToTop targetRef={resultsRef} />
-            {!originServiceable && (
+            {showPriceChangedModal ? (
+              <div style={{ position: 'absolute', inset: 0, zIndex: 11, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+                <div className="card" style={{ padding: '22px 26px', textAlign: 'center', maxWidth: 380, boxShadow: '0 8px 24px rgba(0,0,0,.12)' }}>
+                  <div style={{ fontSize: 17, fontWeight: 700, color: 'var(--navy)', marginBottom: 8 }}>Prices have updated since your email</div>
+                  <p style={{ fontSize: 13, color: 'var(--slate)', lineHeight: 1.5, marginBottom: 16 }}>
+                    Air freight charges are volatile and can change day to day. We always work to give you the best price in the market, backed by our Price Beat Guarantee — what you see below reflects today's rates.
+                  </p>
+                  <button type="button" className="btn btn-primary" onClick={() => setShowPriceChangedModal(false)}>See today's prices</button>
+                </div>
+              </div>
+            ) : !originServiceable && (
               <div style={{ position: 'absolute', inset: 0, zIndex: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
                 <div className="card" style={{ padding: '20px 28px', textAlign: 'center', boxShadow: '0 8px 24px rgba(0,0,0,.12)' }}>
                   <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--navy)', marginBottom: 6 }}>🚧 Coming soon</div>
@@ -840,7 +850,7 @@ export default function Quote() {
                 </div>
               </div>
             )}
-            <div style={!originServiceable ? { opacity: 0.35, pointerEvents: 'none', userSelect: 'none' } : undefined}>
+            <div style={(!originServiceable || showPriceChangedModal) ? { opacity: 0.35, pointerEvents: 'none', userSelect: 'none' } : undefined}>
             <h3 className="h-md" style={{ marginBottom: 16 }}>Choose a service</h3>
             {quotes.map((q) => {
               const isSelected = selected?.service.code === q.service.code;
