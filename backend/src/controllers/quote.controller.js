@@ -305,7 +305,7 @@ async function postcodeSuggestions(req, res, next) {
     // full per-address postcode, not one shared across an area — those are
     // meant to be typed progressively, so a short prefix there can
     // legitimately match thousands of rows and still needs the cap below.
-    const FIXED_LENGTH_COUNTRIES = { AU: 4, NZ: 4, ZA: 4, NL: 4, DE: 5, IT: 5, SE: 5, MY: 5, US: 5, FR: 5, ES: 5, SG: 6 };
+    const FIXED_LENGTH_COUNTRIES = { AU: 4, NZ: 4, ZA: 4, NL: 4, CH: 4, AT: 4, DE: 5, IT: 5, SE: 5, MY: 5, US: 5, FR: 5, ES: 5, SG: 6 };
     const fixedLen = FIXED_LENGTH_COUNTRIES[countryCode];
     if (fixedLen && postcode.length === fixedLen) {
       const suggestions = await prisma.postcodeSuggestion.findMany({
