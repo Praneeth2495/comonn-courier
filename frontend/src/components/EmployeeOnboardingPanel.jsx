@@ -355,6 +355,7 @@ function EmployeeFormModal({ mode, employeeId, onClose, onSaved, onTerminate }) 
       // Blank/incomplete rows (name or amount missing) are dropped
       // server-side, so no filtering needed here.
       formData.append('ctcComponents', JSON.stringify(ctcRows));
+      formData.append('employeeId', (employeeCode || '').trim());
       if (idProofFile) formData.append('idProofFile', idProofFile);
       if (idProofFile2) formData.append('idProofFile2', idProofFile2);
 
