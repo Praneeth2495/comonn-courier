@@ -41,7 +41,7 @@ const SECTION_BG = '#EAF0FF';
 const SLATE = '#3A4256';
 const OUT_DIR = path.join(__dirname, '../../frontend/public');
 
-const COUNTRIES_SERVED = 'Australia, Canada, France, Germany, Ireland, Italy, Kuwait, Malaysia, the Netherlands, New Zealand, Portugal, Saudi Arabia, Singapore, South Africa, Spain, Sweden, the United Arab Emirates, the United Kingdom and the United States of America';
+const COUNTRIES_SERVED = 'Australia, Austria, Canada, France, Germany, Ireland, Italy, Kuwait, Malaysia, the Netherlands, New Zealand, Poland, Portugal, Saudi Arabia, Singapore, South Africa, Spain, Sweden, Switzerland, the United Arab Emirates, the United Kingdom and the United States of America';
 
 const DG_ITEMS = 'spare batteries, flammable liquids, gases, corrosives, oxygen, explosives, infectious substances, oxidizing materials, toxic substances, organic peroxides, flammable solids, magnetized materials, and radioactive materials';
 
