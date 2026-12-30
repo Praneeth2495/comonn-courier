@@ -190,6 +190,13 @@ export default function Quote() {
   const [emailAddress, setEmailAddress] = useState(user?.email || '');
   const [emailStatus, setEmailStatus] = useState('');
   const [showEmailModal, setShowEmailModal] = useState(false);
+  // Air freight rates can move day to day — a customer returning via an
+  // emailed quote's "Continue booking" link days later may see different
+  // numbers than what they were originally sent. resumeInput.quotedPrices
+  // (set at email-send time, see emailQuote in the backend) lets the
+  // auto-fetch effect below detect that drift and explain it rather than
+  // silently showing a different total than what was emailed.
+  const [showPriceChangedModal, setShowPriceChangedModal] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
