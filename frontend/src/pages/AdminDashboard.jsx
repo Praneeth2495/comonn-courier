@@ -3073,9 +3073,29 @@ function RatesPanel() {
           .sort(([a], [b]) => (a === 'Other' ? 1 : b === 'Other' ? -1 : a.localeCompare(b)))
           .map(([country, cards]) => (
             <div className="card" key={country} style={{ padding: 0, marginBottom: 20, overflow: 'hidden' }}>
-              <h4 style={{ padding: '14px 16px', margin: 0, borderBottom: '1px solid var(--line-2)', color: 'var(--navy)' }}>
-                {country} <span style={{ fontWeight: 400, color: 'var(--slate-light)', fontSize: 12.5 }}>· {cards.length} bracket{cards.length === 1 ? '' : 's'}</span>
-              </h4>
+              <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--line-2)', display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between' }}>
+                <h4 style={{ margin: 0, color: 'var(--navy)' }}>
+                  {country} <span style={{ fontWeight: 400, color: 'var(--slate-light)', fontSize: 12.5 }}>· {cards.length} bracket{cards.length === 1 ? '' : 's'}</span>
+                </h4>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
+                  <RateBulkAdjust
+                    label="Base price"
+                    value={getBulkAmount(country, 'basePrice')}
+                    onChange={(v) => setBulkAmount(country, 'basePrice', v)}
+                    onAdd={() => bulkAdjustRates(country, cards, 'basePrice', 1)}
+                    onReduce={() => bulkAdjustRates(country, cards, 'basePrice', -1)}
+                    busy={bulkBusyKey === `${country}:basePrice`}
+                  />
+                  <RateBulkAdjust
+                    label="Overage"
+                    value={getBulkAmount(country, 'perKgOverage')}
+                    onChange={(v) => setBulkAmount(country, 'perKgOverage', v)}
+                    onAdd={() => bulkAdjustRates(country, cards, 'perKgOverage', 1)}
+                    onReduce={() => bulkAdjustRates(country, cards, 'perKgOverage', -1)}
+                    busy={bulkBusyKey === `${country}:perKgOverage`}
+                  />
+                </div>
+              </div>
               <div className="table-wrap">
                 <table className="data-table">
                   <thead><tr><th>Service</th><th>From zone</th><th>To zone</th><th>Weight range</th><th>Base price</th><th>Overage ₹/kg</th><th>Delivery days</th><th></th></tr></thead>
