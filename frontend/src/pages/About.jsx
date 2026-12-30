@@ -55,7 +55,7 @@ export default function About() {
             <div className="eyebrow">Our story</div>
             <h2 className="h-lg" style={{ marginBottom: 16 }}>Shipping shouldn't need a logistics degree.</h2>
             <p className="lead">Comonn was built around a simple idea: international courier services should be transparent, fairly priced, and trackable in real time — whether you're sending a single gift box or running a growing export business from India.</p>
-            <p className="lead" style={{ marginTop: 14 }}>Today we move personal, commercial and project cargo out of India to 19 countries across North America, Europe, the Middle East, Asia-Pacific and Africa, backed by a price-beat guarantee and up to ₹1,50,000 in transit warranty on every shipment.</p>
+            <p className="lead" style={{ marginTop: 14 }}>Today we move personal, commercial and project cargo out of India to 22 countries across North America, Europe, the Middle East, Asia-Pacific and Africa, backed by a price-beat guarantee and up to ₹1,50,000 in transit warranty on every shipment.</p>
           </div>
           <div className="visual">
             <div className="airmail-edge dark" style={{ position: 'absolute', top: '50%', left: '-10%', width: '120%', transform: 'rotate(-8deg)' }} />
